@@ -4669,7 +4669,7 @@ function evItem(e,showStu){
     (e.note?'<div style="margin-top:4px">'+esc(e.note)+'</div>':'')+
     (e.handled?'<div class="note" style="margin-top:4px">טופל'+(e.hby?' ע״י '+esc(e.hby):'')+(e.hts?' · '+esc(tsLine(e.hts)):'')+(e.hnote?': '+esc(e.hnote):'')+'</div>':'')+
     '<div class="row" style="gap:6px;margin-top:6px">'+
-      (e.kind==='neg'&&e.sev>=2&&!e.handled&&canHandle(e)?'<button class="btn sm" data-act="ev-handle" data-id="'+e.id+'">סימון כ"טופל"</button>':'')+
+      (e.kind==='neg'&&(e.sev>=2||(evLaunch()&&ltPolicy().climate.kinds[e.type]==='violence'))&&!e.handled&&canHandle(e)?'<button class="btn sm" data-act="ev-handle" data-id="'+e.id+'">סימון כ"טופל"</button>':'')+
       (canDelEv(e)?'<button class="btn sm" data-v="ghost" data-act="ev-del" data-id="'+e.id+'">מחיקה</button>':'')+'</div></div>';
 }
 function viewEvents(){
@@ -7968,7 +7968,7 @@ function ltFollowUp(sid,C,events,today){
         if(d>since&&d<=today&&['present','late'].includes(dayStatus(sid,d)))present.add(d);
       });
     }
-    return {kind,last,count:history.length,required,days:present.size,handled,
+    return {kind,last,history,count:history.length,required,days:present.size,handled,
       active:!!last&&(!handled||present.size<required),level:C[kind+'Color']};
   });
 }
@@ -8009,6 +8009,9 @@ function ltClimateBlock(sid,L,P){
   const active=L.follow.filter(f=>f.active);
   return '<div class="card lt-climate"><h3>מדרג אלימות פיזית</h3><p>'+violence.count+' אירועים מאז '+shortDate(L.start)+
     (violence.count?' · שלב '+Math.min(violence.count,4)+' · '+esc(step):'')+'</p>'+
+    (violence.count?'<details><summary>תאריכי אירועים ותגובות שתועדו</summary><ul>'+violence.history.map(e=>
+      '<li>'+shortDate(e.date)+(e.handled?' · טופל'+(e.hts?' ב־'+shortDate(iso(e.hts)):''):' · פתוח לטיפול')+
+      (e.hnote?' · '+esc(e.hnote):'')+'</li>').join('')+'</ul></details>':'')+
     (active.length?'<h4>דרך לתיקון</h4>'+active.map(f=>{
       const goal=f.last.repairGoal||P.climate.goals[f.kind==='violence'?1:0];
       return '<p><b>'+esc(f.kind==='violence'?'אלימות פיזית':'שפה לא נקייה')+'</b> · '+Math.min(f.days,f.required)+' מתוך '+f.required+
@@ -8048,7 +8051,7 @@ function ltCardBlock(sid,last){
       '<span class="note">נפרד מהרמזור. נסגר רק כשמסמנים "טופל" באירועים — דיווח שבח לא סוגר אותו.</span></div>':'')+
     (L.lv.next?'<p class="lt-next"><b>הצעד הבא:</b> '+esc(L.lv.next)+'</p>':'')+ltClimateBlock(sid,L,P)+
     '<details class="lt-why"><summary>למה זה הצבע שלי?</summary>'+
-      '<p class="note" style="margin:6px 0">נספרים אירועים מ־'+shortDate(from)+' עד היום ('+P.days+' ימים לכל היותר). צבע לפי ניקוד: '+P.levels.map((l,k)=>esc(l.n)+' מ־'+l.from).join(' · ')+'.</p>'+
+      '<p class="note" style="margin:6px 0">נספרים אירועים מ־'+shortDate(from)+' עד היום ('+P.days+' ימים קלנדריים לכל היותר). צבע לפי ניקוד: '+P.levels.map((l,k)=>esc(l.n)+' מ־'+l.from).join(' · ')+'.</p>'+
       (L.evs.length?L.evs.map(e=>{const p=ltPts(e,P),pos=e.kind==='pos';
       return '<div class="lt-ev"><span>'+esc((e.typeName||'אירוע')+evLvTxt(e))+(L.start&&!pos&&P.climate.kinds[e.type]?' <b>במעקב נפרד</b>':P.red[e.type]&&!pos?' <b class="lt-red">קו אדום</b>':'')+(dup[e.id]?' <span class="tag" data-s="late" title="אותו סוג, יום ושיעור — מדווחים שונים">ייתכן כפול</span>':'')+'</span><span class="note">'+shortDate(e.date)+'</span><b style="color:'+(pos?'var(--tag-g-ink,#13843A)':'var(--tag-r-ink,#C2272C)')+'" dir="ltr">'+(L.start&&!pos&&P.climate.kinds[e.type]?'—':(pos?'+':'−')+p)+'</b></div>';}).join('')+
       '<p class="note" style="margin:6px 0 0">לשיפור '+L.neg+' נק׳ − קיזוז שבח '+L.offset+' (כל '+P.posPer+' נק׳ שבח = נקודה, עד '+P.posCap+'; היו '+L.pos+' נק׳ שבח'+(L.start?' · מקזזים רק באותה קבוצת קיזוז':'')+') = '+L.score+(L.redLine?'. יש אירוע "קו אדום" בתקופה — הצבע הרביעי בלי קשר לניקוד.':'')+'</p>'+
