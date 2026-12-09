@@ -70,3 +70,54 @@ test('הרשאות: מורה לא רואה את הגדרות הרמזור; מח�
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('השקה: ארכיון, קיזוז רלוונטי, מעקב לפי ימי נוכחות ומדרג נפרד', async () => {
+  const page = await newPage(browser, { width: 1366, height: 768 });
+  await login(page, server.url, 'admin');
+  const data = await page.evaluate(() => {
+    const sid = S.students[0].id;
+    const make = (id, type, kind, ago, extra = {}) => ({
+      id, sid, type, kind, date: daysAgo(ago), sev: kind === 'pos' ? 1 : 3, ...extra
+    });
+    S.config.lightPolicy = { on: true, days: 30, climate: {
+      start: daysAgo(15), languageDays: 2, violenceDays: 3
+    } };
+    S.events = [
+      make('archive', 'e6', 'neg', 16),
+      make('v1', 'e6', 'neg', 9, { handled: true }),
+      make('v2', 'e6', 'neg', 7, { handled: true }),
+      make('language', 'e4', 'neg', 1),
+      make('disruption', 'e1', 'neg', 6),
+      make('other-praise', 'p2', 'pos', 5),
+      make('relevant-1', 'p3', 'pos', 4),
+      make('relevant-2', 'p3', 'pos', 3)
+    ];
+    S.evArch = []; S.pv = []; delete S.config.evArch;
+    S.att = {}; S.latt = {}; LIDX = null;
+    S.att[daysAgo(6)] = { [sid]: 'present' };
+    S.att[daysAgo(5)] = { [sid]: 'absent' };
+    S.latt[daysAgo(4)] = { ['l:' + sid]: 'late' };
+    evSplit();
+    const before = autoLight(sid);
+    S.att[daysAgo(3)] = { [sid]: 'present' };
+    const after = autoLight(sid);
+    S.events.push(make('v3', 'e6', 'neg', 0));
+    const repeat = autoLight(sid);
+    return {
+      archive: S.evArch.map(e => e.id),
+      ordinary: [before.neg, before.offset, before.score],
+      initial: [before.i, before.follow[1].days, before.follow[1].count],
+      after: [after.i, after.follow[1].days, after.follow[1].count],
+      repeat: [repeat.i, repeat.follow[1].count, repeat.follow[1].handled],
+      card: ltClimateBlock(sid, repeat, ltPolicy())
+    };
+  });
+  assert.deepEqual(data.archive, ['archive']);
+  assert.deepEqual(data.ordinary, [3, 1, 2]);
+  assert.deepEqual(data.initial, [2, 2, 2]);
+  assert.deepEqual(data.after, [1, 3, 2]);
+  assert.deepEqual(data.repeat, [2, 3, false]);
+  assert.match(data.card, /זימון ההורים לפגישה/);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
