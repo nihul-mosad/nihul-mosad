@@ -5159,13 +5159,17 @@ function ttvStd(){const d=ttvDoc();if(d)return d.std=d.std||{};TTV.index=TTV.ind
 async function ttvStdSave(){const d=ttvDoc();if(d)return ttvSave(d);try{await ttvIdxSet(['active','std'],ttvStd());return true;}catch(e){saveFailed(e);return false;}}
 function ttvCatGuess(subj){
   const x=String(subj||'');
+  // קודש שאינו חלק מתחומי הליבה (נשאר בשמו): חסידות, תפילה ותוכניות חב"ד
+  if(/תפילה|חסיד|שיחת הרבי|נרות להאיר|צבאות|תניא|זהב/.test(x))return TTV_OUT;
+  // זמרה ושירה כשיעור לכל הכיתה נחשבות אמנות (גיליון "מפרט" במחוון הפיקוח)
+  if(/ניגו|זמר|שירה|שירים|מוזיק|מוסיק/.test(x))return 'אמנות וחינוך גופני';
   if(/אנגלית/.test(x))return 'אנגלית';
   if(/חשבון|מתמטיקה|הנדסה/.test(x))return 'מתמטיקה';
   if(/מדע|טבע/.test(x))return 'טבע ומדעים';
   if(/ספורט|חינוך גופני|אומנות|אמנות|תנועה|התעמלות/.test(x))return 'אמנות וחינוך גופני';
   if(/חברה|מולדת|כישורי|זהירות|אזרחות|היסטור|גאוגרפ|גיאוגרפ/.test(x))return 'לימודי החברה';
-  if(/עברית|לשון(?! הקודש)|הבעה|כתיבה|קריאה(?! בתורה)|שפה|ספרות|כתיב|דקדוק/.test(x))return 'עברית';
-  if(tsCat(x)==='קודש')return 'תנ"ך ותושב"ע';
+  if(/עברית|לשון(?! הקודש)|הבעה|כתיבה|קריאה(?! בתורה)|שפה|ספרות|כתיב|דקדוק|סיפו/.test(x))return 'עברית';
+  if(/חומש|גמרא|גמ'|משנה|הלכה|נביא|נ"ך|נך|תנ"ך|תנך|פרשה|פרשת|תורה|דינים|רש"י|מדרש|אגדה|עיון|בקיאות|תושב"ע/.test(x))return 'תנ"ך ותושב"ע';
   return TTV_OUT;
 }
 function ttvCatOf(subj){const m=ttvStd().map||{};return m[subj]||ttvCatGuess(subj);}
@@ -5243,7 +5247,7 @@ function ttvStdCard(){
   const subs=[...new Set(R.L.filter(l=>l.type!=='private').map(l=>String(l.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
   const edit=ro?'':'<details class="noprint" style="margin-top:12px"'+(S.ttvStdEdit?' open':'')+'><summary data-act="ttv-std-edit"><b>הגדרת התקן לגרסה הזו</b></summary>'+
     '<p class="note" style="margin:8px 0">שעות שבועיות נדרשות (תקן) ומה שדווח למפקח, לכל תחום בכל כיתה. התקן נשמר בגרסה הזו בלבד.</p>'+
-    '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="ttv-std-core">טעינת תקן ליבה תשפ״ז מקובץ הפיקוח (חב״ד עפולה)</button></div>'+
+    '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="ttv-std-core">טעינת תקן ליבה תשפ״ז מקובץ הפיקוח (חב״ד עפולה)</button>'+(ttvDoc()?'<button class="btn sm" data-act="ttv-core-names">שינוי שמות המקצועות לפי דרישות הליבה</button>':'')+'</div>'+
     '<div class="tt-wrap"><table class="tst"><thead><tr><th>תחום</th>'+C.map(c=>'<th colspan="2">'+esc(c)+'</th>').join('')+'</tr><tr><th></th>'+C.map(()=>'<th class="note">תקן</th><th class="note">דווח</th>').join('')+'</tr></thead><tbody>'+
     TTV_CATS.map(k=>'<tr><th>'+esc(k)+'</th>'+C.map(c=>{const st=ttvClsStd(c);return ['req','rep'].map(f=>'<td><input class="inp ttv-num" type="number" min="0" step="1" data-ttvstd="'+esc(ttvClsKey(c))+'" data-f="'+f+'" data-k="'+esc(k)+'" value="'+((st[f]||{})[k]!=null?esc(st[f][k]):'')+'"></td>').join('');}).join('')+'</tr>').join('')+
     '</tbody></table></div>'+
@@ -5271,6 +5275,7 @@ function ttvBar(){
   const acts=d?
     (d.status==='draft'?
       '<button class="btn sm" data-v="primary" data-act="ttv-activate">'+icon('check')+' הגדרה כמערכת הפעילה</button>'+
+      '<button class="btn sm" data-act="ttv-core-names">שינוי שמות המקצועות לפי דרישות הליבה</button>'+
       '<button class="btn sm" data-act="ttv-dup">שכפול</button><button class="btn sm" data-act="ttv-rename">שינוי שם</button><button class="btn sm" data-act="ttv-archive">העברה לארכיון</button><button class="btn sm" data-v="danger" data-act="ttv-del">מחיקה</button>':
       '<button class="btn sm" data-v="primary" data-act="ttv-activate">'+icon('check')+' שחזור — הגדרה כמערכת הפעילה</button>'+
       '<button class="btn sm" data-act="ttv-dup">שכפול לטיוטה</button><button class="btn sm" data-act="ttv-rename">שינוי שם</button><button class="btn sm" data-act="ttv-unarchive">החזרה לטיוטות</button><button class="btn sm" data-v="danger" data-act="ttv-del">מחיקה</button>'):
@@ -5349,6 +5354,18 @@ async function ttvAction(a,el){
   if(a==='ttv-std-edit'){S.ttvStdEdit=!S.ttvStdEdit;return;}
   if(a==='ttv-print-menu'){S.ttvPrintMenu=!S.ttvPrintMenu;return render();}
   if(a==='ttv-open')return ttvOpen(el.dataset.id||null);
+  if(a==='ttv-core-names'){
+    if(!d||ttvRO())return toast('הפעולה זמינה רק בגרסת טיוטה. שכפלו קודם את המערכת הפעילה לטיוטה.');
+    const ch={},prev=clone(d.lessons),vid=d.id;let n=0;
+    d.lessons.forEach(l=>{const o=String(l.subject||'').trim(),k=ttvCatOf(o);if(o&&TTV_CATS.indexOf(k)>-1&&k!==o){ch[o+' ← '+k]=(ch[o+' ← '+k]||0)+1;n++;}});
+    if(!n)return toast('כל המקצועות בטיוטה כבר בשמות של דרישות הליבה');
+    if(!confirm('לשנות את שמות המקצועות בטיוטה "'+d.name+'" לפי דרישות הליבה?\n\n'+Object.keys(ch).map(k=>'• '+k+' ('+ch[k]+')').join('\n')+
+      '\n\nסה״כ '+n+' שיעורים. המורים, הימים, השעות והכיתות לא משתנים. תפילה וקודש נוסף נשארים בשמם.\nהמערכת הפעילה לא מושפעת. אפשר לשנות שיוך של מקצוע ב"תקן ושעות" ← "שיוך מקצועות".'))return;
+    d.lessons=d.lessons.map(l=>{const o=String(l.subject||'').trim(),k=ttvCatOf(o);return o&&TTV_CATS.indexOf(k)>-1&&k!==o?Object.assign({},l,{subject:k}):l;});
+    const sm=ttvStd();sm.map=sm.map||{};TTV_CATS.forEach(k=>{sm.map[k]=k;});
+    ttSaveL();logAct('שמות מקצועות לפי דרישות הליבה',d.name+' · '+n+' שיעורים');render();
+    undoToast(n+' שיעורים קיבלו שם לפי דרישות הליבה.',()=>{if(TTV.cur!==vid||!ttvDoc())return toast('אי אפשר לבטל: עברתם לגרסה אחרת');ttvDoc().lessons=prev;ttSaveL();render();});return;
+  }
   if(a==='ttv-std-core'){if(ttvRO())return;const n=ttvLoadCore();if(!n)return toast('לא נמצאו כיתות א׳–ו׳ במערכת');S.ttvStdEdit=true;ttvStdSave();toast('נטען תקן ליבה ל-'+n+' כיתות');return render();}
   if(a==='ttv-print'){
     const ti=document.getElementById('ttvTitle');
