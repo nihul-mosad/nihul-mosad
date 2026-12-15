@@ -188,6 +188,48 @@ tr:last-child td{border-bottom:0}
 .bar i[data-low="1"]{background:var(--late)}
 .bar i[data-low="2"]{background:var(--absent)}
 #toast{position:fixed;bottom:18px;left:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:50;display:none}
+
+/* גרסאות מערכת שעות */
+.ttv-bar{padding:12px 14px}
+.ttv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ttv-lbl{font-weight:700}
+.ttv-sel{min-width:260px;max-width:100%;font-weight:600}
+.ttv-acts{gap:6px}
+.ttv-sep{flex:1}
+.ttv-hname{color:var(--accent);font-size:.8em}
+.ttv-banner{position:sticky;top:0;z-index:25;background:#FBF3E3;border:1px solid #EBD9AE;color:#7A5B14;border-radius:8px;padding:10px 14px;font-weight:700;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,27,52,.08)}
+.ttv-banner.ttv-ar{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+.ttv-panel{margin-top:10px}
+.ttv-panel tr.on th,.ttv-panel tr.on td{background:var(--accent-soft)}
+.ttv-pm{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:8px}
+table.ttv-std td{text-align:center;white-space:nowrap}
+table.ttv-std td span{color:var(--muted);font-size:12px}
+table.ttv-std td i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+table.ttv-std td em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--absent)}
+td.ttv-miss{background:#F7E4E1!important}
+td.ttv-ok{background:#E4F0E9}
+td.ttv-over{background:#F7EFDC}
+td.ttv-z{color:var(--muted)}
+tr.ttv-sum th,tr.ttv-sum td{border-top:2px solid var(--line)}
+.ttv-num{width:64px}
+.ttv-off{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-size:12.5px}
+.ttv-cf{margin:6px 0 0;padding-right:18px;line-height:1.9}
+#ttv-print-root{display:none}
+@media print{body.ttv-printing>*:not(#ttv-print-root){display:none!important}body.ttv-printing #ttv-print-root{display:block!important;color:#000;background:#fff}
+ #ttv-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .ttvp-page{break-after:page;padding:6mm}.ttvp-page:last-child{break-after:auto}}
+.ttvp-h{display:flex;gap:12px;align-items:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.ttvp-h img{max-height:48px}
+.ttvp-n{font-size:15px;font-weight:700}.ttvp-t{font-size:19px;font-weight:700}.ttvp-s{font-size:11.5px;color:#444;margin:2px 0}
+table.ttvp-g{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+table.ttvp-g th,table.ttvp-g td{border:1px solid #888;padding:3px;vertical-align:top}
+table.ttvp-g thead th{background:#eee}
+table.ttvp-g tbody th{width:58px;background:#f5f5f5}
+table.ttvp-g tbody th span{display:block;font-weight:400;font-size:9.5px}
+.ttvp-l{margin-bottom:2px}.ttvp-l b{display:block}.ttvp-l i{font-style:normal;color:#8a5a00}
+table.ttvp-all{font-size:9px}table.ttvp-all tbody th{width:34px}tr.ttvp-d td,tr.ttvp-d th{border-top:2px solid #000}
+@page ttvland{size:A4 landscape;margin:8mm}
+.ttvp-page{page:ttvland}
 .printhead{display:none}.onlyprint{display:none}
 /* תמונת מצב */
 .rev-wrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
@@ -2311,7 +2353,7 @@ async function enterInst(inst,user,typed){
     mem=await FS.doc('insts/'+inst+'/members/'+user.uid).get();
   }
   const m=(mem&&mem.exists)?mem.data():{user:'בעל המערכת',role:'admin',cls:''};
-  S.inst=inst;S.owner=owner;S.instList=null;S.joinReqs=null;S.instLog=null;S.creds=null;S.bulk=null;
+  ttvReset();S.inst=inst;S.owner=owner;S.instList=null;S.joinReqs=null;S.instLog=null;S.creds=null;S.bulk=null;
   DB=fsAdapter('insts/'+inst);
   Object.keys(LAST).forEach(k=>delete LAST[k]);
   let cfg=await load(K.config,null);
@@ -2830,7 +2872,7 @@ async function doLogin(){
 }
 async function logout(){
   remStop();MISS.last=0;MISS.keys='';{const b=document.getElementById('remBox');if(b)b.remove();}{const b=document.getElementById('dmPill');if(b)b.remove();}
-  S.me=null;DB=null;closeDrawer(true);clearInterval(NET_TIMER);{const b=document.getElementById('netBanner');if(b)b.remove();}NET_OK=true;
+  ttvReset();S.me=null;DB=null;closeDrawer(true);clearInterval(NET_TIMER);{const b=document.getElementById('netBanner');if(b)b.remove();}NET_OK=true;
   try{if(AUTH)await AUTH.signOut();}catch(e){}
   try{localStorage.removeItem('tt:remember');}catch(e){}
   // מחיקת עותק הנתונים מהמכשיר, וטעינה מחדש של הדף
@@ -4839,7 +4881,7 @@ function lessonReported(date,l){
   const mk=lessonMarked(date,l),sk=gapSkipOf(date,l.id);
   return {mk:mk,skip:!!sk,rep:!!sk||mk.m>0,part:!sk&&mk.m>0&&!mk.done,miss:!sk&&mk.n>0&&mk.m===0};
 }
-function perLabel(n){const p=periods().find(x=>x.n===n);return p&&p.start?'\u2066'+p.start+(p.end?'–'+p.end:'')+'\u2069':'';}
+function perLabel(n){const p=TTP().find(x=>x.n===n);return p&&p.start?'\u2066'+p.start+(p.end?'–'+p.end:'')+'\u2069':'';}
 function viewMarkLessons(){
   if(S.markLesson){const l=S.timetable.find(x=>x.id===S.markLesson);if(l)return viewMarkLesson(l);S.markLesson=null;}
   const date=S.markDate,today=iso(new Date());
@@ -5020,15 +5062,383 @@ const DEF_PERIODS=[{n:1,start:'08:00',end:'09:00'},{n:2,start:'09:00',end:'09:50
 function periods(){return S.config.periods&&S.config.periods.length?S.config.periods:DEF_PERIODS;}
 function clsBare(c){return String(c||'').replace(/^כי?תה\s*:?\s*/,'').replace(/['׳"״]/g,'').trim();}
 function clsFromBare(b){b=clsBare(b);if(!b)return '';const ex=S.config.classes.find(c=>clsBare(c)===b);return ex||('כיתה '+b+GER);}
+/* ================= מערכת שעות: גרסאות (טיוטות, ארכיון, תקן, הדפסה) =================
+   המערכת הפעילה נשארת בדיוק במקום שבו הייתה (store/timetable + config.periods), וכל שאר המודולים
+   (נוכחות, תזכורות, הרשאות מורים, דוחות) ממשיכים לקרוא רק ממנה — הם לא מכירים את הגרסאות בכלל.
+   כל גרסה נשמרת כמסמך נפרד ועצמאי: store/ttv_{מזהה} — שיעורים (מורים, מקצועות, כיתות, חיבורי כיתות,
+   פרטני), מבנה יום, תקן, ימי חופשי ומיפוי מקצועות. רשימת הגרסאות: store/ttv_index.
+   מסמכי store/ttv_* פתוחים רק למנהל לפי חוקי האבטחה הקיימים (store/{docId}), ולכן מורים לא רואים טיוטות.
+   בתוך מסך מערכת השעות בלבד, TTL()/TTP() מחזירים את הגרסה שנבחרה; מחוץ לו — תמיד את הפעילה.
+   הפעלת גרסה: קודם נשמר גיבוי (גרסת ארכיון) של המערכת הפעילה ונבדק שנכתב במלואו, ורק אחר כך היא מוחלפת. */
+const TTV={loaded:false,loading:false,index:null,cur:null,doc:null,busy:'',err:''};
+const TTV_CATS=['תנ"ך ותושב"ע','לימודי החברה','עברית','אנגלית','מתמטיקה','טבע ומדעים','אמנות וחינוך גופני'];
+const TTV_OUT='לא בליבה';
+/* תקן לימודי ליבה תשפ"ז לפי מחוון הפיקוח (גיליון חב"ד עפולה): דרישות התכנית ומה שדווח למפקח */
+const TTV_CORE={
+  'א':{req:{'תנ"ך ותושב"ע':5,'עברית':6,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{'תנ"ך ותושב"ע':5,'עברית':9,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2}},
+  'ב':{req:{'תנ"ך ותושב"ע':8,'לימודי החברה':2,'עברית':4,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{'תנ"ך ותושב"ע':10,'לימודי החברה':2,'עברית':4,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2}},
+  'ג':{req:{'תנ"ך ותושב"ע':8,'לימודי החברה':2,'עברית':4,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{'תנ"ך ותושב"ע':12,'לימודי החברה':2,'עברית':4,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2}},
+  'ד':{req:{'תנ"ך ותושב"ע':10,'לימודי החברה':2,'עברית':3,'אנגלית':3,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{'תנ"ך ותושב"ע':12,'לימודי החברה':2,'עברית':3,'אנגלית':3,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2}},
+  'ה':{req:{'תנ"ך ותושב"ע':10,'לימודי החברה':2,'עברית':3,'אנגלית':3,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{}},
+  'ו':{req:{'תנ"ך ותושב"ע':10,'לימודי החברה':2,'עברית':3,'אנגלית':3,'מתמטיקה':5,'טבע ומדעים':2,'אמנות וחינוך גופני':2},rep:{}}
+};
+function ttvDoc(){return S.tab==='schedule'&&TTV.cur&&TTV.doc&&TTV.doc.id===TTV.cur?TTV.doc:null;}
+function TTL(){const d=ttvDoc();return d?d.lessons:S.timetable;}
+function TTP(){const d=ttvDoc();return d&&d.periods&&d.periods.length?d.periods:periods();}
+function ttvRO(){const d=ttvDoc();return !!(d&&d.status==='archive');}
+function ttSetL(arr){const d=ttvDoc();if(d)d.lessons=arr;else S.timetable=arr;}
+function ttSaveL(){const d=ttvDoc();return d?ttvSave(d):save(K.timetable,S.timetable);}
+function ttvReset(){TTV.loaded=false;TTV.loading=false;TTV.index=null;TTV.cur=null;TTV.doc=null;TTV.busy='';TTV.err='';S.ttvPanel=false;S.ttvStd=false;}
+const ttvPath=id=>IB()+'store/ttv_'+id;
+const ttvIdxRef=()=>FS.doc(IB()+'store/ttv_index');
+function ttvActiveMeta(){return (TTV.index&&TTV.index.active)||{};}
+function ttvActiveName(){return ttvActiveMeta().name||'מערכת השעות הפעילה';}
+function ttvList(){const m=(TTV.index&&TTV.index.m)||{};return Object.keys(m).map(id=>Object.assign({id:id},m[id])).sort((a,b)=>(b.updated||0)-(a.updated||0));}
+function ttvStamp(t){if(!t)return '—';const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+const TTV_ST={draft:'טיוטה',archive:'ארכיון',active:'פעילה'};
+function ttvNewDoc(name,status,lessons,per,std,title){
+  const now=Date.now();
+  return {id:'v'+now.toString(36)+uid().slice(0,4),name:name,status:status,created:now,updated:now,by:S.me.user||'',
+    lessons:clone(lessons||[]),periods:clone(per||[]),std:clone(std||{}),title:title||''};
+}
+async function ttvWrite(d){
+  const c=JSON.parse(JSON.stringify(d));
+  await queued('ttv_'+d.id,()=>FS.doc(ttvPath(d.id)).set(c));
+  await ttvIdxSet(['m',d.id],{name:d.name,status:d.status,created:d.created,updated:d.updated,n:(d.lessons||[]).length,auto:d.auto?1:0});
+}
+async function ttvIdxSet(path,val){
+  const DEL=firebase.firestore.FieldValue.delete();
+  await queued('ttv_index',async function(){
+    const ref=ttvIdxRef();
+    try{await ref.update(new firebase.firestore.FieldPath(...path),val===undefined?DEL:JSON.parse(JSON.stringify(val)));}
+    catch(e){if(e&&(e.code==='not-found'||e.code==='invalid_argument')){if(val===undefined)return;const o={};let x=o;path.slice(0,-1).forEach(k=>{x=x[k]={};});x[path[path.length-1]]=JSON.parse(JSON.stringify(val));await ref.set(o,{merge:true});}else throw e;}
+  });
+  // עותק מקומי
+  TTV.index=TTV.index||{m:{}};let x=TTV.index;path.slice(0,-1).forEach(k=>{x=x[k]=x[k]||{};});
+  if(val===undefined)delete x[path[path.length-1]];else x[path[path.length-1]]=clone(val);
+}
+/* שמירה של הגרסה הפתוחה, באותו מנגנון "נשמר" של המערכת (ההודעה מופיעה רק אחרי אישור השרת) */
+function ttvSave(d){
+  d.updated=Date.now();SAVE_PENDING++;
+  const p=ttvWrite(d).then(()=>true,e=>{saveFailed(e);return false;});
+  p.then(()=>{SAVE_PENDING--;});
+  if(!SAVE_TICK.length)setTimeout(()=>{SAVE_TICK.length=0;},0);
+  SAVE_TICK.push(p);return p;
+}
+async function ttvFetch(id){const sn=await FS.doc(ttvPath(id)).get();if(!sn.exists)return null;const d=sn.data()||{};d.id=id;d.lessons=d.lessons||[];d.periods=d.periods||[];d.std=d.std||{};return d;}
+/* טעינה ראשונה: אם עוד אין רשימת גרסאות — שומרים גיבוי מלא של המערכת הפעילה כגרסת ארכיון, ורק אז יוצרים את הרשימה */
+async function ttvLoad(){
+  if(TTV.loading||!isAdmin()||!S.inst||!FS)return;
+  TTV.loading=true;TTV.err='';
+  try{
+    const sn=await ttvIdxRef().get();
+    if(sn.exists){TTV.index=sn.data()||{};TTV.index.m=TTV.index.m||{};}
+    else{
+      TTV.index={m:{}};
+      if(S.timetable.length){
+        const bk=ttvNewDoc('גיבוי — מערכת השעות לפני הוספת הגרסאות','archive',S.timetable,periods(),{},'');bk.auto=1;
+        await ttvWrite(bk);
+        const chk=await ttvFetch(bk.id);
+        if(!chk||chk.lessons.length!==S.timetable.length)throw new Error('backup');
+      }
+      await ttvIdxSet(['active'],{name:'מערכת השעות הפעילה',since:Date.now()});
+    }
+    TTV.loaded=true;
+  }catch(e){TTV.err='לא הצלחתי לטעון את גרסאות מערכת השעות. המערכת הפעילה לא נפגעה. נסו לרענן.';}
+  TTV.loading=false;render();
+}
+async function ttvOpen(id){
+  if(!id){TTV.cur=null;TTV.doc=null;S.ttSlot=null;S.ttEdit=null;S.ttImport=null;S.ttPeriods=false;return render();}
+  TTV.busy='פותח את הגרסה…';render();
+  try{const d=await ttvFetch(id);if(!d){TTV.busy='';toast('הגרסה לא נמצאה');return render();}TTV.doc=d;TTV.cur=id;}
+  catch(e){toast('לא הצלחתי לפתוח את הגרסה');}
+  TTV.busy='';S.ttSlot=null;S.ttEdit=null;S.ttImport=null;S.ttPeriods=false;S.ttPerDraft=null;render();window.scrollTo(0,0);
+}
+/* התקן של הגרסה הפתוחה (או של המערכת הפעילה) */
+function ttvStd(){const d=ttvDoc();if(d)return d.std=d.std||{};TTV.index=TTV.index||{m:{}};const a=TTV.index.active=TTV.index.active||{};return a.std=a.std||{};}
+async function ttvStdSave(){const d=ttvDoc();if(d)return ttvSave(d);try{await ttvIdxSet(['active','std'],ttvStd());return true;}catch(e){saveFailed(e);return false;}}
+function ttvCatGuess(subj){
+  const x=String(subj||'');
+  if(/אנגלית/.test(x))return 'אנגלית';
+  if(/חשבון|מתמטיקה|הנדסה/.test(x))return 'מתמטיקה';
+  if(/מדע|טבע/.test(x))return 'טבע ומדעים';
+  if(/ספורט|חינוך גופני|אומנות|אמנות|תנועה|התעמלות/.test(x))return 'אמנות וחינוך גופני';
+  if(/חברה|מולדת|כישורי|זהירות|אזרחות|היסטור|גאוגרפ|גיאוגרפ/.test(x))return 'לימודי החברה';
+  if(/עברית|לשון(?! הקודש)|הבעה|כתיבה|קריאה(?! בתורה)|שפה|ספרות|כתיב|דקדוק/.test(x))return 'עברית';
+  if(tsCat(x)==='קודש')return 'תנ"ך ותושב"ע';
+  return TTV_OUT;
+}
+function ttvCatOf(subj){const m=ttvStd().map||{};return m[subj]||ttvCatGuess(subj);}
+const ttvClsKey=c=>clsBare(c).replace(/\s+/g,'');
+/* חישובים: שעות לכל כיתה ותחום, לכל מורה, סיכומים, התנגשויות וחוסרים */
+function ttvCalc(){
+  const L=TTL(),std=ttvStd(),C=(S.config.classes||[]).slice();
+  L.forEach(l=>(l.classes||[]).forEach(c=>{if(C.indexOf(c)<0)C.push(c);}));
+  const front=L.filter(l=>l.type!=='private'),priv=L.filter(l=>l.type==='private');
+  const byCC={},byC={};C.forEach(c=>{byCC[c]={};byC[c]={front:0,priv:0};});
+  L.forEach(l=>(l.classes||[]).forEach(c=>{if(!byC[c])return;if(l.type==='private'){byC[c].priv++;return;}byC[c].front++;const k=ttvCatOf(String(l.subject||'').trim());byCC[c][k]=(byCC[c][k]||0)+1;}));
+  const off=(std.off||{}),tH=(std.th||{});
+  const T={};L.forEach(l=>{const t=l.teacher||'ללא מורה';const o=T[t]=T[t]||{front:0,priv:0,days:{},subj:{},cls:{}};
+    if(l.type==='private')o.priv++;else o.front++;o.days[l.day]=1;if(l.subject)o.subj[l.subject]=1;(l.classes||[]).forEach(c=>o.cls[c]=1);});
+  S.staff.forEach(x=>{if(x.name&&(tH[x.name]!=null)&&!T[x.name])T[x.name]={front:0,priv:0,days:{},subj:{},cls:{}};});
+  const stH=n=>{if(tH[n]!=null&&tH[n]!=='')return +tH[n];const s=S.staff.find(x=>x.name===n);return s&&s.hours!==''&&s.hours!=null&&!isNaN(+s.hours)?+s.hours:null;};
+  // התנגשויות
+  const cf=[],slot={};
+  L.forEach(l=>{const k=l.day+'|'+l.period;(slot[k]=slot[k]||[]).push(l);});
+  Object.keys(slot).forEach(k=>{const ls=slot[k],d=+k.split('|')[0],p=+k.split('|')[1],w='יום '+DAYS[d]+' שיעור '+p;
+    const byT={};ls.forEach(l=>{if(l.teacher)(byT[l.teacher]=byT[l.teacher]||[]).push(l);});
+    Object.keys(byT).forEach(t=>{if(byT[t].length>1)cf.push({k:'מורה',t:w+': '+t+' משובץ ב-'+byT[t].length+' שיעורים ('+byT[t].map(l=>(l.subject||'')+' '+(l.classes||[]).map(clsBare).join('+')).join(', ')+')'});});
+    const byCl={};ls.filter(l=>l.type!=='private').forEach(l=>(l.classes||[]).forEach(c=>(byCl[c]=byCl[c]||[]).push(l)));
+    Object.keys(byCl).forEach(c=>{if(byCl[c].length>1)cf.push({k:'כיתה',t:w+': ל'+c+' יש '+byCl[c].length+' שיעורים ('+byCl[c].map(l=>(l.subject||'')+(l.teacher?' – '+l.teacher:'')).join(', ')+')'});});});
+  L.forEach(l=>{const o=off[l.teacher];if(l.teacher&&o&&o.indexOf(l.day)>-1)cf.push({k:'יום חופשי',t:l.teacher+' משובץ ביום '+DAYS[l.day]+' (שיעור '+l.period+', '+(l.subject||'')+') — מוגדר אצלו יום חופשי'});});
+  L.forEach(l=>{if(!l.teacher)cf.push({k:'חסר מורה',t:'יום '+DAYS[l.day]+' שיעור '+l.period+': '+(l.subject||'שיעור')+' ב'+(l.classes||[]).join(', ')+' — לא שובץ מורה'});});
+  const pn={};TTP().forEach(p=>pn[p.n]=1);L.forEach(l=>{if(!pn[l.period])cf.push({k:'מבנה יום',t:'יום '+DAYS[l.day]+': שיעור '+l.period+' לא קיים במבנה היום ('+(l.subject||'')+')'});});
+  return {L:L,C:C,front:front.length,priv:priv.length,byCC:byCC,byC:byC,T:T,stH:stH,cf:cf,std:std};
+}
+function ttvClsStd(c){const s=ttvStd(),k=ttvClsKey(c);return (s.cls&&s.cls[k])||{};}
+/* טבלת התאמה לתקן: לכל כיתה — תקן, דווח למפקח, משובץ, הפרש */
+function ttvStdTable(R,forPrint){
+  const C=R.C.filter(c=>Object.keys(ttvClsStd(c).req||{}).length||R.byC[c].front);
+  if(!C.length)return '<p class="note">אין כיתות עם שיעורים או תקן.</p>';
+  const cats=TTV_CATS.filter(k=>C.some(c=>(ttvClsStd(c).req||{})[k]!=null||(ttvClsStd(c).rep||{})[k]!=null||R.byCC[c][k]));
+  const cell=(c,k)=>{const st=ttvClsStd(c),q=(st.req||{})[k],rp=(st.rep||{})[k],v=R.byCC[c][k]||0;
+    if(q==null&&rp==null&&!v)return '<td class="ttv-z">—</td>';
+    const miss=q!=null&&v<q;
+    return '<td class="'+(miss?'ttv-miss':q!=null?'ttv-ok':'')+'"><b>'+v+'</b>'+(q!=null?'<span> / '+q+'</span>':'')+(rp!=null&&rp!==''?'<i title="דווח למפקח">דווח '+rp+'</i>':'')+(miss?'<em>חסר '+(q-v)+'</em>':'')+'</td>';};
+  const tot=c=>{const st=ttvClsStd(c),q=Object.values(st.req||{}).reduce((a,b)=>a+(+b||0),0),rp=Object.values(st.rep||{}).reduce((a,b)=>a+(+b||0),0),v=TTV_CATS.reduce((a,k)=>a+(R.byCC[c][k]||0),0),miss=q&&v<q;
+    return '<td class="'+(miss?'ttv-miss':q?'ttv-ok':'')+'"><b>'+v+'</b>'+(q?'<span> / '+q+'</span>':'')+(rp?'<i>דווח '+rp+'</i>':'')+(miss?'<em>חסר '+(q-v)+'</em>':'')+'</td>';};
+  return '<div class="tt-wrap"><table class="tst ttv-std"><thead><tr><th>תחום ליבה</th>'+C.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+    cats.map(k=>'<tr><th>'+esc(k)+'</th>'+C.map(c=>cell(c,k)).join('')+'</tr>').join('')+
+    '<tr class="ttv-sum"><th>סה״כ ליבה</th>'+C.map(tot).join('')+'</tr>'+
+    '<tr><th>'+TTV_OUT+' (קודש נוסף ועוד)</th>'+C.map(c=>'<td>'+(R.byCC[c][TTV_OUT]||0)+'</td>').join('')+'</tr>'+
+    '<tr><th>סה״כ פרונטלי</th>'+C.map(c=>'<td><b>'+R.byC[c].front+'</b></td>').join('')+'</tr>'+
+    '<tr><th>פרטני</th>'+C.map(c=>'<td>'+R.byC[c].priv+'</td>').join('')+'</tr>'+
+    '</tbody></table></div>'+
+    (forPrint?'':'<p class="note" style="margin-top:6px">בכל תא: <b>משובץ</b> / תקן. "דווח" = מה שהוזן בקובץ שהועבר למפקח. אדום = חסרות שעות מול התקן. שעה שבועית = שיעור אחד במערכת.</p>');
+}
+function ttvTeacherRows(R){
+  return Object.keys(R.T).filter(t=>t!=='ללא מורה').sort((a,b)=>a.localeCompare(b,'he')).map(t=>{const o=R.T[t],tot=o.front+o.priv,h=R.stH(t),df=h==null?null:tot-h;
+    return {t:t,o:o,tot:tot,h:h,df:df,days:Object.keys(o.days).map(Number).sort().map(d=>DAYS[d]).join(', '),off:((R.std.off||{})[t]||[])};});
+}
+function ttvTeacherTable(R,forPrint){
+  const rows=ttvTeacherRows(R);if(!rows.length)return '<p class="note">אין מורים משובצים.</p>';
+  return '<div class="tt-wrap"><table class="tst ttv-th"><thead><tr><th>מורה</th><th>פרונטלי</th><th>פרטני</th><th>סה״כ</th><th>תקן משרה</th><th>הפרש</th><th>ימי עבודה</th>'+(forPrint?'<th>ימי חופשי</th>':'<th>ימי חופשי (סמנו)</th>')+'<th>מקצועות</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><th>'+esc(r.t)+'</th><td>'+r.o.front+'</td><td>'+r.o.priv+'</td><td><b>'+r.tot+'</b></td>'+
+      '<td>'+(forPrint||ttvRO()?(r.h==null?'—':r.h):'<input class="inp ttv-num" type="number" min="0" step="0.5" data-ttvth="'+esc(r.t)+'" value="'+(((R.std.th||{})[r.t])!=null?esc((R.std.th||{})[r.t]):'')+'" placeholder="'+(r.h==null?'':r.h)+'">')+'</td>'+
+      '<td class="'+(r.df==null?'':r.df<0?'ttv-miss':r.df>0?'ttv-over':'ttv-ok')+'">'+(r.df==null?'—':(r.df>0?'+':'')+r.df)+'</td><td>'+esc(r.days)+'</td>'+
+      '<td>'+(forPrint||ttvRO()?esc(r.off.map(d=>DAYS[d]).join(', ')||'—'):DAYS.slice(0,6).map((d,i)=>'<label class="ttv-off"><input type="checkbox" data-ttvoff="'+esc(r.t)+'" data-d="'+i+'"'+(r.off.indexOf(i)>-1?' checked':'')+'>'+d.charAt(0)+'׳</label>').join(''))+'</td>'+
+      '<td class="note">'+esc(Object.keys(r.o.subj).join(', '))+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><th>סה״כ</th><td>'+R.front+'</td><td>'+R.priv+'</td><td><b>'+(R.front+R.priv)+'</b></td><td colspan="5" class="note">שיעור משותף לכמה כיתות נספר פעם אחת. "תקן משרה" — ברירת המחדל היא השעות השבועיות מכרטיס העובד; אפשר לקבוע ערך אחר לגרסה הזו.</td></tr></tfoot></table></div>';
+}
+function ttvSummaryCards(R){
+  const req=R.C.reduce((a,c)=>a+Object.values(ttvClsStd(c).req||{}).reduce((x,y)=>x+(+y||0),0),0);
+  const core=R.C.reduce((a,c)=>a+TTV_CATS.reduce((x,k)=>x+(R.byCC[c][k]||0),0),0);
+  const miss=R.C.reduce((a,c)=>{const q=ttvClsStd(c).req||{};return a+TTV_CATS.reduce((x,k)=>x+Math.max(0,(+q[k]||0)-(R.byCC[c][k]||0)),0);},0);
+  return '<div class="grid g3" style="margin-bottom:12px">'+stat(R.front,'שעות פרונטליות במוסד','')+stat(R.priv,'שעות פרטניות','')+stat(R.front+R.priv,'סה״כ שעות שבועיות','')+
+    stat(core+(req?' <small style="font-size:.55em;font-weight:600">מתוך '+req+'</small>':''),'שעות ליבה משובצות'+(req?' מתוך התקן':''),req&&core<req?'var(--absent)':'')+stat(miss,'שעות ליבה חסרות',miss?'var(--absent)':'var(--present)')+stat(R.cf.length,'התנגשויות וחריגות',R.cf.length?'var(--late)':'var(--present)')+'</div>';
+}
+/* כרטיס "תקן ושעות" — חישובים, הגדרת תקן לגרסה, מיפוי מקצועות */
+function ttvStdCard(){
+  const R=ttvCalc(),ro=ttvRO(),C=R.C;
+  const subs=[...new Set(R.L.filter(l=>l.type!=='private').map(l=>String(l.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+  const edit=ro?'':'<details class="noprint" style="margin-top:12px"'+(S.ttvStdEdit?' open':'')+'><summary data-act="ttv-std-edit"><b>הגדרת התקן לגרסה הזו</b></summary>'+
+    '<p class="note" style="margin:8px 0">שעות שבועיות נדרשות (תקן) ומה שדווח למפקח, לכל תחום בכל כיתה. התקן נשמר בגרסה הזו בלבד.</p>'+
+    '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="ttv-std-core">טעינת תקן ליבה תשפ״ז מקובץ הפיקוח (חב״ד עפולה)</button></div>'+
+    '<div class="tt-wrap"><table class="tst"><thead><tr><th>תחום</th>'+C.map(c=>'<th colspan="2">'+esc(c)+'</th>').join('')+'</tr><tr><th></th>'+C.map(()=>'<th class="note">תקן</th><th class="note">דווח</th>').join('')+'</tr></thead><tbody>'+
+    TTV_CATS.map(k=>'<tr><th>'+esc(k)+'</th>'+C.map(c=>{const st=ttvClsStd(c);return ['req','rep'].map(f=>'<td><input class="inp ttv-num" type="number" min="0" step="1" data-ttvstd="'+esc(ttvClsKey(c))+'" data-f="'+f+'" data-k="'+esc(k)+'" value="'+((st[f]||{})[k]!=null?esc(st[f][k]):'')+'"></td>').join('');}).join('')+'</tr>').join('')+
+    '</tbody></table></div>'+
+    '<h3 style="margin-top:14px">שיוך מקצועות לתחומי הליבה</h3><p class="note" style="margin-bottom:8px">השיוך נקבע אוטומטית לפי שם המקצוע. אפשר לתקן כאן — לגרסה הזו בלבד.</p><div class="tscat">'+
+    subs.map(sb=>'<label><span>'+esc(sb)+'</span><select data-ttvmap="'+esc(sb)+'">'+TTV_CATS.concat([TTV_OUT]).map(c=>opt(c,c,ttvCatOf(sb))).join('')+'</select></label>').join('')+'</div></details>';
+  return '<div class="card" id="ttvStdCard"><div class="row" style="justify-content:space-between"><h3>שעות, תקן והתנגשויות — '+esc(ttvDoc()?ttvDoc().name:ttvActiveName())+'</h3>'+
+    '<div class="row noprint"><button class="btn sm" data-act="ttv-print" data-k="std">'+icon('printer')+' הדפסת טבלת תקן</button><button class="btn sm" data-act="ttv-print" data-k="teachers-sum">'+icon('printer')+' הדפסת סיכום מורים</button><button class="btn sm" data-v="ghost" data-act="ttv-std">סגירה</button></div></div>'+
+    ttvSummaryCards(R)+
+    '<h3>התאמה לתקן לפי כיתה ותחום</h3>'+ttvStdTable(R)+edit+
+    '<h3 style="margin-top:16px">שעות לכל עובד הוראה</h3>'+ttvTeacherTable(R)+
+    '<h3 style="margin-top:16px">התנגשויות וחריגות ('+R.cf.length+')</h3>'+(R.cf.length?'<ul class="ttv-cf">'+R.cf.map(x=>'<li><span class="tag" data-s="late">'+esc(x.k)+'</span> '+esc(x.t)+'</li>').join('')+'</ul>':'<p class="note">לא נמצאו התנגשויות.</p>')+'</div>';
+}
+/* בורר הגרסאות בראש המסך */
+function ttvBar(){
+  if(!isAdmin()||!S.inst)return '';
+  if(!TTV.loaded){if(!TTV.loading&&!TTV.err)setTimeout(ttvLoad,0);return TTV.err?'<div class="warn">'+esc(TTV.err)+'</div>':'<div class="card ttv-bar"><span class="note">טוען גרסאות…</span></div>';}
+  const d=ttvDoc(),L=ttvList(),dr=L.filter(v=>v.status==='draft'),ar=L.filter(v=>v.status!=='draft');
+  const am=ttvActiveMeta();
+  const sel='<select class="inp ttv-sel" data-ttvsel="1" aria-label="בחירת גרסה">'+
+    '<optgroup label="פעילה">'+opt('★ '+ttvActiveName()+' (פעילה)','',TTV.cur||'')+'</optgroup>'+
+    (dr.length?'<optgroup label="טיוטות">'+dr.map(v=>opt(v.name+' · '+v.n+' שיעורים',v.id,TTV.cur||'')).join('')+'</optgroup>':'')+
+    (ar.length?'<optgroup label="ארכיון">'+ar.map(v=>opt(v.name+' · '+ttvStamp(v.updated),v.id,TTV.cur||'')).join('')+'</optgroup>':'')+'</select>';
+  const st=d?d.status:'active';
+  const meta=d?'נוצרה '+ttvStamp(d.created)+' · עודכנה '+ttvStamp(d.updated)+(d.by?' · '+esc(d.by):''):'פעילה מאז '+ttvStamp(am.since);
+  const acts=d?
+    (d.status==='draft'?
+      '<button class="btn sm" data-v="primary" data-act="ttv-activate">'+icon('check')+' הגדרה כמערכת הפעילה</button>'+
+      '<button class="btn sm" data-act="ttv-dup">שכפול</button><button class="btn sm" data-act="ttv-rename">שינוי שם</button><button class="btn sm" data-act="ttv-archive">העברה לארכיון</button><button class="btn sm" data-v="danger" data-act="ttv-del">מחיקה</button>':
+      '<button class="btn sm" data-v="primary" data-act="ttv-activate">'+icon('check')+' שחזור — הגדרה כמערכת הפעילה</button>'+
+      '<button class="btn sm" data-act="ttv-dup">שכפול לטיוטה</button><button class="btn sm" data-act="ttv-rename">שינוי שם</button><button class="btn sm" data-act="ttv-unarchive">החזרה לטיוטות</button><button class="btn sm" data-v="danger" data-act="ttv-del">מחיקה</button>'):
+    '<button class="btn sm" data-act="ttv-dup">שכפול המערכת הפעילה לטיוטה</button><button class="btn sm" data-act="ttv-rename">שינוי שם</button>';
+  const panel=S.ttvPanel?'<div class="ttv-panel"><div class="tt-wrap"><table class="tst"><thead><tr><th>שם</th><th>סטטוס</th><th>שיעורים</th><th>נוצרה</th><th>עודכנה</th><th></th></tr></thead><tbody>'+
+    '<tr'+(TTV.cur?'':' class="on"')+'><th>★ '+esc(ttvActiveName())+'</th><td><span class="tag" data-s="green">פעילה</span></td><td>'+S.timetable.length+'</td><td>—</td><td>'+ttvStamp(am.since)+'</td><td><button class="btn sm" data-act="ttv-open" data-id="">פתיחה</button></td></tr>'+
+    L.map(v=>'<tr'+(v.id===TTV.cur?' class="on"':'')+'><th>'+esc(v.name)+'</th><td><span class="tag" data-s="'+(v.status==='draft'?'yellow':'teacher')+'">'+TTV_ST[v.status]+'</span></td><td>'+(v.n||0)+'</td><td>'+ttvStamp(v.created)+'</td><td>'+ttvStamp(v.updated)+'</td>'+
+      '<td><button class="btn sm" data-act="ttv-open" data-id="'+v.id+'">פתיחה</button></td></tr>').join('')+
+    '</tbody></table></div></div>':'';
+  return '<div class="card ttv-bar noprint"><div class="ttv-row"><label class="ttv-lbl">גרסה</label>'+sel+
+    '<span class="tag" data-s="'+(st==='draft'?'yellow':st==='archive'?'teacher':'green')+'">'+(st==='draft'?'טיוטה':st==='archive'?'ארכיון':'פעילה')+'</span><span class="note">'+meta+'</span></div>'+
+    '<div class="row ttv-acts">'+acts+'<span class="ttv-sep"></span><button class="btn sm" data-act="ttv-new">חדשה וריקה</button>'+
+    '<button class="btn sm" data-act="ttv-std"'+(S.ttvStd?' data-v="primary"':'')+'>תקן ושעות</button><button class="btn sm" data-act="ttv-print-menu">'+icon('printer')+' הדפסה</button>'+
+    '<button class="btn sm" data-v="ghost" data-act="ttv-panel">'+(S.ttvPanel?'הסתרת הרשימה':'כל הגרסאות ('+(L.length+1)+')')+'</button></div>'+
+    (S.ttvPrintMenu?ttvPrintMenu():'')+panel+(TTV.busy?'<div class="note" role="status" style="margin-top:8px"><b>'+esc(TTV.busy)+'</b></div>':'')+'</div>'+
+    (d&&d.status==='draft'?'<div class="ttv-banner" role="status">אתה עורך גרסת טיוטה – השינויים אינם משפיעים על מערכת השעות הפעילה.</div>':'')+
+    (d&&d.status==='archive'?'<div class="ttv-banner ttv-ar" role="status">גרסת ארכיון — לצפייה בלבד. כדי לערוך: "שכפול לטיוטה". כדי לחזור אליה: "שחזור".</div>':'');
+}
+function ttvTitleOf(){const d=ttvDoc();return d?d.title||'':ttvActiveMeta().title||'';}
+function ttvPrintMenu(){
+  const opts=[['inst','מערכת שעות מוסדית כוללת'],['classes','מערכת לכל כיתה'],['teachers','מערכת לכל מורה'],['teachers-sum','טבלת סיכום שעות לעובדי ההוראה'],['std','טבלת התאמה לתקן'],['all','הדפסה מרוכזת של הכול']];
+  return '<div class="ttv-pm"><label class="field" style="margin:0;flex:1;min-width:220px"><span>כותרת למסמך המודפס</span><input class="inp" id="ttvTitle" style="width:100%" value="'+esc(ttvTitleOf())+'" placeholder="למשל: מערכת שעות לפיקוח – תשפ״ז"'+(ttvRO()?' disabled':'')+'></label>'+
+    '<div class="row" style="gap:6px">'+opts.map(o=>'<button class="btn sm" data-act="ttv-print" data-k="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>'+
+    '<p class="note" style="margin:6px 0 0;width:100%">ההדפסה היא של הגרסה שנבחרה עכשיו. בראש כל עמוד: הכותרת, שם הגרסה והאם היא '+(ttvDoc()?'<b>מערכת מתוכננת</b>':'<b>המערכת הפעילה</b>')+'.</p></div>';
+}
+/* ---- הדפסה: נבנית בשורש הדפסה נפרד (כמו בדף הרמזור), כך שהמסך עצמו לא משתנה ---- */
+function ttvPrintHead(sub){
+  const d=ttvDoc(),title=ttvTitleOf(),state=d?(d.status==='archive'?'גרסת ארכיון':'מערכת מתוכננת (טיוטה)'):'מערכת שעות פעילה';
+  return '<div class="ttvp-h">'+(S.config.logo?'<img src="'+S.config.logo+'" alt="">':'')+'<div><div class="ttvp-n">'+esc(S.config.name||'')+'</div>'+
+    '<div class="ttvp-t">'+esc(title||'מערכת שעות')+(sub?' — '+esc(sub):'')+'</div>'+
+    '<div class="ttvp-s">'+esc(d?d.name:ttvActiveName())+' · '+state+' · הופק ב'+gregLabel(iso(new Date()))+(hebLabel(iso(new Date()))?' · '+hebLabel(iso(new Date())):'')+'</div></div></div>';
+}
+function ttvWeekGrid(pick,fmt){
+  const L=TTL(),P=TTP(),used=DAYS.map((d,i)=>i).filter(i=>i<5||L.some(l=>l.day===i));
+  return '<table class="ttvp-g"><thead><tr><th></th>'+used.map(i=>'<th>'+DAYS[i]+'</th>').join('')+'</tr></thead><tbody>'+
+    P.map(p=>'<tr><th><b>'+p.n+'</b><span dir="ltr">'+esc(p.start||'')+(p.end?'–'+esc(p.end):'')+'</span></th>'+used.map(i=>'<td>'+L.filter(l=>l.day===i&&l.period===p.n&&pick(l)).map(fmt).join('')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function ttvPrintHTML(kind){
+  const L=TTL(),R=ttvCalc(),pages=[];
+  const typ=l=>l.type==='private'?' <i>(פרטני)</i>':'';
+  const clsPage=c=>ttvPrintHead('כיתה '+clsBare(c))+(S.config.homeroom&&S.config.homeroom[c]?'<p class="ttvp-s">מחנך: '+esc(S.config.homeroom[c])+'</p>':'')+
+    ttvWeekGrid(l=>(l.classes||[]).indexOf(c)>-1,l=>'<div class="ttvp-l"><b>'+esc(l.subject||'')+'</b>'+esc(l.teacher||'')+((l.classes||[]).length>1?' · '+esc(l.classes.map(clsBare).join('+')):'')+typ(l)+'</div>')+
+    '<p class="ttvp-s">'+L.filter(l=>(l.classes||[]).indexOf(c)>-1).length+' שיעורים בשבוע</p>';
+  const teachers=[...new Set(L.map(l=>l.teacher).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+  const tPage=t=>ttvPrintHead('מורה: '+t)+ttvWeekGrid(l=>l.teacher===t,l=>'<div class="ttvp-l"><b>'+esc(l.subject||'')+'</b>'+esc((l.classes||[]).map(clsBare).join('+'))+typ(l)+'</div>')+
+    '<p class="ttvp-s">'+L.filter(l=>l.teacher===t&&l.type!=='private').length+' פרונטלי · '+L.filter(l=>l.teacher===t&&l.type==='private').length+' פרטני</p>';
+  const instPage=()=>{const C=R.C,P=TTP(),used=DAYS.map((d,i)=>i).filter(i=>i<5||L.some(l=>l.day===i));
+    return ttvPrintHead('מערכת מוסדית כוללת')+'<table class="ttvp-g ttvp-all"><thead><tr><th>יום</th><th>שיעור</th>'+C.map(c=>'<th>'+esc(clsBare(c))+'</th>').join('')+'</tr></thead><tbody>'+
+      used.map(i=>P.map((p,j)=>'<tr'+(j===0?' class="ttvp-d"':'')+'>'+(j===0?'<th rowspan="'+P.length+'">'+DAYS[i]+'</th>':'')+'<th>'+p.n+'</th>'+C.map(c=>'<td>'+L.filter(l=>l.day===i&&l.period===p.n&&(l.classes||[]).indexOf(c)>-1).map(l=>'<div class="ttvp-l"><b>'+esc(l.subject||'')+'</b>'+esc(l.teacher||'')+typ(l)+'</div>').join('')+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table>';};
+  const sumPage=()=>ttvPrintHead('סיכום שעות לעובדי ההוראה')+ttvTeacherTable(R,true);
+  const stdPage=()=>ttvPrintHead('התאמה לתקן לימודי הליבה')+ttvSummaryCards(R)+ttvStdTable(R,true)+
+    (R.cf.length?'<h3>התנגשויות וחריגות</h3><ul class="ttv-cf">'+R.cf.map(x=>'<li>'+esc(x.k)+': '+esc(x.t)+'</li>').join('')+'</ul>':'');
+  if(kind==='inst'||kind==='all')pages.push(instPage());
+  if(kind==='classes'||kind==='all')R.C.filter(c=>L.some(l=>(l.classes||[]).indexOf(c)>-1)).forEach(c=>pages.push(clsPage(c)));
+  if(kind==='teachers'||kind==='all')teachers.forEach(t=>pages.push(tPage(t)));
+  if(kind==='teachers-sum'||kind==='all')pages.push(sumPage());
+  if(kind==='std'||kind==='all')pages.push(stdPage());
+  return pages.map(p=>'<section class="ttvp-page">'+p+'</section>').join('');
+}
+function ttvPrint(kind){
+  if(!TTL().length&&kind!=='std')return toast('אין שיעורים בגרסה הזו');
+  const old=document.getElementById('ttv-print-root');if(old)old.remove();
+  const root=document.createElement('div');root.id='ttv-print-root';root.innerHTML=ttvPrintHTML(kind);document.body.appendChild(root);document.body.classList.add('ttv-printing');
+  const done=()=>{document.body.classList.remove('ttv-printing');root.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  logAct('הדפסת מערכת שעות',(ttvDoc()?ttvDoc().name:'פעילה')+' · '+kind);
+  window.print();
+  if(window.__TTV_NOPRINT)return;setTimeout(()=>{if(document.body.classList.contains('ttv-printing')&&!matchMedia('print').matches)done();},1500);
+}
+function ttvAskName(msg,def){const n=prompt(msg,def||'');if(n===null)return null;const v=String(n).trim().slice(0,80);if(!v){toast('צריך שם');return null;}return v;}
+async function ttvAction(a,el){
+  if(!isAdmin()||TTV.busy)return;
+  const d=ttvDoc();
+  if(a==='ttv-panel'){S.ttvPanel=!S.ttvPanel;return render();}
+  if(a==='ttv-std'){S.ttvStd=!S.ttvStd;render();if(S.ttvStd){const c=document.getElementById('ttvStdCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+  if(a==='ttv-std-edit'){S.ttvStdEdit=!S.ttvStdEdit;return;}
+  if(a==='ttv-print-menu'){S.ttvPrintMenu=!S.ttvPrintMenu;return render();}
+  if(a==='ttv-open')return ttvOpen(el.dataset.id||null);
+  if(a==='ttv-std-core'){if(ttvRO())return;const n=ttvLoadCore();if(!n)return toast('לא נמצאו כיתות א׳–ו׳ במערכת');S.ttvStdEdit=true;ttvStdSave();toast('נטען תקן ליבה ל-'+n+' כיתות');return render();}
+  if(a==='ttv-print'){
+    const ti=document.getElementById('ttvTitle');
+    if(ti&&!ttvRO()&&ti.value.trim()!==ttvTitleOf()){const v=ti.value.trim().slice(0,120);if(d){d.title=v;ttvSave(d);}else{try{await ttvIdxSet(['active','title'],v);}catch(e){}}}
+    return ttvPrint(el.dataset.k);
+  }
+  if(a==='ttv-new'||a==='ttv-dup'){
+    const dup=a==='ttv-dup',srcName=d?d.name:ttvActiveName();
+    const name=ttvAskName(dup?'שם לגרסה החדשה (עותק מלא של "'+srcName+'"):':'שם לגרסה החדשה והריקה:',dup?(d?'עותק של '+srcName:'מערכת שעות לפיקוח – תשפ״ז'):'טיוטה חדשה');
+    if(!name)return;
+    const nd=dup?ttvNewDoc(name,'draft',TTL(),TTP(),clone(ttvStd()),ttvTitleOf()):ttvNewDoc(name,'draft',[],TTP(),{},'');
+    nd.from=srcName;
+    TTV.busy='יוצר את הגרסה…';render();
+    try{await ttvWrite(nd);TTV.doc=nd;TTV.cur=nd.id;logAct(dup?'שכפול מערכת שעות':'גרסת מערכת שעות חדשה',name);TTV.busy='';toast(dup?'נוצר עותק מלא · '+nd.lessons.length+' שיעורים':'נוצרה גרסה ריקה');}
+    catch(e){TTV.busy='';saveFailed(e);}
+    S.ttSlot=null;S.ttEdit=null;return render();
+  }
+  if(a==='ttv-rename'){
+    const name=ttvAskName('שם חדש:',d?d.name:ttvActiveName());if(!name)return;
+    if(d){d.name=name;await ttvSave(d);}else{try{await ttvIdxSet(['active','name'],name);}catch(e){return saveFailed(e);}}
+    toast('השם עודכן');return render();
+  }
+  if(!d)return;
+  if(a==='ttv-archive'||a==='ttv-unarchive'){d.status=a==='ttv-archive'?'archive':'draft';await ttvSave(d);toast(a==='ttv-archive'?'הגרסה הועברה לארכיון':'הגרסה הוחזרה לטיוטות');return render();}
+  if(a==='ttv-del'){
+    if(!confirm('למחוק לצמיתות את הגרסה "'+d.name+'" ('+d.lessons.length+' שיעורים)?\nהמערכת הפעילה לא תושפע.'))return;
+    TTV.busy='מוחק…';render();
+    try{await queued('ttv_'+d.id,()=>FS.doc(ttvPath(d.id)).delete());await ttvIdxSet(['m',d.id],undefined);logAct('מחיקת גרסת מערכת שעות',d.name);TTV.cur=null;TTV.doc=null;toast('הגרסה נמחקה');}
+    catch(e){saveFailed(e);}
+    TTV.busy='';return render();
+  }
+  if(a==='ttv-activate')return ttvActivate(d);
+}
+/* הגדרת גרסה כמערכת הפעילה — באישור מפורש. המערכת הפעילה הנוכחית נשמרת קודם כגרסת ארכיון, ונבדק שהגיבוי נכתב במלואו. */
+async function ttvActivate(d){
+  const R=ttvCalc();
+  if(!d.lessons.length&&!confirm('הגרסה "'+d.name+'" ריקה. להגדיר מערכת ריקה כפעילה?'))return;
+  if(!confirm('להגדיר את "'+d.name+'" כמערכת השעות הפעילה?\n\n• '+d.lessons.length+' שיעורים'+(R.cf.length?' · '+R.cf.length+' התנגשויות/חריגות':'')+
+    '\n• המערכת הפעילה הנוכחית ("'+ttvActiveName()+'", '+S.timetable.length+' שיעורים) תישמר אוטומטית בארכיון, ואפשר יהיה לחזור אליה.\n• המורים, הנוכחות והתזכורות יעברו מיד למערכת החדשה.'))return;
+  TTV.busy='שומר גיבוי של המערכת הפעילה…';render();
+  try{
+    const am=ttvActiveMeta(),now=new Date();
+    const bk=ttvNewDoc(ttvActiveName()+' — עד '+now.getDate()+'.'+(now.getMonth()+1)+'.'+now.getFullYear()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),'archive',S.timetable,periods(),am.std||{},am.title||'');bk.auto=1;
+    await ttvWrite(bk);
+    const chk=await ttvFetch(bk.id);
+    if(!chk||chk.lessons.length!==S.timetable.length)throw {code:'backup'};
+    TTV.busy='מעדכן את המערכת הפעילה…';render();
+    const prevT=S.timetable,prevP=S.config.periods;
+    S.timetable=clone(d.lessons);
+    const okT=await save(K.timetable,S.timetable);
+    let okC=true;if(d.periods&&d.periods.length&&JSON.stringify(d.periods)!==JSON.stringify(periods())){S.config.periods=clone(d.periods);okC=await save(K.config,S.config);}
+    if(!okT||!okC){S.timetable=prevT;S.config.periods=prevP;throw {code:'apply'};}
+    await ttvIdxSet(['active'],{name:d.name,since:Date.now(),from:d.id,std:clone(d.std||{}),title:d.title||''});
+    if(d.status==='draft'){d.status='archive';d.activated=Date.now();await ttvWrite(d);}
+    logAct('הפעלת גרסת מערכת שעות',d.name+' · '+d.lessons.length+' שיעורים');
+    TTV.cur=null;TTV.doc=null;LIDX=null;TTV.busy='';
+    toast('"'+d.name+'" היא עכשיו המערכת הפעילה. הקודמת נשמרה בארכיון.');
+  }catch(e){
+    TTV.busy='';
+    toast(e&&e.code==='backup'?'הגיבוי של המערכת הפעילה לא נשמר כראוי — לא בוצע שינוי.':e&&e.code==='apply'?'העדכון נכשל. המערכת הפעילה נשמרה בארכיון; רעננו ובדקו לפני ניסיון נוסף.':'הפעולה נכשלה — בדקו את החיבור. לא בוצע שינוי.',1);
+  }
+  render();
+}
+/* שינויים בטבלאות התקן (input/change) */
+document.addEventListener('change',function(e){
+  const el=e.target;if(!el||!el.dataset||S.tab!=='schedule'||!isAdmin())return;
+  if(el.dataset.ttvsel!==undefined){return ttvOpen(el.value||null);}
+  if(ttvRO())return;
+  const std=()=>ttvStd();
+  if(el.dataset.ttvstd!==undefined){const s=std(),c=el.dataset.ttvstd,f=el.dataset.f,k=el.dataset.k;s.cls=s.cls||{};s.cls[c]=s.cls[c]||{};s.cls[c][f]=s.cls[c][f]||{};
+    if(el.value==='')delete s.cls[c][f][k];else s.cls[c][f][k]=Math.max(0,+el.value||0);S.ttvStdEdit=true;ttvStdSave();return render();}
+  if(el.dataset.ttvth!==undefined){const s=std();s.th=s.th||{};if(el.value==='')delete s.th[el.dataset.ttvth];else s.th[el.dataset.ttvth]=+el.value;ttvStdSave();return render();}
+  if(el.dataset.ttvoff!==undefined){const s=std();s.off=s.off||{};const t=el.dataset.ttvoff,dd=+el.dataset.d,a=(s.off[t]||[]).filter(x=>x!==dd);if(el.checked)a.push(dd);a.sort();if(a.length)s.off[t]=a;else delete s.off[t];ttvStdSave();return render();}
+  if(el.dataset.ttvmap!==undefined){const s=std();s.map=s.map||{};s.map[el.dataset.ttvmap]=el.value;S.ttvStdEdit=true;ttvStdSave();return render();}
+});
+function ttvLoadCore(){
+  const s=ttvStd();s.cls=s.cls||{};let n=0;
+  ttvCalc().C.forEach(c=>{const k=ttvClsKey(c),src=TTV_CORE[k];if(!src)return;s.cls[k]={req:clone(src.req),rep:clone(src.rep)};n++;});
+  return n;
+}
+
 function teachersList(){
-  const t={};S.staff.forEach(x=>{if(x.name)t[x.name]=1;});S.timetable.forEach(l=>{if(l.teacher)t[l.teacher]=1;});
+  const t={};S.staff.forEach(x=>{if(x.name)t[x.name]=1;});TTL().forEach(l=>{if(l.teacher)t[l.teacher]=1;});
   return Object.keys(t).sort((a,b)=>a.localeCompare(b,'he'));
 }
-function subjectsList(){const t={};S.timetable.forEach(l=>{if(l.subject)t[l.subject]=1;});return Object.keys(t).sort((a,b)=>a.localeCompare(b,'he'));}
+function subjectsList(){const t={};TTL().forEach(l=>{if(l.subject)t[l.subject]=1;});return Object.keys(t).sort((a,b)=>a.localeCompare(b,'he'));}
 function ttFilter(l){return S.ttMode==='teacher'?l.teacher===S.ttTeacher:(l.classes||[]).indexOf(ttCurCls())>-1;}
 function ttCurCls(){if(!S.ttCls||S.config.classes.indexOf(S.ttCls)<0)S.ttCls=S.config.classes[0]||'';return S.ttCls;}
-function lessonsAt(d,p){return S.timetable.filter(l=>l.day===d&&l.period===p&&ttFilter(l));}
-function ttConflict(l){return !!l.teacher&&S.timetable.some(o=>o.id!==l.id&&o.day===l.day&&o.period===l.period&&o.teacher===l.teacher);}
+function lessonsAt(d,p){return TTL().filter(l=>l.day===d&&l.period===p&&ttFilter(l));}
+function ttConflict(l){return !!l.teacher&&TTL().some(o=>o.id!==l.id&&o.day===l.day&&o.period===l.period&&o.teacher===l.teacher);}
 function lessonChip(l){
   const cls=(l.classes||[]).map(clsBare).join(', ');
   const main=l.subject||'(ללא מקצוע)';
@@ -5039,11 +5449,11 @@ function lessonChip(l){
 }
 /* מבט כולל: כל הכיתות בטבלה אחת — שורה לכל שיעור בכל יום, עמודה לכל כיתה, ועמודה של מורים פנויים (למילוי מקום) */
 function ttAllGrid(){
-  const P=periods(),C=S.config.classes,T=teachersList(),sel=S.ttSlot;
+  const P=TTP(),C=S.config.classes,T=teachersList(),sel=S.ttSlot;
   const head='<thead><tr><th class="pc"></th>'+C.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th class="ttfree">מורים פנויים</th></tr></thead>';
   const body=DAYS.map(function(dn,d){
     const rows=P.map(function(p){
-      const at=S.timetable.filter(l=>l.day===d&&l.period===p.n),busy={};at.forEach(l=>{if(l.teacher)busy[l.teacher]=1;});
+      const at=TTL().filter(l=>l.day===d&&l.period===p.n),busy={};at.forEach(l=>{if(l.teacher)busy[l.teacher]=1;});
       const free=T.filter(t=>!busy[t]);
       return '<tr><td class="pc"><b>'+p.n+'</b>'+esc(p.start||'')+'</td>'+C.map(function(c){
         const ls=at.filter(l=>(l.classes||[]).indexOf(c)>-1),on=sel&&sel.day===d&&sel.period===p.n&&ttCurCls()===c;
@@ -5057,21 +5467,23 @@ function ttAllGrid(){
 function hrCardOf(){const hr=S.config.homeroom||{};return isAdmin()?'<div class="card"><h3>מחנכי כיתות</h3><p class="note" style="margin-bottom:10px">המחנך רואה את כל מה שקורה בכיתה שלו, כולל נוכחות בכל השיעורים. מורה שאינו מחנך רואה רק את השיעורים שלו.</p><div class="grid g3">'+
     S.config.classes.map(c=>'<label class="field"><span>'+esc(c)+'</span><select data-hr="'+esc(c)+'">'+opt('—','',hr[c]||'')+teachersList().map(t=>opt(t,t,hr[c]||'')).join('')+'</select></label>').join('')+'</div></div>':'';}
 function viewSchedule(){
-  const P=periods(),sel=S.ttSlot;
+  const P=TTP(),sel=S.ttSlot;
   if(S.ttImport)return ttImportView();
   if(!isAdmin()){
     if(!S.me.teacher)return '<div class="head"><div><h2>המערכת שלי</h2></div></div><div class="card"><div class="empty">החשבון שלך עוד לא קושר למורה במערכת השעות. בקשו מהמנהל לקשר אותו בהגדרות.</div></div>';
     S.ttMode='teacher';S.ttTeacher=S.me.teacher;
   }
   if(S.ttMode==='teacher'&&!S.ttTeacher)S.ttTeacher=teachersList()[0]||'';
-  const head='<div class="head"><div><h2>מערכת שעות</h2><div class="sub">'+S.timetable.length+' שיעורים בשבוע · '+teachersList().length+' מורים</div></div>'+
+  const VB=ttvBar(),VD=ttvDoc();
+  const head=VB+'<div class="head"><div><h2>מערכת שעות'+(VD?' <span class="ttv-hname">· '+esc(VD.name)+'</span>':'')+'</h2><div class="sub">'+TTL().length+' שיעורים בשבוע · '+teachersList().length+' מורים</div></div>'+
     '<div class="row"><button class="btn" data-act="tt-export">'+icon('download')+' ייצוא לאקסל</button><button class="btn" data-act="tt-pick-file">ייבוא מקובץ</button><input type="file" id="ttFile" accept=".xlsx,.xls" style="display:none">'+
     '<button class="btn" data-act="tt-periods">מבנה יום</button></div></div>';
   const modes='<div class="seg" style="max-width:560px;margin-bottom:12px"><button data-act="tt-mode" data-m="class" data-on="'+(S.ttMode!=='teacher'&&S.ttMode!=='all'?1:0)+'">לפי כיתה</button>'+
     '<button data-act="tt-mode" data-m="teacher" data-on="'+(S.ttMode==='teacher'?1:0)+'">לפי מורה</button>'+
     '<button data-act="tt-mode" data-m="all" data-on="'+(S.ttMode==='all'?1:0)+'">מבט כולל</button>'+
     '<button data-act="tt-mode" data-m="sum" data-on="'+(S.ttMode==='sum'?1:0)+'">סיכום שעות</button></div>';
-  if(S.ttMode==='sum')return head+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+viewTtSum()+'</div>'+hrCardOf();
+  const stdC=S.ttvStd&&TTV.loaded?ttvStdCard():'';
+  if(S.ttMode==='sum')return head+stdC+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+viewTtSum()+'</div>'+(VD?'':hrCardOf());
   const chips=S.ttMode==='all'?'':'<div class="row" style="margin-bottom:14px;gap:6px">'+(S.ttMode==='teacher'?
     (teachersList().map(t=>'<button class="chip" data-act="tt-teacher" data-t="'+esc(t)+'" data-on="'+(t===S.ttTeacher?1:0)+'">'+esc(t)+'</button>').join('')||'<span class="note">אין עדיין מורים. הוסיפו שיעור או אנשי צוות.</span>'):
     (S.config.classes.map(c=>'<button class="chip" data-act="tt-cls" data-c="'+esc(c)+'" data-on="'+(c===ttCurCls()?1:0)+'">'+esc(c)+'</button>').join('')||'<span class="note">אין כיתות. הוסיפו כיתות בהגדרות.</span>'))+'</div>';
@@ -5090,14 +5502,15 @@ function viewSchedule(){
       return '<div class="per" data-act="tt-slot" data-day="'+S.ttDay+'" data-p="'+p.n+'"'+(on?' style="background:var(--accent-soft)"':'')+'><div class="pc"><b>'+p.n+'</b>'+esc(p.start||'')+'</div><div class="ls">'+
         (ls.length?ls.map(lessonChip).join(''):'<span class="note">— אין שיעור · לחצו להוספה</span>')+'</div></div>';}).join('')+'</div>';
   const legend='<p class="note" style="margin-top:10px">לחצו על משבצת כדי להוסיף, לערוך או למחוק שיעור. <span style="color:var(--late);font-weight:700">כתום</span> = הוראה פרטנית · <span style="color:var(--absent);font-weight:700">מסגרת אדומה</span> = למורה יש שני שיעורים באותה שעה.</p>';
-  const hrCard=hrCardOf();
+  const hrCard=VD?'':hrCardOf();
   function _unusedHr(){const hr=S.config.homeroom||{};return isAdmin()?'<div class="card"><h3>מחנכי כיתות</h3><p class="note" style="margin-bottom:10px">המחנך רואה את כל מה שקורה בכיתה שלו, כולל נוכחות בכל השיעורים. מורה שאינו מחנך רואה רק את השיעורים שלו.</p><div class="grid g3">'+
     S.config.classes.map(c=>'<label class="field"><span>'+esc(c)+'</span><select data-hr="'+esc(c)+'">'+opt('—','',hr[c]||'')+teachersList().map(t=>opt(t,t,hr[c]||'')).join('')+'</select></label>').join('')+'</div></div>':'';}
-  if(!isAdmin())return '<div class="head"><div><h2>המערכת שלי</h2><div class="sub">'+esc(S.me.teacher||'')+' · '+S.timetable.filter(l=>l.teacher===S.me.teacher).length+' שיעורים בשבוע</div></div></div><div class="card">'+grid+mob+'</div>';
+  if(!isAdmin())return '<div class="head"><div><h2>המערכת שלי</h2><div class="sub">'+esc(S.me.teacher||'')+' · '+TTL().filter(l=>l.teacher===S.me.teacher).length+' שיעורים בשבוע</div></div></div><div class="card">'+grid+mob+'</div>';
   if(S.ttMode==='all'){grid=ttAllGrid();mob='';}
-  return head+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+chips+grid+mob+legend+'</div>'+(sel?slotCard():'')+hrCard+
-    '<div class="card"><h3>שנה חדשה</h3><p class="note" style="margin-bottom:10px">בתחילת שנה אפשר לרוקן את המערכת ולהזין מחדש (ידנית או מקובץ). התלמידים, הנוכחות והנתונים האחרים לא נמחקים.</p>'+
-    '<button class="btn" data-v="danger" data-act="tt-clear">ריקון מערכת השעות</button></div>';
+  return head+stdC+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+chips+grid+mob+legend+'</div>'+(sel?slotCard():'')+hrCard+
+    (ttvRO()?'':VD?'<div class="card"><h3>ריקון הטיוטה</h3><p class="note" style="margin-bottom:10px">מוחק את כל השיעורים בגרסה "'+esc(VD.name)+'" בלבד. המערכת הפעילה לא מושפעת.</p><button class="btn" data-v="danger" data-act="tt-clear">ריקון הגרסה</button></div>':
+    '<div class="card"><h3>שנה חדשה</h3><p class="note" style="margin-bottom:10px">בתחילת שנה אפשר לרוקן את המערכת ולהזין מחדש (ידנית או מקובץ). התלמידים, הנוכחות והנתונים האחרים לא נמחקים. <b>מומלץ:</b> קודם "שכפול המערכת הפעילה לטיוטה" כדי לשמור עותק.</p>'+
+    '<button class="btn" data-v="danger" data-act="tt-clear">ריקון מערכת השעות</button></div>');
 }
 /* ================= מערכת שעות: סיכום שעות (טבלה דינמית) =================
    מכל שיעור במערכת נוצרת "עובדה" לכל כיתה שבו (שיעור משותף לשתי כיתות נספר לכל אחת מהן).
@@ -5106,10 +5519,10 @@ const TS_DIMS={cls:'כיתה',subj:'מקצוע',cat:'תחום',teacher:'מורה
 const TS_KODESH=/תורה|חומש|גמרא|גמ'|משנה|הלכה|תפילה|פרשה|פרשת|נביא|נ"ך|נך|חסידות|תניא|קודש|דינים|רש"י|מדרש|ניגון|אמונה|מנהגי|תהלים|אגדה|עיון|בקיאות|קריאה בתורה/;
 const TS_CHOL=/חשבון|הנדסה|שפה|לשון(?! הקודש)|עברית|קריאה|כתיבה|אנגלית|מדע|טבע|גאוגרפ|היסטור|ספורט|חינוך גופני|אומנות|אמנות|מוזיקה|מחשב|כישורי|מתמטיקה|הבעה|חברה|זהירות/;
 function tsCat(subj){const m=(S.config.subjCat||{})[subj];if(m)return m;const x=String(subj||'');if(/לשון הקודש/.test(x)||TS_KODESH.test(x))return 'קודש';if(TS_CHOL.test(x))return 'חול';return 'אחר';}
-function tsMins(n){const p=periods().find(x=>x.n===n);if(!p||!p.start||!p.end)return 0;const t=s=>{const m=String(s).match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0;};return Math.max(0,t(p.end)-t(p.start));}
+function tsMins(n){const p=TTP().find(x=>x.n===n);if(!p||!p.start||!p.end)return 0;const t=s=>{const m=String(s).match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0;};return Math.max(0,t(p.end)-t(p.start));}
 function tsFacts(){
   const out=[];
-  (S.timetable||[]).forEach(function(l,i){const cl=(l.classes&&l.classes.length)?l.classes:['ללא כיתה'],subj=String(l.subject||'ללא מקצוע').trim()||'ללא מקצוע';
+  (TTL()||[]).forEach(function(l,i){const cl=(l.classes&&l.classes.length)?l.classes:['ללא כיתה'],subj=String(l.subject||'ללא מקצוע').trim()||'ללא מקצוע';
     cl.forEach(c=>out.push({lid:l.id||('i'+i),l:l,cls:c,subj:subj,cat:tsCat(subj),teacher:l.teacher||'ללא מורה',day:DAYS[l.day]||'',dayN:l.day,type:l.type==='private'?'פרטני':'כיתתי',mins:tsMins(l.period)}));});
   return out;
 }
@@ -5185,9 +5598,9 @@ async function tsAct(a,el){
    ארבעה גיליונות: כיתות (טבלת שבוע לכל כיתה), מורים (טבלת שבוע לכל מורה),
    מקצועות (שיעורים לכל מקצוע בכל כיתה, ומי מלמד), ומסכם (כל הימים והשיעורים מול כל הכיתות, ובסוף סיכום מורים). */
 async function ttExportXlsx(){
-  const L=(S.timetable||[]).slice();if(!L.length)return toast('אין שיעורים במערכת השעות');
+  const L=(TTL()||[]).slice();if(!L.length)return toast('אין שיעורים במערכת השעות');
   let X;try{X=await loadSheetJS();}catch(e){return toast('לא הצלחתי לטעון את רכיב האקסל. בדקו את החיבור.');}
-  const P=periods(),usedDays=DAYS.map((d,i)=>i).filter(i=>L.some(l=>l.day===i)),dayIdx=usedDays.length?usedDays:[0,1,2,3,4];
+  const P=TTP(),usedDays=DAYS.map((d,i)=>i).filter(i=>L.some(l=>l.day===i)),dayIdx=usedDays.length?usedDays:[0,1,2,3,4];
   const maxP=Math.max(...P.map(p=>p.n),...L.map(l=>l.period||0));
   const pers=[];for(let n=1;n<=maxP;n++)if(P.some(p=>p.n===n)||L.some(l=>l.period===n))pers.push(n);
   const plab=n=>{const p=P.find(x=>x.n===n);return 'שיעור '+n+(p&&p.start?' ('+p.start+(p.end?'–'+p.end:'')+')':'');};
@@ -5231,8 +5644,8 @@ async function ttExportXlsx(){
   logAct('ייצוא מערכת שעות',L.length+' שיעורים');toast('הקובץ ירד');
 }
 function slotCard(){
-  const sl=S.ttSlot,p=periods().find(x=>x.n===sl.period)||{n:sl.period};
-  const ls=S.timetable.filter(l=>l.day===sl.day&&l.period===sl.period&&ttFilter(l));
+  const sl=S.ttSlot,p=TTP().find(x=>x.n===sl.period)||{n:sl.period};
+  const ls=TTL().filter(l=>l.day===sl.day&&l.period===sl.period&&ttFilter(l));
   const title='יום '+DAYS[sl.day]+' · שיעור '+p.n+(p.start?' ('+perLabel(p.n)+')':'');
   let body=ls.length?ls.map(l=>'<div class="row" style="justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0"><div style="flex:1;min-width:0">'+lessonChip(l)+'</div>'+
     '<div class="row" style="gap:4px"><button class="btn sm" data-act="tt-edit" data-id="'+l.id+'">עריכה</button><button class="btn sm" data-v="ghost" data-act="tt-del" data-id="'+l.id+'">מחיקה</button></div></div>').join(''):
@@ -5269,7 +5682,7 @@ function ttCapture(){
   if(e.type!=='private')e.students=[];
 }
 function periodsCard(){
-  const P=(S.ttPerDraft=S.ttPerDraft||clone(periods()));
+  const P=(S.ttPerDraft=S.ttPerDraft||clone(TTP()));
   return '<div class="card"><h3>מבנה יום הלימודים</h3><p class="note" style="margin-bottom:10px">השיעורים ושעותיהם. זה משותף לכל הכיתות.</p>'+
     table(['שיעור','התחלה','סיום',''],P.map((p,i)=>['<b>'+(i+1)+'</b>','<input type="time" class="inp" data-per="'+i+'" data-k="start" value="'+esc(p.start||'')+'">',
       '<input type="time" class="inp" data-per="'+i+'" data-k="end" value="'+esc(p.end||'')+'">',
@@ -5314,7 +5727,7 @@ function ttMatch(lessons){
   const k=(l,sub)=>[l.day,l.period,sub?l.subject:'',l.teacher,(l.classes||[]).slice().sort().join('+'),l.type||'class'].join('|');
   const used={},out={};
   [true,false].forEach(function(sub){
-    const pool={};S.timetable.forEach(o=>{if(!used[o.id])(pool[k(o,sub)]=pool[k(o,sub)]||[]).push(o);});
+    const pool={};TTL().forEach(o=>{if(!used[o.id])(pool[k(o,sub)]=pool[k(o,sub)]||[]).push(o);});
     lessons.forEach(function(l,i){if(out[i])return;const c=pool[k(l,sub)];if(!c)return;const o=c.find(x=>!used[x.id]);if(o){used[o.id]=1;out[i]=o;}});
   });
   return out;
@@ -5344,13 +5757,14 @@ function ttImportView(){
     '<h3>מבנה יום</h3><p style="margin-bottom:10px">'+r.periods.map(p=>p.n+': \u2066'+esc(p.start)+'–'+esc(p.end)+'\u2069').join(' · ')+'</p>'+
     '<h3>מורים</h3><p style="margin-bottom:10px">'+r.teachers.map(t=>esc(t)+(newT.indexOf(t)>-1?' <span class="note">(יתווסף לצוות)</span>':'')).join(' · ')+'</p>'+
     (privNew?'<p class="note" style="margin-bottom:10px;color:var(--late)">נמצאו '+privNew+' שיעורים פרטניים חדשים. בקובץ לא מופיע אילו תלמידים משתתפים בהם, ולכן אחרי הטעינה צריך לבחור אותם בכל שיעור פרטני.</p>':'')+
-    (S.timetable.length?'<p class="note" style="margin-bottom:10px">הטעינה תחליף את מערכת השעות הקיימת ('+S.timetable.length+' שיעורים). '+
+    (TTL().length?'<p class="note" style="margin-bottom:10px">הטעינה תחליף את מערכת השעות הקיימת ('+TTL().length+' שיעורים). '+
       (kept?kept+' שיעורים זהים לקיימים יישמרו, וכך גם הנוכחות שנרשמה בהם ותלמידי הקבוצות הפרטניות.':'')+' הנוכחות שכבר נרשמה לא נמחקת בכל מקרה.</p>':'')+
     '<div class="row"><button class="btn" data-v="primary" data-act="tt-import-apply">טעינה למערכת</button><button class="btn" data-v="ghost" data-act="tt-import-cancel">ביטול</button></div></div>';
 }
 function ttEnsureStaff(name){if(name&&!S.staff.some(x=>x.name===name)){S.staff=S.staff.concat([{id:uid(),name:name,role:'מורה',cls:'',phone:'',hours:'',start:''}]);return true;}return false;}
 async function ttAction(a,el){
   if(!isAdmin()&&a!=='tt-day')return;
+  if(ttvRO()&&['tt-new','tt-edit','tt-del','tt-save','per-add','per-del','per-save','tt-pick-file','tt-import-apply','tt-clear'].indexOf(a)>-1)return toast('זו גרסת ארכיון, לצפייה בלבד. כדי לערוך — שכפלו אותה לטיוטה.');
   if(a==='tt-export')return ttExportXlsx();
   if(a==='tt-mode'){S.ttMode=el.dataset.m;S.ttSlot=null;S.ttEdit=null;return render();}
   if(a==='tt-cls'){S.ttCls=el.dataset.c;S.ttSlot=null;S.ttEdit=null;return render();}
@@ -5363,48 +5777,50 @@ async function ttAction(a,el){
   if(a==='tt-close'){S.ttSlot=null;S.ttEdit=null;return render();}
   if(a==='tt-new'){S.ttEdit={day:S.ttSlot.day,period:S.ttSlot.period,subject:'',teacher:S.ttMode==='teacher'?S.ttTeacher:'',
     classes:S.ttMode==='teacher'?[]:[ttCurCls()],type:'class',students:[]};return render();}
-  if(a==='tt-edit'){S.ttEdit=clone(S.timetable.find(l=>l.id===el.dataset.id));return render();}
+  if(a==='tt-edit'){S.ttEdit=clone(TTL().find(l=>l.id===el.dataset.id));return render();}
   if(a==='tt-cancel'){S.ttEdit=null;return render();}
-  if(a==='tt-del'){const prev=S.timetable.slice();S.timetable=S.timetable.filter(l=>l.id!==el.dataset.id);save(K.timetable,S.timetable);render();undoToast('השיעור נמחק.',()=>{S.timetable=prev;save(K.timetable,S.timetable);render();});return;}
+  if(a==='tt-del'){const prev=TTL().slice(),vid=TTV.cur;ttSetL(TTL().filter(l=>l.id!==el.dataset.id));ttSaveL();render();undoToast('השיעור נמחק.',()=>{if(TTV.cur!==vid||!(S.tab==='schedule'||!vid))return toast('אי אפשר לבטל: עברתם לגרסה אחרת');ttSetL(prev);ttSaveL();render();});return;}
   if(a==='tt-save'){
     ttCapture();const e=S.ttEdit;
     if(!e.subject&&!e.teacher)return toast('צריך למלא מקצוע או מורה');
     if(!e.classes||!e.classes.length)return toast('צריך לבחור לפחות כיתה אחת');
     const o={id:e.id||uid(),day:e.day,period:e.period,subject:e.subject,teacher:e.teacher,classes:e.classes,type:e.type,students:e.type==='private'?e.students:[]};
-    S.timetable=e.id?S.timetable.map(l=>l.id===o.id?o:l):S.timetable.concat([o]);
-    save(K.timetable,S.timetable);if(ttEnsureStaff(o.teacher))save(K.staff,S.staff);
+    ttSetL(e.id?TTL().map(l=>l.id===o.id?o:l):TTL().concat([o]));
+    ttSaveL();if(!ttvDoc()&&ttEnsureStaff(o.teacher))save(K.staff,S.staff);
     S.ttEdit=null;toast('השיעור נשמר');return render();
   }
   if(a==='tt-periods'){S.ttPeriods=!S.ttPeriods;S.ttPerDraft=null;return render();}
   if(a==='per-add'){perCapture();const P=S.ttPerDraft;P.push({n:P.length+1,start:'',end:''});return render();}
   if(a==='per-del'){perCapture();const i=+el.dataset.i,n=i+1;
-    if(S.timetable.some(l=>l.period===n)&&!confirm('יש שיעורים בשיעור '+n+'. להסיר בכל זאת? השיעורים שבו יימחקו.'))return;
+    if(TTL().some(l=>l.period===n)&&!confirm('יש שיעורים בשיעור '+n+'. להסיר בכל זאת? השיעורים שבו יימחקו.'))return;
     S.ttPerDraft.splice(i,1);S.ttPerDraft._removed=(S.ttPerDraft._removed||[]).concat([n]);return render();}
   if(a==='per-save'){
     perCapture();const P=S.ttPerDraft,rem=P._removed||[];
     // renumber lessons: map old period numbers to new positions
-    const oldNs=periods().map(p=>p.n).filter(n=>rem.indexOf(n)<0);
+    const oldNs=TTP().map(p=>p.n).filter(n=>rem.indexOf(n)<0);
     const mapN={};oldNs.forEach((n,i)=>mapN[n]=i+1);
-    S.timetable=S.timetable.filter(l=>mapN[l.period]).map(l=>Object.assign({},l,{period:mapN[l.period]}));
-    S.config.periods=P.map((p,i)=>({n:i+1,start:p.start||'',end:p.end||''}));
-    save(K.config,S.config);save(K.timetable,S.timetable);S.ttPeriods=false;S.ttPerDraft=null;toast('מבנה היום נשמר');return render();
+    ttSetL(TTL().filter(l=>mapN[l.period]).map(l=>Object.assign({},l,{period:mapN[l.period]})));
+    const NP=P.map((p,i)=>({n:i+1,start:p.start||'',end:p.end||''}));
+    if(ttvDoc())ttvDoc().periods=NP;else{S.config.periods=NP;save(K.config,S.config);}ttSaveL();S.ttPeriods=false;S.ttPerDraft=null;toast('מבנה היום נשמר');return render();
   }
   if(a==='tt-pick-file')return document.getElementById('ttFile').click();
   if(a==='tt-import-cancel'){S.ttImport=null;return render();}
   if(a==='tt-import-apply'){
     const r=S.ttImport;
-    r.classes.forEach(c=>{if(S.config.classes.indexOf(c)<0)S.config.classes.push(c);});
+    const dv=ttvDoc();let st=false;
+    if(dv){if(r.periods.length&&r.periods.every(p=>p.start))dv.periods=r.periods;}
+    else{r.classes.forEach(c=>{if(S.config.classes.indexOf(c)<0)S.config.classes.push(c);});
     if(r.periods.length&&r.periods.every(p=>p.start))S.config.periods=r.periods;
-    let st=false;r.teachers.forEach(t=>{if(ttEnsureStaff(t))st=true;});
+    r.teachers.forEach(t=>{if(ttEnsureStaff(t))st=true;});}
     const mt=ttMatch(r.lessons);
-    S.timetable=r.lessons.map((l,i)=>{const o=mt[i];return o?Object.assign({},l,{id:o.id,students:l.type==='private'?(o.students||[]).slice():[]}):l;});
-    save(K.config,S.config);save(K.timetable,S.timetable);if(st)save(K.staff,S.staff);
+    ttSetL(r.lessons.map((l,i)=>{const o=mt[i];return o?Object.assign({},l,{id:o.id,students:l.type==='private'?(o.students||[]).slice():[]}):l;}));
+    if(!dv)save(K.config,S.config);ttSaveL();if(st)save(K.staff,S.staff);
     logAct('ייבוא מערכת שעות',r.lessons.length+' שיעורים');S.ttImport=null;S.ttSlot=null;S.ttMode='class';toast(r.lessons.length+' שיעורים נטענו');return render();
   }
   if(a==='tt-clear'){
-    if(!S.timetable.length)return toast('המערכת כבר ריקה');
-    if(!confirm('לרוקן את כל מערכת השעות ('+S.timetable.length+' שיעורים)?'))return;
-    S.timetable=[];save(K.timetable,S.timetable);S.ttSlot=null;S.ttEdit=null;toast('המערכת רוקנה');return render();
+    if(!TTL().length)return toast('המערכת כבר ריקה');
+    if(!confirm((ttvDoc()?'לרוקן את הגרסה "'+ttvDoc().name+'"':'לרוקן את כל מערכת השעות הפעילה')+' ('+TTL().length+' שיעורים)?'))return;
+    ttSetL([]);ttSaveL();S.ttSlot=null;S.ttEdit=null;toast('המערכת רוקנה');return render();
   }
 }
 
@@ -9088,6 +9504,7 @@ document.getElementById('main').addEventListener('click',async function(e){
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a.indexOf('ts-')===0){if(isAdmin())return tsAct(a,el);return;}
+  if(a.indexOf('ttv-')===0)return ttvAction(a,el);
   if(a.indexOf('tt-')===0||a.indexOf('per-')===0)return ttAction(a,el);
   if(a.indexOf('lm-')===0||a==='mark-view')return markAction(a,el);
   if(a.indexOf('gap-')===0)return gapAction(a,el);
