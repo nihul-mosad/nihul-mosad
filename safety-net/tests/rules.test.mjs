@@ -104,3 +104,15 @@ test('שעון נוכחות: המנהל מנהל קודים, מתקן החתמו
   await assertSucceeds(db.doc(B + 'absreq/A1').update({ status: 'approved' }));
   await assertFails(db.doc(B + 'clockguard/G1').set({ fails: 0 }));
 });
+test('גרסאות מערכת שעות (store/ttv_*): רק מנהל קורא וכותב; מורה ואורח חסומים; המערכת הפעילה עדיין קריאה למורה', async () => {
+  const adm = as(USERS.admin.uid), t = as(USERS.teacherA.uid);
+  await assertSucceeds(adm.doc(B + 'store/ttv_v1').set({ name: 'טיוטה', status: 'draft', lessons: [{ id: 'a', day: 0, period: 1, classes: ['x'] }] }));
+  await assertSucceeds(adm.doc(B + 'store/ttv_index').set({ m: { v1: { name: 'טיוטה', status: 'draft' } } }));
+  await assertSucceeds(adm.doc(B + 'store/ttv_v1').get());
+  await assertFails(t.doc(B + 'store/ttv_v1').get());
+  await assertFails(t.doc(B + 'store/ttv_index').get());
+  await assertFails(t.doc(B + 'store/ttv_v1').set({ name: 'x' }));
+  await assertFails(anon().doc(B + 'store/ttv_v1').get());
+  await assertSucceeds(t.doc(B + 'store/timetable').get());
+  await assertSucceeds(adm.doc(B + 'store/ttv_v1').delete());
+});

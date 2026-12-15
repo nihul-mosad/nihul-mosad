@@ -130,3 +130,42 @@ test('אמולטור: כשהמנהל מחובר ועובד, ההרשאות של 
   assert.ok((await t.evaluate(() => S.students.length)) > 0, 'המחנך לא רואה את התלמידים שלו');
   await a.context().close(); await t.context().close();
 });
+
+test('אמולטור: גרסאות מערכת שעות — שכפול, עריכה, כניסה מחדש, הפעלה וחזרה; הפעילה נשמרת, ומורה לא קורא טיוטות', async () => {
+  const before = JSON.stringify((await dbDoc(B + 'store/timetable')).m);
+  let a = await open('admin');
+  await a.evaluate(() => { window.prompt = (m, d) => d; window.print = () => {}; window.__TTV_NOPRINT = 1; goTab('schedule'); });
+  await a.waitForSelector('.ttv-sel');
+  await a.click('[data-act="ttv-dup"]');
+  await a.waitForFunction(() => TTV.doc && TTV.cur && !TTV.busy);
+  const vid = await a.evaluate(() => TTV.cur);
+  await a.evaluate(() => { ttSetL(TTL().slice(1).concat([{ id: 'emuNew', day: 5, period: 2, subject: 'אנגלית', teacher: 'מורה לפיקוח', classes: [S.config.classes[0]], type: 'class', students: [] }])); return ttSaveL(); });
+  const v = await dbDoc(B + 'store/ttv_' + vid);
+  assert.ok(v.lessons.some(l => l.id === 'emuNew'));
+  assert.equal(JSON.stringify((await dbDoc(B + 'store/timetable')).m), before, 'הפעילה השתנתה בעקבות עריכת טיוטה');
+  const idx = await dbDoc(B + 'store/ttv_index');
+  assert.ok(idx.m[vid] && Object.values(idx.m).some(x => x.auto), 'אין גיבוי או רשומת גרסה');
+  await noErrors(a); await a.context().close();
+  // מורה לא קורא את הטיוטה ישירות מהשרת
+  const t = await open('teacherA');
+  const denied = await t.evaluate(async id => { try { await FS.doc(IB() + 'store/ttv_' + id).get(); return false; } catch (e) { return e.code; } }, vid);
+  assert.equal(denied, 'permission-denied');
+  await t.context().close();
+  // כניסה מחדש: הגרסה זמינה, הפעלה, וחזרה לגיבוי
+  a = await open('admin');
+  await a.evaluate(() => { window.prompt = (m, d) => d; goTab('schedule'); });
+  await a.waitForSelector('.ttv-sel');
+  await a.evaluate(id => ttvOpen(id), vid); await a.waitForFunction(() => TTV.doc && !TTV.busy);
+  await a.click('[data-act="ttv-activate"]');
+  await a.waitForFunction(() => !TTV.busy && !TTV.cur, null, { timeout: 20000 });
+  const now = (await dbDoc(B + 'store/timetable')).m;
+  assert.ok(now.emuNew, 'הגרסה לא הופעלה');
+  const bk = Object.entries((await dbDoc(B + 'store/ttv_index')).m).filter(([, x]) => x.auto).sort((x, y) => y[1].created - x[1].created)[0][0];
+  await a.evaluate(id => ttvOpen(id), bk); await a.waitForFunction(() => TTV.doc && !TTV.busy);
+  await a.click('[data-act="ttv-activate"]');
+  await a.waitForFunction(() => !TTV.busy && !TTV.cur, null, { timeout: 20000 });
+  const back = (await dbDoc(B + 'store/timetable')).m, orig = JSON.parse(before);
+  assert.deepEqual(Object.keys(back).filter(k => back[k]).sort(), Object.keys(orig).filter(k => orig[k]).sort(), 'לא חזרנו למערכת המקורית');
+  Object.keys(orig).forEach(k => { if (orig[k]) assert.deepEqual(back[k], orig[k]); });
+  await noErrors(a); await a.context().close();
+});
