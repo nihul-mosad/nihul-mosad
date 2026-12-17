@@ -116,3 +116,21 @@ test('גרסאות מערכת שעות (store/ttv_*): רק מנהל קורא ו�
   await assertSucceeds(t.doc(B + 'store/timetable').get());
   await assertSucceeds(adm.doc(B + 'store/ttv_v1').delete());
 });
+test('תעודות הצטיינות (cert): מחנך כותב וקורא רק בכיתה שלו; לא מעביר לכיתה אחרת ולא מוחק; מורה מקצועי חסום; מנהל — הכול', async () => {
+  const rec = ck => ({ sid: 's1', ck, cls: 'x', name: 'תלמיד', week: '2026-12-13', by: 'מלמד', at: 1, praise: [], note: '', bless: 'ברכה', dv: 1 });
+  const ta = as(USERS.teacherA.uid), tm = as(USERS.teacherMath.uid), ad = as(USERS.admin.uid);
+  await assertSucceeds(ta.doc(B + 'cert/2026-12-13_s1').set(rec(ckA)));
+  await assertSucceeds(ta.collection(B + 'cert').where('ck', '==', ckA).get());
+  await assertSucceeds(ta.doc(B + 'cert/2026-12-13_s1').set(Object.assign(rec(ckA), { note: 'עדכון' })));
+  await assertFails(ta.doc(B + 'cert/2026-12-13_s1').set(rec(ckC)), 'לא מעביר לכיתה אחרת');
+  await assertFails(ta.doc(B + 'cert/2026-12-13_s9').set(rec(ckC)), 'לא יוצר בכיתה אחרת');
+  await assertFails(ta.collection(B + 'cert').where('ck', '==', ckC).get());
+  await assertFails(ta.collection(B + 'cert').get(), 'בלי סינון לכיתה — חסום');
+  await assertFails(ta.doc(B + 'cert/2026-12-13_s1').delete());
+  await assertFails(tm.collection(B + 'cert').where('ck', '==', ckA).get());
+  await assertFails(tm.doc(B + 'cert/2026-12-13_s2').set(rec(ckA)));
+  await assertFails(anon().collection(B + 'cert').get());
+  await assertSucceeds(ad.collection(B + 'cert').get());
+  await assertSucceeds(ad.doc(B + 'cert/2026-12-13_s9').set(rec(ckC)));
+  await assertSucceeds(ad.doc(B + 'cert/2026-12-13_s9').delete());
+});
