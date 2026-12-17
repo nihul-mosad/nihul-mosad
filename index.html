@@ -2890,7 +2890,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=86;
+const APP_VER=87;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8574,16 +8574,32 @@ function viewEvArchive(){
 
 /* ===== תמונת מצב רמזור להורים: הודעה מוכנה (העתקה / וואטסאפ) והדפסה (v76) ===== */
 function ltDD(d){return d?d.slice(8,10)+'.'+d.slice(5,7):'';}
+/* נוסח ההודעה להורים (v87): מבנה קבוע לוואטסאפ (*מודגש*), הצעד הבא ומשפט הסיום לפי צבע הרמזור.
+   הנתונים נלקחים מהחישוב הקיים (autoLight) — החישוב עצמו לא משתנה. סוג אירוע שחוזר מופיע עם מספר הפעמים בסוגריים;
+   סעיף בלי דיווחים לא מוצג. ההודעה נפתחת בתיבת עריכה, והשליחה וההעתקה לוקחות את הנוסח מהתיבה. */
+const LT_MSG_ICON=['🟢','🟡','🟠','🔴'];
+const LT_MSG_BY=[
+  {next:'המשך הקפדה על כללי ההתנהגות והתמדה בדרך החיובית.',end:'שמחים בהצלחתו של בנכם ונשמח שתמשיכו לעודד ולחזק אותו בדרך זו.'},
+  {next:'פנייה למחנך לקבלת הדרכה ושיפור בנקודות הדורשות חיזוק.',end:'נשמח שתשוחחו עם בנכם על הדברים ותעודדו אותו להתקדם בחזרה לירוק.'},
+  {next:'פנייה למחנך לקבלת דרך תשובה, ביצוע ההנחיות והתקדמות בחזרה לירוק.',end:'נשמח שתשוחחו עם בנכם על הדברים ותחזקו אותו בדרך לשיפור ולהצלחה.'},
+  {next:'בניית דרך משותפת עם ההורים והצוות החינוכי לחזרה לירוק.',end:'אנו רואים חשיבות רבה בשיתוף פעולה בין הבית לתלמוד התורה, ומאמינים שבעבודה משותפת נוכל לסייע לבנכם להתקדם ולהצליח.'}];
+const LT_MSG_INST='תלמוד תורה חב"ד עפולה';
+function ltMsgDate(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';}
+function ltMsgCount(list){const c={},order=[];list.forEach(e=>{const k=e.typeName||(e.kind==='pos'?'שבח':'אירוע');if(!c[k]){c[k]=0;order.push(k);}c[k]++;});return order.map(k=>'• '+k+(c[k]>1?' ('+c[k]+')':''));}
 function ltParentText(sid){
   const s=studentById(sid)||{},P=ltPolicy(),L=autoLight(sid,P),from=L.from,to=iso(new Date());
-  const wins=L.evs.filter(e=>e.kind==='pos'),neg={};
-  L.evs.filter(e=>e.kind!=='pos').forEach(e=>{const k=e.typeName||'אירוע';neg[k]=(neg[k]||0)+1;});
+  const i=Math.max(0,Math.min(3,L.i|0)),by=LT_MSG_BY[i];
+  const evs=(L.evs||[]).slice().reverse();/* מהישן לחדש */
+  const pos=ltMsgCount(evs.filter(e=>e.kind==='pos')),neg=ltMsgCount(evs.filter(e=>e.kind!=='pos'));
   const hr=(S.config.homeroom||{})[s.cls]||S.me.teacher||'';
-  const out=['שלום רב להורי '+(s.name||'')+',','','להלן תמונת מצב ההתנהגות של '+(s.name||'')+(s.cls?' ('+s.cls+')':'')+' מ־'+ltDD(from)+' עד '+ltDD(to)+':','','מצב כללי: '+L.lv.n+(L.lv.d?' – '+L.lv.d:'')];
-  if(wins.length){out.push('','דברים טובים שדווחו:');wins.slice(0,6).forEach(e=>out.push('• '+(e.typeName||'שבח')+(e.note?' – '+e.note:'')));}
-  const nk=Object.keys(neg);if(nk.length){out.push('','נושאים לחיזוק:');nk.forEach(k=>out.push('• '+k+(neg[k]>1?' ('+neg[k]+' פעמים)':'')));}
-  if(L.lv.next)out.push('','הצעד הבא: '+L.lv.next);
-  out.push('','נשמח לשיתוף הפעולה שלכם.','','בברכה,');if(hr)out.push(hr);out.push(S.config.name||'');
+  const out=['*🚦 הרמזור האישי – בדרך להצלחה!*',LT_MSG_INST,'','הורים יקרים, שלום וברכה!','',
+    'במסגרת תכנית הרמזור בתלמוד התורה, אנו משתפים אתכם בתמונת המצב ההתנהגותית של בנכם, *'+(s.name||'')+'*, לתקופה שבין '+ltMsgDate(from)+' ל־'+ltMsgDate(to)+'.','',
+    LT_MSG_ICON[i]+' *מצב הרמזור הנוכחי: '+((L.lv&&L.lv.n)||'')+'*'];
+  if(pos.length)out.push('','*⭐ נקודות לשבח:*',...pos);
+  if(neg.length)out.push('','*🎯 נקודות הדורשות שיפור:*',...neg);
+  out.push('','*הצעד הבא:* '+by.next,'',by.end,'','בתודה על השותפות החינוכית,');
+  if(hr)out.push(hr);
+  out.push(LT_MSG_INST);
   return out.join('\n');
 }
 function ltShareBlock(sid){
