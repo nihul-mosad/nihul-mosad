@@ -107,6 +107,18 @@ service cloud.firestore {
         allow read, write: if full(inst)
           || (isMember(inst) && (mem(inst).get('rem', false) == true || c in mem(inst).get('classes', [])));
       }
+      // מצטייני השבוע (v88): תעודות הצטיינות. מנהל — הכול; מחנך — רק תעודות של הכיתות שלו (members.classes, שדה ck).
+      // מחנך לא מעביר תעודה לכיתה אחרת ולא מוחק. מחיקה — מנהל בלבד.
+      match /cert/{id} {
+        allow read: if full(inst)
+          || (isMember(inst) && resource.data.ck in mem(inst).get('classes', []));
+        allow create: if full(inst)
+          || (isMember(inst) && request.resource.data.ck in mem(inst).get('classes', []));
+        allow update: if full(inst)
+          || (isMember(inst) && resource.data.ck in mem(inst).get('classes', [])
+              && request.resource.data.ck in mem(inst).get('classes', []));
+        allow delete: if full(inst);
+      }
       // שעון נוכחות לצוות: דף הנוכחות כותב רק דרך השרת (clockPunch). בדפדפן — רק המנהל
       match /clockcodes/{code} {
         allow read, write: if full(inst);

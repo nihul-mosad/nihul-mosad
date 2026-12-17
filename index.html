@@ -2095,6 +2095,41 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 .lt-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .lt-sum>div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lt-sum i{width:14px;height:14px;border-radius:50%;background:var(--lt);flex:none}
 .lt-sum b{font-size:22px}.lt-sum span{font-size:13px;color:var(--muted)}
+.ct-week{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.ct-wl{flex:1;min-width:180px;text-align:center}.ct-wl b{display:block;font-size:16px}.ct-wl span{display:block}
+.ct-jump{display:flex;gap:6px;align-items:center}.ct-jump input{width:auto}
+.ct-sum{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.ct-sum span{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:4px 12px;font-size:13.5px}
+.ct-sum span[data-st="green"]{border-color:#9BCFAE;background:#E9F5EE;color:#1E6B3C}.ct-sum b{font-size:15px}
+.ct-bar{margin-bottom:10px}
+.ct-list{display:grid;gap:6px}
+.ct-row{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ct-row[data-st="green"]{border-inline-start-color:#2E9E57}
+.ct-row[data-st="nodata"]{border-inline-start-color:#9AA5B5;border-inline-start-style:dashed}
+.ct-row[data-st="no"],.ct-row[data-st="future"]{cursor:default;background:var(--surface2)}
+.ct-row b{font-size:15.5px}
+.ct-dots{display:flex;gap:3px}.ct-dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.ct-st{grid-column:2/-1;font-size:12.5px;font-weight:700;justify-self:start;padding:1px 9px;border-radius:20px;background:var(--surface2);color:var(--muted)}
+.ct-st[data-st="green"]{background:#E4F0E9;color:#1E6B3C}.ct-st[data-st="no"]{background:#F7E4E1;color:var(--absent)}
+.ct-has{grid-column:2/-1;font-size:12.5px;color:#8a6d12;font-weight:700}
+.ct-pr{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}.ct-pr span{font-size:12px;background:#FBF6E6;border:1px solid #EBD9AE;color:#6b5310;border-radius:20px;padding:1px 8px}.ct-pr em{font-style:normal;font-size:12px;color:var(--muted)}
+.ct-prog{margin-bottom:12px}.ct-prog .prog{margin-bottom:8px}
+.ct-edit{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,440px);gap:16px;align-items:start}
+.ct-prev{position:sticky;top:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.ct-prev canvas{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 6px 24px rgba(20,27,52,.18)}
+.ct-dup{background:#FBF3E3;border:1px solid #EBD9AE;color:#7A5B14;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.ct-pk{margin-bottom:12px}.ct-lbl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.ct-chk{display:flex;gap:8px;align-items:center;padding:3px 0;font-weight:400;cursor:pointer}.ct-chk input{width:auto;margin:0}
+.ct-out{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.ct-series{margin-top:14px}
+.ct-filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.ct-acts{white-space:nowrap}.ct-acts .btn{margin-inline-start:4px}
+.ct-hl{display:grid;gap:6px}.ct-hi{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--surface2);padding:6px 0}
+.ct-yr{font-size:22px;color:#1E6B3C}
+@media(max-width:900px){.ct-edit{grid-template-columns:1fr}.ct-prev{position:static}}
+#ct-print-root{display:none;page:ctcert}
+@page ctcert{size:A4 portrait;margin:0}
+@media print{body.ct-printing>*:not(#ct-print-root){display:none!important}body.ct-printing #ct-print-root{display:block!important;background:#fff}
+ #ct-print-root img{display:block;width:210mm;height:296mm;object-fit:contain;margin:0;break-after:page;page-break-after:always}
+ #ct-print-root img:last-child{break-after:auto;page-break-after:auto}}
 .lt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .lt-tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;align-items:center;text-align:start;font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-inline-start:6px solid var(--lt);border-radius:12px;padding:10px 12px;cursor:pointer}
 .lt-tile:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}.lt-tile>i{grid-row:1/4;width:22px;height:22px;border-radius:50%;background:var(--lt)}
@@ -2231,6 +2266,7 @@ const ICO={
  analytics:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  priv:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 4h5v7h-5z"/><path d="M17.5 6.5h2M17.5 8.5h2"/>',
+ cert:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="m12 6 .9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
  light:'<rect x="8" y="2" width="8" height="20" rx="4"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
  classbi:'<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/>',
  staff:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
@@ -2763,7 +2799,7 @@ const S={tab:'dash',me:null,config:{name:'המוסד',classes:[],logo:'',users:[
   msgGroup:'all',msgText:'',msgTo:'both',importPreview:null,focus:null,
   repFrom:daysAgo(30),repTo:iso(new Date()),repCls:''};
 
-const ALL_TABS=[['dash','לוח בקרה'],['review','תמונת מצב'],['light','רמזור'],['students','תלמידים'],['rem','מיפוי'],['mark','נוכחות'],['events','אירועים'],['grades','ציונים'],['schedule','מערכת שעות'],['priv','שעות פרטניות'],['duty','תורנויות'],['tasks','משימות'],['meetings','ישיבות צוות'],['daylog','יומן יומי'],['assist','עוזר אישי'],['reports','דוחות וניתוחים'],['classbi','תמונת מצב כיתות'],['staff','צוות'],['sclock','נוכחות צוות'],['settings','הגדרות']];
+const ALL_TABS=[['dash','לוח בקרה'],['review','תמונת מצב'],['light','רמזור'],['cert','מצטייני השבוע'],['students','תלמידים'],['rem','מיפוי'],['mark','נוכחות'],['events','אירועים'],['grades','ציונים'],['schedule','מערכת שעות'],['priv','שעות פרטניות'],['duty','תורנויות'],['tasks','משימות'],['meetings','ישיבות צוות'],['daylog','יומן יומי'],['assist','עוזר אישי'],['reports','דוחות וניתוחים'],['classbi','תמונת מצב כיתות'],['staff','צוות'],['sclock','נוכחות צוות'],['settings','הגדרות']];
 const isAdmin=()=>S.me&&S.me.role==='admin';
 /* תכונות חדשות: המנהל רואה תמיד; הצוות רואה רק אחרי שהמנהל פתח בהגדרות (ברירת מחדל: רק המנהל) */
 const FEATS=[['priv','יומן שעות פרטניות','הלשונית "שעות פרטניות", הכפתור "יומן פרטני: מה עשינו" בתוך השיעור, ו"מה עשו בשיעורים הפרטניים" בכרטיס התלמיד']];
@@ -2789,7 +2825,7 @@ function tasksInView(){
 }
 function myLessonIds(){const o={};myLessonAll().forEach(l=>o[l.id]=1);return o;}
 function myLessonStudents(){const ok={};myLessonAll().forEach(l=>lessonStudents(l).list.forEach(s=>ok[s.id]=1));return S.students.filter(s=>ok[s.id]);}
-const tabsFor=()=>!S.inst?[['console','מסוף המערכת']]:S.owner?ALL_TABS.concat([['console','מסוף המערכת']]):isAdmin()?ALL_TABS:ALL_TABS.filter(t=>(myClasses().length?['dash','review','light','students','rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']:['rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']).indexOf(t[0])>-1&&(t[0]!=='priv'||(feat('priv')&&pvTabOk()))&&(t[0]!=='rem'||isRemT()||myClasses().length)&&(t[0]!=='light'||ltTabOk())).map(t=>t[0]==='schedule'?['schedule','המערכת שלי']:t);
+const tabsFor=()=>!S.inst?[['console','מסוף המערכת']]:S.owner?ALL_TABS.concat([['console','מסוף המערכת']]):isAdmin()?ALL_TABS:ALL_TABS.filter(t=>(myClasses().length?['dash','review','light','cert','students','rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']:['rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']).indexOf(t[0])>-1&&(t[0]!=='priv'||(feat('priv')&&pvTabOk()))&&(t[0]!=='rem'||isRemT()||myClasses().length)&&(t[0]!=='light'||ltTabOk())&&(t[0]!=='cert'||ltTabOk())).map(t=>t[0]==='schedule'?['schedule','המערכת שלי']:t);
 const domains=()=>S.config.domains&&S.config.domains.length?S.config.domains:SEED_DOMAINS;
 
 /* ---- שליפות ---- */
@@ -2890,7 +2926,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=87;
+const APP_VER=88;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -3906,7 +3942,7 @@ function viewCard(){
   if(!s)return '<div class="empty">התלמיד לא נמצא.</div>';
   if(!canSeeStudent(s.id))return '<div class="empty">כרטיס התלמיד זמין רק למחנך הכיתה ולמנהל.</div>';
   const P=ltPolicy(),L=autoLight(s.id,P);
-  return printHead()+viewCard360(s)+ltClimateBlock(s.id,L,P)+sumCardSection(s)+'<details class="s3-more"><summary>פירוט מלא: פרטי קשר, נוכחות לפי שיעור, קבוצות, ציונים, אירועים והיסטוריה</summary>'+viewCardClassic()+'</details>';
+  return printHead()+viewCard360(s)+ltClimateBlock(s.id,L,P)+sumCardSection(s)+ctCardSection(s)+'<details class="s3-more"><summary>פירוט מלא: פרטי קשר, נוכחות לפי שיעור, קבוצות, ציונים, אירועים והיסטוריה</summary>'+viewCardClassic()+'</details>';
 }
 function viewCardClassic(){
   const s=studentById(S.cardId);
@@ -8627,6 +8663,365 @@ function ltPrint(sid){
   window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print();}catch(e){}},60);
 }
 
+/* ===== מצטייני השבוע – הרמזור הירוק (v88) =====
+   זכאות: הרמזור מחושב במנגנון הקיים בלבד (autoLight, בלי שום שינוי) לכל יום לימודים בשבוע הנבחר (א׳–ו׳, עד היום).
+   ירוק בכל הימים + נרשמו לתלמיד נתונים בשבוע (נוכחות או אירוע) = זכאי. ירוק בלי שום נתון בשבוע = "אין מספיק נתונים".
+   ההצלחות נלקחות רק מדיווחי שבח שנרשמו בשבוע — לא ממציאים דבר.
+   שמירה: רק מסמכי cert/{שבוע}_{תלמיד} (מניעת כפילות לפי המזהה). שום נתון קיים (תלמידים, אירועים, ניקוד, נוכחות, הגדרות) לא נכתב.
+   כל תעודה נשמרת כתמונת מצב מלאה (טקסטים, הצלחות, מלמד, תאריך, פרשה, גרסת עיצוב) ולכן מצוירת מחדש בדיוק כפי שנוצרה. */
+const PARSHA_NAMES=["בראשית","נח","לך לך","וירא","חיי שרה","תולדות","ויצא","וישלח","וישב","מקץ","ויגש","ויחי","שמות","וארא","בא","בשלח","יתרו","משפטים","תרומה","תצוה","כי תשא","ויקהל","פקודי","ויקרא","צו","שמיני","תזריע","מצורע","אחרי מות","קדושים","אמור","בהר","בחוקותי","במדבר","נשא","בהעלותך","שלח","קרח","חקת","בלק","פנחס","מטות","מסעי","דברים","ואתחנן","עקב","ראה","שופטים","כי תצא","כי תבוא","נצבים","וילך","האזינו","וזאת הברכה"],PARSHA_A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01',PARSHA_START='2025-08-30',PARSHA_SEQ='v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,.,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,.,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,.,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,.,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,.,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,.,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,.,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,f,g,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,VW,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,yz,0,.,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,.,Z,ab,cd,e,fg,h,i,j,k,l,m,n,o,pq,r,s,t,u,v,w,x,y,z,0,.,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,.,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t';
+function parshaOf(d){/* פרשת השבת של השבוע שבו חל התאריך (לוח ארץ ישראל) */
+  const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+(6-x.getDay()));
+  const n=Math.round((x-new Date(PARSHA_START+'T12:00:00'))/6048e5),t=n>=0?PARSHA_SEQ.split(',')[n]:'';
+  return t&&t!=='.'?t.split('').map(ch=>PARSHA_NAMES[PARSHA_A.indexOf(ch)]).join('-'):'';
+}
+const CT_DV=1,CT_W=1240,CT_H=1754,CT_DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳'];
+const CT_TXT={title:'הרמזור שלי – שבוע של הצלחה!',inst:'תלמוד תורה חב"ד עפולה',sub:'תעודת הצטיינות שבועית',give:'מוענקת לתלמיד היקר והחביב',
+  body:'על הקפדתו על כללי ההתנהגות בתלמוד התורה במהלך השבוע, שבזכותה זכה להיות בצבע הירוק – ביטוי להנהגתו הראויה ולמאמציו הרבים.',
+  wins:'ההצלחות שלי השבוע:',bless:'יהי רצון שתמשיך לעלות מחיל אל חיל, להוסיף במידות טובות, בלימוד התורה ובהנהגה חסידית, ולגרום נחת רוח להוריך, למלמדיך ולרבי.',
+  end:'יישר כוח ושבת שלום ומבורך!'};
+function ctWeekOf(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-x.getDay());return iso(x);}
+function ctDefWeek(){return new Date().getDay()===0?addDaysIso(weekStart(),-7):weekStart();}
+function ctDays(ws){const t=iso(new Date()),out=[];for(let k=0;k<6;k++){const d=addDaysIso(ws,k);if(d<=t)out.push(d);}return out;}
+function ctDM(d){return d?Number(d.slice(8,10))+'.'+Number(d.slice(5,7)):'';}
+function ctWeekLabel(ws){const p=parshaOf(ws);return (p?'פרשת '+p+' · ':'')+ctDM(ws)+'–'+ctDM(addDaysIso(ws,5));}
+function ctCount(list){const c={},order=[];list.forEach(e=>{const k=e.typeName||'שבח';if(!c[k]){c[k]=0;order.push(k);}c[k]++;});return order.map(k=>({n:k,c:c[k]}));}
+function ctElig(sid,ws,P){
+  P=P||ltPolicy();const days=ctDays(ws),we=addDaysIso(ws,6);
+  const evs=(S.events||[]).concat(S.evArch||[]).filter(e=>e.sid===sid&&e.date>=ws&&e.date<=we)
+    .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||(a.ts||0)-(b.ts||0));
+  const praise=ctCount(evs.filter(e=>e.kind==='pos'));
+  if(!days.length)return {st:'future',days,lv:[],bad:[],praise};
+  const lv=days.map(d=>autoLight(sid,P,d).i),bad=days.map((d,k)=>({d,k,i:lv[k]})).filter(x=>x.i>0);
+  const has=attStats(sid,ws,we).total>0||evs.length>0;
+  return {st:bad.length?'no':has?'green':'nodata',days,lv,bad,praise,full:days.length===6};
+}
+const ctFind=(ws,sid)=>(S.certs||[]).find(c=>c.week===ws&&c.sid===sid)||null;
+function ctTeacher(){return S.me.teacher||S.me.user||'';}
+function ctSyStart(){const t=new Date(),y=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1;return y+'-08-01';}
+function ctStudents(c){return S.students.filter(s=>s.cls===c&&canSeeStudent(s.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));}
+
+/* ---------- אחסון ---------- */
+async function ctLoad(){
+  if(S.ctLoading)return;S.ctLoading=true;
+  const list=[],errs=[];
+  try{
+    if(FS&&S.inst){
+      const add=q=>q.forEach(d=>list.push(Object.assign({},d.data(),{id:d.id})));
+      if(isAdmin())add(await FS.collection(IB()+'cert').get());
+      else for(const c of ltClasses()){try{add(await FS.collection(IB()+'cert').where('ck','==',ckOf(c)).get());}catch(e){errs.push(e);}}
+    }else{try{JSON.parse(localStorage.getItem('tt-certs-'+(S.inst||'local'))||'[]').forEach(c=>list.push(c));}catch(e){}}
+  }catch(e){errs.push(e);}
+  S.certs=list;S.ctLoading=false;
+  S.ctErr=errs.length?'לא הצלחתי לטעון את ארכיון התעודות'+(errs.some(e=>e&&e.code==='permission-denied')?' — חוקי האבטחה של התעודות עוד לא עודכנו ב-Firebase':'')+'.':'';
+  if(S.tab==='cert'||S.tab==='card')render();
+}
+function ctNeedLoad(){if(!S.certs&&!S.ctLoading)setTimeout(ctLoad,0);}
+async function ctSave(rec){
+  const id=rec.week+'_'+rec.sid,data=JSON.parse(JSON.stringify(rec));delete data.id;
+  if(FS&&S.inst)await FS.doc(IB()+'cert/'+id).set(data);
+  else{const all=(S.certs||[]).filter(c=>c.id!==id).concat([Object.assign({},data,{id})]);localStorage.setItem('tt-certs-'+(S.inst||'local'),JSON.stringify(all));}
+  S.certs=(S.certs||[]).filter(c=>c.id!==id).concat([Object.assign({},data,{id})]);
+  return id;
+}
+
+/* ---------- טיוטה ותמונת מצב ---------- */
+function ctDraftFor(sid,ws){
+  const ex=ctFind(ws,sid),E=ctElig(sid,ws),pick={};
+  if(ex){
+    const opts=E.praise.slice();(ex.praise||[]).forEach(p=>{const o=opts.find(x=>x.n===p.n);if(o)o.c=Math.max(o.c,p.c);else opts.push({n:p.n,c:p.c});});
+    (ex.praise||[]).forEach(p=>pick[p.n]=true);
+    return {sid,week:ws,by:ex.by||ctTeacher(),note:ex.note||'',bless:ex.bless||CT_TXT.bless,opts,pick,ex:ex.id,dup:'ask',at:ex.at||0,date:ex.date||''};
+  }
+  E.praise.forEach(p=>pick[p.n]=true);
+  return {sid,week:ws,by:ctTeacher(),note:'',bless:(S.cq&&S.cq.bless)||CT_TXT.bless,opts:E.praise,pick,ex:'',dup:'',at:0,date:''};
+}
+function ctRecOf(dr){
+  const s=studentById(dr.sid)||{},fri=addDaysIso(dr.week,5),t=iso(new Date()),date=dr.date||(t<fri?t:fri);
+  return {sid:dr.sid,ck:ckOf(s.cls||''),cls:s.cls||'',name:s.name||'',week:dr.week,by:String(dr.by||'').trim(),byUid:S.me.id||'',
+    at:dr.at||Date.now(),upd:Date.now(),date,heb:hebLabel(date)||'',parsha:parshaOf(dr.week),
+    praise:dr.opts.filter(p=>dr.pick[p.n]).map(p=>({n:p.n,c:p.c})),note:String(dr.note||'').trim(),bless:String(dr.bless||'').trim()||CT_TXT.bless,dv:CT_DV};
+}
+
+/* ---------- ציור התעודה (קנבס A4, 1240×1754 בסיס) ---------- */
+let CT_LOGO=null;
+function ctLogo(){
+  if(!S.config.logo)return Promise.resolve(null);
+  if(CT_LOGO&&CT_LOGO.src===S.config.logo)return CT_LOGO.p;
+  const p=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=S.config.logo;});
+  CT_LOGO={src:S.config.logo,p};return p;
+}
+async function ctFonts(){try{await Promise.all(['400','500','700','800'].map(w=>document.fonts.load(w+' 30px "Noto Sans Hebrew"')));}catch(e){}}
+function ctStar(c,x,y,r,fill){c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;c.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}c.closePath();c.fillStyle=fill;c.fill();}
+function ctRound(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function ctCandle(c,x,y){/* נר שבת קטן: x מרכז, y בסיס */
+  c.fillStyle='#C9A227';ctRound(c,x-16,y-8,32,8,3);c.fill();
+  const g=c.createLinearGradient(x-8,0,x+8,0);g.addColorStop(0,'#F4EFE2');g.addColorStop(.5,'#FFFFFF');g.addColorStop(1,'#E6DFCC');
+  c.fillStyle=g;c.fillRect(x-8,y-58,16,50);c.strokeStyle='#D9CFB4';c.lineWidth=1;c.strokeRect(x-8,y-58,16,50);
+  c.strokeStyle='#5a4a2a';c.lineWidth=2;c.beginPath();c.moveTo(x,y-58);c.lineTo(x,y-64);c.stroke();
+  const f=c.createRadialGradient(x,y-74,1,x,y-74,16);f.addColorStop(0,'rgba(255,240,170,1)');f.addColorStop(.5,'rgba(255,190,60,.9)');f.addColorStop(1,'rgba(255,170,40,0)');
+  c.fillStyle=f;c.beginPath();c.ellipse(x,y-76,9,16,0,0,Math.PI*2);c.fill();
+}
+function ctFrame(c){
+  const W=CT_W,H=CT_H;
+  c.fillStyle='#FFFDF6';c.fillRect(0,0,W,H);
+  const bg=c.createRadialGradient(W/2,H*.42,80,W/2,H*.42,W*.9);bg.addColorStop(0,'rgba(226,240,214,.55)');bg.addColorStop(.6,'rgba(255,253,246,0)');bg.addColorStop(1,'rgba(201,162,39,.10)');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.strokeStyle='#1E6B3C';c.lineWidth=26;c.strokeRect(30,30,W-60,H-60);
+  c.strokeStyle='#C9A227';c.lineWidth=5;c.strokeRect(62,62,W-124,H-124);
+  c.lineWidth=1.5;c.strokeRect(76,76,W-152,H-152);
+  c.fillStyle='rgba(201,162,39,.55)';for(let x=110;x<W-100;x+=34){c.beginPath();c.arc(x,50,2.2,0,7);c.arc(x,H-50,2.2,0,7);c.fill();}
+  for(let y=110;y<H-100;y+=34){c.beginPath();c.arc(50,y,2.2,0,7);c.arc(W-50,y,2.2,0,7);c.fill();}
+  [[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(([x,y])=>{c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#C9A227';c.fillRect(-17,-17,34,34);c.fillStyle='#1E6B3C';c.fillRect(-9,-9,18,18);c.restore();ctStar(c,x,y,7,'#F3D77A');});
+}
+function ctMedal(c,x,y){
+  c.fillStyle='#1E6B3C';[[-1],[1]].forEach(([s])=>{c.beginPath();c.moveTo(x+s*12,y+40);c.lineTo(x+s*44,y+118);c.lineTo(x+s*28,y+108);c.lineTo(x+s*18,y+126);c.lineTo(x+s*-6,y+52);c.closePath();c.fill();});
+  const g=c.createRadialGradient(x-18,y-20,6,x,y,66);g.addColorStop(0,'#FFF1B8');g.addColorStop(.55,'#E2B93B');g.addColorStop(1,'#A67C12');
+  c.fillStyle=g;c.beginPath();for(let k=0;k<32;k++){const a=k*Math.PI/16,r=k%2?60:66;c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));}c.closePath();c.fill();
+  c.fillStyle='#2E9E57';c.beginPath();c.arc(x,y,44,0,7);c.fill();c.strokeStyle='#F3D77A';c.lineWidth=3;c.beginPath();c.arc(x,y,38,0,7);c.stroke();
+  ctStar(c,x,y,24,'#FFF1B8');
+}
+function ctLights(c,x,y){/* רמזור אופקי קטן — הירוק דולק */
+  c.fillStyle='#22313F';ctRound(c,x-84,y-26,168,52,26);c.fill();
+  ['#5a2a26','#5c4a1c','#2E9E57'].forEach((col,k)=>{const cx=x+52-k*52;/* RTL: אדום מימין */
+    if(k===2){const gl=c.createRadialGradient(cx,y,4,cx,y,34);gl.addColorStop(0,'rgba(120,230,150,.9)');gl.addColorStop(1,'rgba(46,158,87,0)');c.fillStyle=gl;c.beginPath();c.arc(cx,y,34,0,7);c.fill();}
+    c.fillStyle=col;c.beginPath();c.arc(cx,y,17,0,7);c.fill();});
+}
+function ctWrap(c,t,max){const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>max&&line){out.push(line);line=w;}else line=tt;});if(line)out.push(line);});return out;}
+function ctPaint(c,rec,logo,s,dry,g){
+  g=g||0;
+  const W=CT_W,H=CT_H,cx=W/2,F='"Noto Sans Hebrew","Noto Sans","Arial",sans-serif';
+  const font=(w,z,col)=>{c.font=w+' '+Math.round(z*s)+'px '+F;c.fillStyle=col||'#1E3A28';};
+  const text=(t,y)=>{if(!dry)c.fillText(t,cx,y);};
+  c.direction='rtl';c.textAlign='center';c.textBaseline='alphabetic';
+  if(!dry){ctFrame(c);font('700',26,'#1E6B3C');c.textAlign='right';c.fillText('ב״ה',W-108,128);c.textAlign='center';ctMedal(c,196,198);}
+  let y=104;
+  if(logo){const sc=Math.min(200/logo.width,150*s/logo.height),w=logo.width*sc,h=logo.height*sc;if(!dry)c.drawImage(logo,cx-w/2,y,w,h);y+=h+18;}else y+=110;
+  y+=g*.5;if(!dry)ctLights(c,cx,y+26*s);y+=58*s+46*s+g*.5;
+  font('800',58,'#1E6B3C');text(rec.title||CT_TXT.title,y);y+=54*s;
+  font('600',32,'#3A3A3A');text(CT_TXT.inst,y);y+=34*s;
+  /* סרט זהב */
+  const bw=Math.min(800,720*s+80),bh=96*s,bx=cx-bw/2,by=y;
+  if(!dry){
+    c.fillStyle='#9C7410';[[bx,-1],[bx+bw,1]].forEach(([ex,d])=>{c.beginPath();c.moveTo(ex,by+14*s);c.lineTo(ex+d*56,by+14*s);c.lineTo(ex+d*36,by+bh/2+14*s);c.lineTo(ex+d*56,by+bh+14*s);c.lineTo(ex,by+bh+14*s);c.closePath();c.fill();});
+    const g=c.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#B8860B');g.addColorStop(.25,'#F3D77A');g.addColorStop(.5,'#FFF1B8');g.addColorStop(.75,'#F3D77A');g.addColorStop(1,'#B8860B');
+    c.fillStyle=g;ctRound(c,bx,by,bw,bh,10);c.fill();c.strokeStyle='#8C6A0C';c.lineWidth=2;ctRound(c,bx+8,by+8,bw-16,bh-16,6);c.stroke();
+  }
+  font('800',50,'#1E4D2B');text(CT_TXT.sub,by+bh/2+18*s);y=by+bh+76*s+g;
+  font('400',32,'#3A3A3A');text(CT_TXT.give,y);y+=92*s;
+  font('800',86,'#1E6B3C');let nz=86;while(nz>48&&c.measureText(rec.name||'').width>900){nz-=4;font('800',nz,'#1E6B3C');}text(rec.name||'',y);y+=30*s;
+  if(!dry){const lw=Math.min(560,Math.max(300,c.measureText(rec.name||'').width+120));c.strokeStyle='#C9A227';c.lineWidth=3;c.beginPath();c.moveTo(cx-lw/2,y);c.lineTo(cx-20,y);c.moveTo(cx+20,y);c.lineTo(cx+lw/2,y);c.stroke();ctStar(c,cx,y,11,'#C9A227');}
+  y+=64*s+g;
+  font('400',31,'#2B2B2B');ctWrap(c,CT_TXT.body,960).forEach(l=>{text(l,y);y+=48*s;});
+  const pr=rec.praise||[];
+  if(pr.length){
+    y+=22*s+g*.5;font('700',36,'#1E6B3C');text(CT_TXT.wins,y);y+=26*s;
+    font('500',30,'#1E3A28');const items=pr.map(p=>p.n+(p.c>1?' ('+p.c+')':'')),two=items.length>3,rows=two?Math.ceil(items.length/2):items.length,lh=50*s,boxH=rows*lh+30*s,boxW=two?940:700;
+    if(!dry){c.fillStyle='rgba(46,158,87,.08)';ctRound(c,cx-boxW/2,y,boxW,boxH,18);c.fill();c.strokeStyle='rgba(201,162,39,.8)';c.lineWidth=2;ctRound(c,cx-boxW/2,y,boxW,boxH,18);c.stroke();}
+    items.forEach((t,k)=>{const col=two?(k<rows?0:1):0,row=two?(k%rows):k,ix=two?(col===0?cx+boxW/4:cx-boxW/4):cx,iy=y+15*s+lh*row+lh*.68;
+      if(!dry){c.fillStyle='#1E3A28';c.fillText(t,ix,iy);const tw=c.measureText(t).width;ctStar(c,ix+tw/2+22,iy-10*s,11*s,'#C9A227');}});
+    y+=boxH+12*s;
+  }
+  if(rec.note){
+    y+=24*s;font('500',31,'#3D2F07');const ls=ctWrap(c,rec.note,860),bh2=ls.length*48*s+44*s;
+    if(!dry){c.fillStyle='rgba(243,215,122,.22)';ctRound(c,cx-470,y,940,bh2,18);c.fill();c.strokeStyle='#C9A227';c.lineWidth=2;c.setLineDash([8,6]);ctRound(c,cx-470,y,940,bh2,18);c.stroke();c.setLineDash([]);c.fillStyle='#3D2F07';}
+    let yy=y+22*s+34*s;ls.forEach(l=>{text(l,yy);yy+=48*s;});y+=bh2;
+  }
+  y+=58*s+g;font('400',29,'#333333');ctWrap(c,rec.bless||CT_TXT.bless,940).forEach(l=>{text(l,y);y+=45*s;});
+  y+=42*s+g*.5;font('800',46,'#1E6B3C');text(CT_TXT.end,y);
+  if(!dry){const tw=c.measureText(CT_TXT.end).width;ctCandle(c,cx+tw/2+52,y+10);ctCandle(c,cx-tw/2-52,y+10);}
+  const end=y+20;
+  if(!dry){
+    c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(170,H-176);c.lineTo(W-170,H-176);c.stroke();
+    c.font='700 30px '+F;c.fillStyle='#1E3A28';
+    const foot=(rec.by||'')+'   |   '+[rec.parsha?'פרשת '+rec.parsha:'',rec.heb||''].filter(Boolean).join(', ');
+    c.fillText(foot,cx,H-122);
+  }
+  return end;
+}
+async function ctCanvas(rec,k){
+  await ctFonts();const logo=await ctLogo();
+  const cv=document.createElement('canvas');cv.width=Math.round(CT_W*k);cv.height=Math.round(CT_H*k);const c=cv.getContext('2d');c.scale(k,k);
+  let s=1;for(;s>.62;s-=.04){if(ctPaint(c,rec,logo,s,true)<=CT_H-200)break;}
+  const e0=ctPaint(c,rec,logo,s,true),g=Math.max(0,Math.min(70,(CT_H-200-e0)/5));
+  ctPaint(c,rec,logo,s,false,g);return cv;
+}
+function ctJpg(cv){const b=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function ctFile(rec,ext){return ('תעודת הצטיינות - '+(rec.name||'')+' - '+rec.week).replace(/[\\/:*?"<>|]+/g,'')+'.'+ext;}
+function ctDownload(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+async function ctPdf(recs){
+  if(!recs.length)return toast('אין תעודות');toast('מכין PDF…');
+  const jp=[];for(const r of recs){jp.push(ctJpg(await ctCanvas(r,1.5)));}
+  const name=recs.length===1?ctFile(recs[0],'pdf'):'תעודות הצטיינות - '+(recs[0].cls||'')+' - '+recs[0].week+'.pdf';
+  ctDownload(sumPdfBytes(jp,Math.round(CT_W*1.5),Math.round(CT_H*1.5)),name);
+  logAct('תעודות הצטיינות (PDF)',recs.length===1?recs[0].name:recs.length+' תעודות');
+}
+async function ctImage(rec){
+  const cv=await ctCanvas(rec,1.5),blob=await new Promise(r=>cv.toBlob(r,'image/png')),name=ctFile(rec,'png');
+  let shared=false;
+  try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:CT_TXT.sub});shared=true;}}catch(e){if(e&&e.name==='AbortError')return;}
+  if(!shared){ctDownload(blob,name);toast('התמונה נשמרה — אפשר לצרף אותה בוואטסאפ');}
+  logAct('תעודת הצטיינות (תמונה)',rec.name);
+}
+async function ctPrint(recs){
+  if(!recs.length)return toast('אין תעודות להדפסה');toast('מכין להדפסה…');
+  const old=document.getElementById('ct-print-root');if(old)old.remove();
+  const root=document.createElement('div');root.id='ct-print-root';
+  for(const r of recs){const im=new Image();im.alt='';im.src=(await ctCanvas(r,1.5)).toDataURL('image/jpeg',0.92);root.appendChild(im);}
+  document.body.appendChild(root);document.body.classList.add('ct-printing');
+  try{await Promise.all(Array.from(root.images).map(im=>im.decode?im.decode().catch(()=>{}):0));}catch(e){}
+  const done=()=>{document.body.classList.remove('ct-printing');root.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print();}catch(e){}},60);
+  logAct('תעודות הצטיינות (הדפסה)',recs.length===1?recs[0].name:recs.length+' תעודות');
+}
+
+/* ---------- מסכים ---------- */
+function ctState(){const cls=ltClasses(),f=S.ct=S.ct||{mode:'pick',cls:cls[0]||'',week:ctDefWeek(),sel:{},q:{}};if(cls.indexOf(f.cls)<0){f.cls=cls[0]||'';f.sel={};}return f;}
+function viewCert(){
+  const cls=ltClasses();
+  if(!cls.length)return '<div class="empty">מצטייני השבוע זמינים למחנכי הכיתות ולמנהל.</div>';
+  const f=ctState();ctNeedLoad();
+  const n=(S.certs||[]).length;
+  const head='<div class="head"><div><h2>מצטייני השבוע – הרמזור הירוק</h2><div class="sub">תעודות הצטיינות לתלמידים ששמרו על הירוק כל השבוע</div></div>'+
+    '<div class="seg" role="tablist">'+[['pick','בחירת מצטיינים'],['arch','ארכיון התעודות'+(n?' ('+n+')':'')]].map(x=>'<button role="tab" data-act="ct-mode" data-id="'+x[0]+'" data-on="'+((f.mode==='edit'?'pick':f.mode)===x[0]?1:0)+'">'+x[1]+'</button>').join('')+'</div></div>'+
+    (S.ctErr?'<div class="warn">'+esc(S.ctErr)+'</div>':'')+(ltPolicy().on?'':'<div class="warn">הרמזור כבוי בהגדרות — המחנכים לא רואים את הלשונית. הזכאות מחושבת בכל זאת לפי המנגנון הקיים.</div>');
+  if(f.mode==='edit'&&S.cq)return head+ctEditView();
+  if(f.mode==='arch')return head+ctArchView();
+  return head+ctPickView();
+}
+function ctPickView(){
+  const f=S.ct,P=ltPolicy(),cls=ltClasses(),ws=f.week,cur=weekStart(),days=ctDays(ws);
+  const rows=ctStudents(f.cls).map(s=>({s,E:ctElig(s.id,ws,P),ex:ctFind(ws,s.id)}));
+  const ord={green:0,nodata:1,no:2,future:3};rows.sort((a,b)=>ord[a.E.st]-ord[b.E.st]||String(a.s.name).localeCompare(String(b.s.name),'he'));
+  Object.keys(f.sel).forEach(k=>{const r=rows.find(x=>x.s.id===k);if(!r||r.E.st==='no'||r.E.st==='future')delete f.sel[k];});
+  const cnt={green:0,nodata:0,no:0};rows.forEach(r=>{if(cnt[r.E.st]!=null)cnt[r.E.st]++;});
+  const nsel=Object.keys(f.sel).length;
+  const stTxt=r=>r.E.st==='green'?'ירוק כל השבוע':r.E.st==='nodata'?'אין מספיק נתונים':r.E.st==='future'?'השבוע עוד לא התחיל':
+    'לא בירוק: '+r.E.bad.map(b=>'יום '+CT_DOW[b.k]+' ('+P.levels[b.i].n+')').join(', ');
+  const row=r=>{const dis=r.E.st==='no'||r.E.st==='future';
+    return '<label class="ct-row" data-st="'+r.E.st+'"><input type="checkbox" data-ctsel="'+r.s.id+'"'+(f.sel[r.s.id]?' checked':'')+(dis?' disabled':'')+' aria-label="בחירת '+esc(r.s.name)+'">'+
+      '<b>'+esc(r.s.name)+'</b>'+
+      '<span class="ct-dots" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<i'+(k<r.E.lv.length?' style="background:'+P.levels[r.E.lv[k]].c+'"':'')+' title="יום '+CT_DOW[k]+'"></i>').join('')+'</span>'+
+      '<span class="ct-st" data-st="'+r.E.st+'">'+esc(stTxt(r))+'</span>'+
+      (r.ex?'<span class="ct-has">✓ כבר נוצרה תעודה'+(r.ex.by?' ('+esc(r.ex.by)+')':'')+'</span>':'')+
+      '<span class="ct-pr">'+(r.E.praise.length?r.E.praise.map(p=>'<span>'+esc(p.n)+(p.c>1?' ×'+p.c:'')+'</span>').join(''):'<em>לא דווחו השבוע דברים לשבח</em>')+'</span></label>';};
+  return (cls.length>1?'<div class="seg" style="margin-bottom:12px;flex-wrap:wrap">'+cls.map(c=>'<button data-act="ct-cls" data-id="'+esc(c)+'" data-on="'+(f.cls===c?1:0)+'">'+esc(c)+'</button>').join('')+'</div>':'')+
+    '<div class="card ct-week"><button class="btn sm" data-act="ct-wk" data-id="-7" aria-label="שבוע קודם">→ שבוע קודם</button>'+
+      '<div class="ct-wl"><b>'+esc(ctWeekLabel(ws))+'</b><span class="note">'+esc(hebShort(ws))+' – '+esc(hebShort(addDaysIso(ws,5)))+'</span></div>'+
+      '<button class="btn sm" data-act="ct-wk" data-id="7"'+(ws>=cur?' disabled':'')+' aria-label="שבוע הבא">שבוע הבא ←</button>'+
+      '<label class="note ct-jump">מעבר לתאריך <input type="date" data-ctweek value="'+ws+'" max="'+iso(new Date())+'"></label></div>'+
+    (days.length&&days.length<6?'<p class="note">השבוע עוד לא הסתיים — הזכאות נבדקת עד היום (יום '+CT_DOW[days.length-1]+').</p>':'')+
+    '<div class="ct-sum"><span data-st="green"><b>'+cnt.green+'</b> זכאים</span><span data-st="nodata"><b>'+cnt.nodata+'</b> ללא מספיק נתונים</span><span data-st="no"><b>'+cnt.no+'</b> לא בירוק כל השבוע</span></div>'+
+    '<div class="row ct-bar"><button class="btn sm" data-act="ct-all"'+(cnt.green?'':' disabled')+'>סימון כל הזכאים ('+cnt.green+')</button><button class="btn sm" data-v="ghost" data-act="ct-none"'+(nsel?'':' disabled')+'>ניקוי הבחירה</button>'+
+      '<span style="flex:1"></span><button class="btn" data-v="primary" data-act="ct-start"'+(nsel?'':' disabled')+'>יצירת תעודות ('+nsel+') ←</button></div>'+
+    (cnt.nodata?'<p class="note">"אין מספיק נתונים" — לא נרשמו לתלמיד השבוע נוכחות או אירועים. אפשר לבחור אותו ידנית רק אם ידוע לכם שהיה בירוק.</p>':'')+
+    (rows.length?'<div class="ct-list">'+rows.map(row).join('')+'</div>':'<div class="empty">אין תלמידים בכיתה.</div>');
+}
+function ctDr(){const q=S.cq;return q?q.dr[q.list[q.i]]:null;}
+function ctEditView(){
+  const q=S.cq,sid=q.list[q.i],dr=q.dr[sid],s=studentById(sid)||{name:(q.rec[sid]||{}).name||''},done=q.list.filter(x=>q.saved[x]).length;
+  setTimeout(ctPreview,0);
+  const dup=dr.ex&&dr.dup==='ask'?(()=>{const ex=(S.certs||[]).find(c=>c.id===dr.ex)||{};
+    return '<div class="ct-dup" role="status"><b>כבר קיימת תעודה לתלמיד זה לשבוע זה</b> — נוצרה ב־'+esc(ex.at?ltMsgDate(iso(new Date(ex.at))):'')+(ex.by?' ע״י '+esc(ex.by):'')+'.'+
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="ct-use">שימוש בתעודה הקיימת</button><button class="btn sm" data-act="ct-upd">עדכון התעודה</button></div></div>';})():'';
+  const saved=q.saved[sid];
+  return '<div class="ct-prog"><div class="prog"><i style="width:'+Math.round(done/q.list.length*100)+'%"></i></div>'+
+      '<div class="row"><b>תעודה '+(q.i+1)+' מתוך '+q.list.length+' · '+esc(s.name)+'</b><span class="note">'+esc(ctWeekLabel(dr.week))+' · '+done+' נשמרו</span></div></div>'+dup+
+    '<div class="ct-edit"><div class="card">'+
+      '<label class="field"><span>שם המלמד</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label>'+
+      '<div class="ct-pk"><div class="ct-lbl">ההצלחות שלי השבוע (מדיווחי השבח שנרשמו)</div>'+(dr.opts.length?dr.opts.map(p=>'<label class="ct-chk"><input type="checkbox" data-ctp="'+esc(p.n)+'"'+(dr.pick[p.n]?' checked':'')+'> '+esc(p.n)+(p.c>1?' <b>('+p.c+')</b>':'')+'</label>').join(''):'<p class="note">לא דווחו השבוע דברים לשבח — הסעיף לא יופיע בתעודה.</p>')+'</div>'+
+      '<label class="field"><span>הערה אישית ומחמאה מהמלמד (לא חובה)</span><textarea data-ctf="note" rows="3" maxlength="400" placeholder="מילה טובה אישית לתלמיד…">'+esc(dr.note)+'</textarea></label>'+
+      '<label class="field"><span>נוסח הברכה</span><textarea data-ctf="bless" rows="3" maxlength="400">'+esc(dr.bless)+'</textarea></label>'+
+      '<div class="row" style="margin:-4px 0 12px"><button class="btn sm" data-v="ghost" data-act="ct-bless0">שחזור הנוסח המקורי</button>'+(q.list.length>1?'<button class="btn sm" data-v="ghost" data-act="ct-blessall">החלת הברכה על כל הסדרה</button>':'')+'</div>'+
+      '<div class="row"><button class="btn" data-act="ct-prev"'+(q.i?'':' disabled')+'>→ הקודם</button>'+
+        '<button class="btn" data-v="primary" data-act="ct-ok">'+(saved?'שמירת השינויים':'אישור ושמירה')+(q.i<q.list.length-1?' ← הבא':'')+'</button>'+
+        (q.i<q.list.length-1?'<button class="btn" data-v="ghost" data-act="ct-skip">דילוג</button>':'')+'</div>'+
+      (saved?'<div class="row ct-out"><span class="note">✓ נשמרה בארכיון</span><button class="btn sm" data-act="ct-p1">הדפסה</button><button class="btn sm" data-act="ct-pdf1">PDF</button><button class="btn sm" data-act="ct-img1">תמונה לוואטסאפ</button></div>':'')+
+    '</div><div class="ct-prev" aria-label="תצוגה מקדימה"><div id="ct-prev-box"><div class="note" style="text-align:center;padding:40px 0">מכין תצוגה…</div></div></div></div>'+
+    '<div class="card ct-series"><h3>כל הסדרה</h3><div class="row">'+
+      (q.list.length>1?'<button class="btn" data-act="ct-saveall">שמירת כל התעודות שנותרו כפי שהן ('+q.list.filter(x=>!q.saved[x]).length+')</button>':'')+
+      '<button class="btn" data-act="ct-pall"'+(done?'':' disabled')+'>הדפסת השמורות ('+done+')</button><button class="btn" data-act="ct-pdfall"'+(done?'':' disabled')+'>PDF של השמורות</button>'+
+      '<span style="flex:1"></span><button class="btn" data-v="ghost" data-act="ct-close">סיום וחזרה</button></div>'+
+      '<p class="note">השליחה להורים ידנית בלבד: מורידים PDF או תמונה ומצרפים בוואטסאפ. שום דבר לא נשלח אוטומטית.</p></div>';
+}
+let CT_PV=0,CT_PVT=null;
+async function ctPreview(){
+  const box=document.getElementById('ct-prev-box'),dr=ctDr();if(!box||!dr)return;
+  const my=++CT_PV,cv=await ctCanvas(ctRecOf(dr),0.6);if(my!==CT_PV)return;
+  const b=document.getElementById('ct-prev-box');if(!b)return;cv.setAttribute('role','img');cv.setAttribute('aria-label','תצוגה מקדימה של התעודה');b.innerHTML='';b.appendChild(cv);
+}
+function ctPrevSoon(){clearTimeout(CT_PVT);CT_PVT=setTimeout(ctPreview,250);}
+function ctArchView(){
+  const f=S.ct,q=f.q=f.q||{};
+  if(!S.certs)return '<div class="empty">טוען את הארכיון…</div>';
+  const all=S.certs.slice().sort((a,b)=>b.week.localeCompare(a.week)||String(a.cls).localeCompare(String(b.cls),'he')||String(a.name).localeCompare(String(b.name),'he'));
+  const uniq=k=>Array.from(new Set(all.map(c=>c[k]).filter(Boolean)));
+  const qn=String(q.s||'').trim();
+  const list=all.filter(c=>(!qn||String(c.name).indexOf(qn)>-1)&&(!q.cls||c.cls===q.cls)&&(!q.by||c.by===q.by)&&(!q.week||c.week===q.week));
+  const sel=(k,lbl,opts)=>'<label class="field"><span>'+lbl+'</span><select data-ctq="'+k+'"><option value="">הכול</option>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(q[k]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
+  S.ctList=list.map(c=>c.id);
+  return '<div class="card"><div class="ct-filt"><label class="field"><span>חיפוש תלמיד</span><input id="ctq-s" data-ctq="s" value="'+esc(q.s||'')+'" placeholder="שם התלמיד"></label>'+
+      sel('cls','כיתה',uniq('cls').map(x=>[x,x]))+sel('by','מלמד',uniq('by').map(x=>[x,x]))+sel('week','שבוע',uniq('week').sort().reverse().map(w=>[w,ctWeekLabel(w)]))+'</div>'+
+      '<div class="row"><span class="note">'+list.length+' תעודות</span><span style="flex:1"></span><button class="btn sm" data-act="ct-aprint"'+(list.length?'':' disabled')+'>הדפסת המוצגות</button><button class="btn sm" data-act="ct-apdf"'+(list.length?'':' disabled')+'>PDF למוצגות</button></div></div>'+
+    (list.length?'<div class="card scroll"><table class="ct-tab"><thead><tr><th>תלמיד</th><th>כיתה</th><th>שבוע</th><th>מלמד</th><th>נוצרה</th><th></th></tr></thead><tbody>'+list.map(c=>
+      '<tr><td><b>'+esc(c.name)+'</b>'+(c.note?'<div class="note">'+esc(c.note.length>60?c.note.slice(0,60)+'…':c.note)+'</div>':'')+'</td><td>'+esc(c.cls)+'</td><td>'+esc(ctWeekLabel(c.week))+'</td><td>'+esc(c.by||'')+'</td><td>'+esc(c.at?ltMsgDate(iso(new Date(c.at))):'')+'</td>'+
+      '<td class="ct-acts">'+ctRecBtns(c.id)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+(all.length?'אין תעודות שמתאימות לסינון.':'עוד לא נוצרו תעודות.')+'</div>');
+}
+function ctRecBtns(id){return '<button class="btn sm" data-act="ct-open" data-id="'+esc(id)+'">פתיחה</button><button class="btn sm" data-act="ct-rprint" data-id="'+esc(id)+'">הדפסה</button><button class="btn sm" data-act="ct-rpdf" data-id="'+esc(id)+'">PDF</button><button class="btn sm" data-act="ct-rimg" data-id="'+esc(id)+'">תמונה</button>';}
+/* כרטיס התלמיד: היסטוריית תעודות */
+function ctCardSection(s){
+  if(!ltTabOk()||ltClasses().indexOf(s.cls)<0)return '';
+  ctNeedLoad();
+  if(!S.certs)return '<div class="card noprint ct-hist"><h3>תעודות הצטיינות – הרמזור הירוק</h3><p class="note">טוען…</p></div>';
+  const mine=S.certs.filter(c=>c.sid===s.id).sort((a,b)=>b.week.localeCompare(a.week)),y0=ctSyStart(),year=mine.filter(c=>c.week>=y0).length;
+  return '<div class="card noprint ct-hist"><h3>תעודות הצטיינות – הרמזור הירוק</h3><p><b class="ct-yr">'+year+'</b> '+(year===1?'תעודה':'תעודות')+' בשנת הלימודים'+(mine.length>year?' · '+mine.length+' בסך הכול':'')+'</p>'+
+    (mine.length?'<div class="ct-hl">'+mine.map(c=>'<div class="ct-hi"><span><b>'+esc(ctWeekLabel(c.week))+'</b>'+(c.by?' · '+esc(c.by):'')+'</span><span class="row">'+ctRecBtns(c.id)+'</span></div>').join('')+'</div>':'<p class="note">עוד לא התקבלו תעודות.</p>')+'</div>';
+}
+/* ---------- פעולות ---------- */
+function ctQueue(list,ws,back){
+  const dr={},rec={};list.forEach(sid=>{dr[sid]=ctDraftFor(sid,ws);});
+  S.cq={list,i:0,dr,rec,saved:{},week:ws,bless:'',back:back||''};S.ct.mode='edit';window.scrollTo(0,0);
+}
+function ctGet(id){return (S.certs||[]).find(c=>c.id===id)||null;}
+async function ctSaveOne(sid){
+  const q=S.cq,dr=q.dr[sid];if(!dr)return false;
+  const rec=ctRecOf(dr);if(!rec.by)rec.by=ctTeacher();
+  const upd=!!dr.ex;try{const id=await ctSave(rec);q.saved[sid]=true;dr.ex=id;dr.dup='';dr.at=rec.at;dr.date=rec.date;logAct(upd?'עדכון תעודת הצטיינות':'תעודת הצטיינות',rec.name);q.rec[sid]=rec;return true;}
+  catch(e){toast(e&&e.code==='permission-denied'?'אין הרשאה לשמור — צריך לעדכן את חוקי האבטחה של התעודות':'השמירה נכשלה, נסו שוב');return false;}
+}
+function ctSavedRecs(){const q=S.cq;return q.list.filter(x=>q.saved[x]).map(x=>q.rec[x]||ctGet(q.dr[x].ex)).filter(Boolean);}
+async function ctAct(a,el){
+  const f=ctState(),id=el.dataset.id,q=S.cq;
+  if(a==='ct-mode'){f.mode=id;if(id!=='edit')S.cq=null;if(id==='arch')ctLoad();return render();}
+  if(a==='ct-cls'){f.cls=id;f.sel={};return render();}
+  if(a==='ct-wk'){const w=addDaysIso(f.week,+id);if(w<=weekStart()){f.week=w;f.sel={};}return render();}
+  if(a==='ct-all'){ctStudents(f.cls).forEach(s=>{if(ctElig(s.id,f.week).st==='green')f.sel[s.id]=true;});return render();}
+  if(a==='ct-none'){f.sel={};return render();}
+  if(a==='ct-start'){const list=ctStudents(f.cls).map(s=>s.id).filter(x=>f.sel[x]);if(!list.length)return;if(!S.certs)await ctLoad();ctQueue(list,f.week);return render();}
+  if(a==='ct-open'||a==='ct-rprint'||a==='ct-rpdf'||a==='ct-rimg'){
+    const r=ctGet(id);if(!r)return toast('התעודה לא נמצאה');
+    if(a==='ct-rprint')return ctPrint([r]);if(a==='ct-rpdf')return ctPdf([r]);if(a==='ct-rimg')return ctImage(r);
+    const back=S.tab==='card'?'card':'arch';
+    S.tab='cert';ctQueue([r.sid],r.week,back);const d=S.cq.dr[r.sid];d.dup='';S.cq.saved[r.sid]=true;S.cq.rec[r.sid]=r;return render();
+  }
+  if(a==='ct-aprint'||a==='ct-apdf'){const recs=(S.ctList||[]).map(ctGet).filter(Boolean);return a==='ct-aprint'?ctPrint(recs):ctPdf(recs);}
+  if(!q)return;
+  const sid=q.list[q.i],dr=q.dr[sid];
+  if(a==='ct-use'){const ex=ctGet(dr.ex);if(ex){q.rec[sid]=ex;q.saved[sid]=true;}dr.dup='';if(q.i<q.list.length-1)q.i++;return render();}
+  if(a==='ct-upd'){dr.dup='';return render();}
+  if(a==='ct-bless0'){dr.bless=CT_TXT.bless;return render();}
+  if(a==='ct-blessall'){q.bless=dr.bless;q.list.forEach(x=>{if(!q.saved[x]||x===sid)q.dr[x].bless=dr.bless;});toast('הברכה הוחלה על כל התעודות שעוד לא נשמרו');return render();}
+  if(a==='ct-prev'){if(q.i>0)q.i--;return render();}
+  if(a==='ct-skip'){if(q.i<q.list.length-1)q.i++;return render();}
+  if(a==='ct-ok'){el.disabled=true;const ok=await ctSaveOne(sid);if(ok){toast('התעודה נשמרה');if(q.i<q.list.length-1)q.i++;}return render();}
+  if(a==='ct-saveall'){el.disabled=true;let n=0,kept=0;for(const x of q.list){if(q.saved[x])continue;if(q.dr[x].ex){kept++;continue;}if(await ctSaveOne(x))n++;}
+    toast(n+' תעודות נשמרו'+(kept?' · '+kept+' כבר היו קיימות ונשארו כפי שהן':''));return render();}
+  if(a==='ct-p1'||a==='ct-pdf1'||a==='ct-img1'){const r=q.rec[sid]||ctGet(dr.ex);if(!r)return;return a==='ct-p1'?ctPrint([r]):a==='ct-pdf1'?ctPdf([r]):ctImage(r);}
+  if(a==='ct-pall')return ctPrint(ctSavedRecs());
+  if(a==='ct-pdfall')return ctPdf(ctSavedRecs());
+  if(a==='ct-close'){const back=q.back;S.cq=null;if(back==='card'){S.tab='card';f.mode='pick';}else f.mode=back==='arch'?'arch':'pick';f.sel={};window.scrollTo(0,0);return render();}
+}
+
 /* ===== תמונת מצב כיתות — ניתוח למנהל (v76): למידה (תמונת מצב ידנית) ואקלים (הרמזור) לפי כיתות ותאריכים ===== */
 function addDaysIso(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x);}
 const BI_LT={green:'#2E9E57',yellow:'#E0A800',red:'#D9473A'};
@@ -9367,7 +9762,7 @@ function printHead(){
 }
 
 /* ===== שלב 2א: תפריט בקבוצות + חיפוש כללי (Ctrl+K) + שורות תלמיד לחיצות ===== */
-const NAV_GROUPS=[['יום־יום',['dash','mark','events','tasks','duty','daylog']],['תלמידים',['students','review','light','rem','grades']],['צוות',['staff','meetings','schedule','priv']],['ניהול',['sclock','reports','classbi','analytics','assist','settings','console']]];
+const NAV_GROUPS=[['יום־יום',['dash','mark','events','tasks','duty','daylog']],['תלמידים',['students','review','light','cert','rem','grades']],['צוות',['staff','meetings','schedule','priv']],['ניהול',['sclock','reports','classbi','analytics','assist','settings','console']]];
 function navHTML(){
   const tabs=tabsFor(),seen={},out=[],btn=t=>'<a href="#'+t[0]+'" data-tab="'+t[0]+'" data-on="'+(S.tab===t[0]||(t[0]==='reports'&&(S.tab==='analytics'||S.tab==='periodic'))?1:0)+'">'+t[1]+'</a>';
   if(tabs.length<=7)return tabs.map(btn).join('');
@@ -9448,7 +9843,7 @@ function render(){
   document.getElementById('who').innerHTML='<b>'+esc(S.me.user)+'</b>'+(isAdmin()?'מנהל':(myClasses().length?'מחנך '+esc(myClasses().join(', ')):'מורה'))+
     themeSwitch()+'<div style="margin-top:8px;display:grid;gap:6px">'+(S.inst?'<button class="btn sm" data-act="go-account" style="width:100%">החלפת סיסמה</button>':'')+'<button class="btn sm" data-act="logout" style="width:100%">יציאה</button></div>';
   const map={dash:viewDash,review:viewReview,students:viewStudents,mark:viewMark,tasks:viewTasks,
-    reports:viewReports,staff:viewStaff,schedule:viewSchedule,settings:viewSettings,console:viewConsole,events:viewEvents,meetings:viewMeetings,duty:viewDuty,rem:viewRem,bdays:viewBirthdays,analytics:viewAnalytics,periodic:viewPeriodic,priv:viewPriv,sclock:viewSClock,classbi:viewClassBI,light:viewLight,grades:viewGrades,rcard:viewReportCard,daylog:viewDaylog,assist:viewAssist,account:viewAccount,import:viewImport,card:viewCard};
+    reports:viewReports,staff:viewStaff,schedule:viewSchedule,settings:viewSettings,console:viewConsole,events:viewEvents,meetings:viewMeetings,duty:viewDuty,rem:viewRem,bdays:viewBirthdays,analytics:viewAnalytics,periodic:viewPeriodic,priv:viewPriv,sclock:viewSClock,classbi:viewClassBI,light:viewLight,cert:viewCert,grades:viewGrades,rcard:viewReportCard,daylog:viewDaylog,assist:viewAssist,account:viewAccount,import:viewImport,card:viewCard};
   if(S.inst&&!isAdmin()&&['card','account','bdays','rcard'].indexOf(S.tab)<0&&!tabsFor().some(t=>t[0]===S.tab))S.tab=tabsFor()[0][0];
   if(S.tab==='tasks')dmMarkRead();
   const v=map[S.tab]||viewDash;
@@ -9520,6 +9915,7 @@ document.getElementById('main').addEventListener('click',async function(e){
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a.indexOf('ts-')===0){if(isAdmin())return tsAct(a,el);return;}
+  if(a.indexOf('ct-')===0)return ctAct(a,el);
   if(a.indexOf('ttv-')===0)return ttvAction(a,el);
   if(a.indexOf('tt-')===0||a.indexOf('per-')===0)return ttAction(a,el);
   if(a.indexOf('lm-')===0||a==='mark-view')return markAction(a,el);
@@ -9938,6 +10334,10 @@ document.getElementById('main').addEventListener('change',function(e){
   const el=e.target;
   if(el.dataset&&el.dataset.ts&&isAdmin()){const T=tsState();T[el.dataset.ts]=el.value;if(el.dataset.ts==='rows'&&T.cols===el.value)T.cols=Object.keys(TS_DIMS).find(k=>k!==el.value);T.drill=null;return render();}
   if(el.dataset&&el.dataset.tscat&&isAdmin()){S.config.subjCat=Object.assign({},S.config.subjCat||{});S.config.subjCat[el.dataset.tscat]=el.value;save(K.config,S.config).then(render);return render();}
+  if(el.dataset&&el.dataset.ctsel&&S.ct){if(el.checked)S.ct.sel[el.dataset.ctsel]=true;else delete S.ct.sel[el.dataset.ctsel];return render();}
+  if(el.dataset&&el.dataset.ctp!==undefined&&S.cq){const d=ctDr();if(d){d.pick[el.dataset.ctp]=el.checked;ctPrevSoon();}return;}
+  if(el.dataset&&el.dataset.ctq&&el.dataset.ctq!=='s'&&S.ct){S.ct.q[el.dataset.ctq]=el.value;return render();}
+  if(el.dataset&&el.dataset.ctweek!==undefined&&S.ct){if(el.value){const w=ctWeekOf(el.value);if(w<=weekStart()){S.ct.week=w;S.ct.sel={};}}return render();}
   if(el.id==='importFile'&&el.files&&el.files[0])return handleImportFile(el.files[0]);
   if(el.id==='dutyFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';dutyCapture();return dutyFile(f);}
   if(el.id==='scanFile'&&el.files&&el.files.length){const fs=Array.from(el.files);el.value='';return handleScanFiles(fs);}
@@ -10023,6 +10423,8 @@ document.getElementById('main').addEventListener('input',function(e){
   if(t.dataset&&t.dataset.evf==='q'){S.evf.q=t.value;S.focus='evfq';return render();}
   if(t.id==='ev-note'&&S.evc){S.evc.note=t.value;return;}
   if(t.id==='lt-msg-t'&&S.ltMsg){S.ltMsg.text=t.value;return;}
+  if(t.dataset&&t.dataset.ctf&&S.cq){const d=ctDr();if(d){d[t.dataset.ctf]=t.value;ctPrevSoon();}return;}
+  if(t.dataset&&t.dataset.ctq==='s'&&S.ct){S.ct.q.s=t.value;S.focus='ctq-s';return render();}
   if(t.dataset&&t.dataset.pvq==='q'&&S.pvf){S.pvf.q=t.value;clearTimeout(window.__pvq);window.__pvq=setTimeout(()=>{render();const x=document.querySelector('[data-pvq="q"]');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);}},350);return;}
   const k=t.dataset.in;if(!k)return;
   if(k==='revNote'){S.revDraft.note=e.target.value;return;}
