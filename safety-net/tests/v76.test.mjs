@@ -64,7 +64,7 @@ test('רמזור להורים: הודעה מוכנה (ניתנת לעריכה), 
   await page.evaluate(sid => { window.__open = []; window.open = u => window.__open.push(u); window.print = () => { window.__printed = document.getElementById('lt-print-root') && document.getElementById('lt-print-root').textContent; }; S.ltStu = sid; S.tab = 'light'; render(); }, sid);
   await page.click('[data-act="lt-msg"]');
   const t = await page.inputValue('#lt-msg-t');
-  assert.match(t, /תמונת מצב ההתנהגות/); assert.match(t, /עזר לחבר/); assert.match(t, /נושאים לחיזוק/); assert.doesNotMatch(t, /נק׳/);
+  assert.match(t, /הרמזור האישי – בדרך להצלחה/); assert.match(t, /נקודות לשבח:\*\n• צל"ש/); assert.match(t, /נקודות הדורשות שיפור/); assert.doesNotMatch(t, /נק׳/);
   await page.fill('#lt-msg-t', 'שלום, בדיקה');
   await page.click('[data-act="lt-wa"]');
   const u = await page.evaluate(() => window.__open[0]);
