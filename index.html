@@ -2117,6 +2117,7 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 .ct-prev{position:sticky;top:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .ct-prev canvas{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 6px 24px rgba(20,27,52,.18)}
 .ct-dup{background:#FBF3E3;border:1px solid #EBD9AE;color:#7A5B14;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.ct-two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.ct-two{grid-template-columns:1fr}}
 .ct-pk{margin-bottom:12px}.ct-lbl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
 .ct-chk{display:flex;gap:8px;align-items:center;padding:3px 0;font-weight:400;cursor:pointer}.ct-chk input{width:auto;margin:0}
 .ct-out{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.ct-series{margin-top:14px}
@@ -2926,7 +2927,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=89;
+const APP_VER=90;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8678,7 +8679,7 @@ function parshaOf(d){/* פרשת השבת של השבוע שבו חל התארי
 const CT_DV=2,CT_W=1240,CT_H=1754,CT_DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳'];
 const CT_TXT={title:'הרמזור שלי – שבוע של הצלחה!',inst:'תלמוד תורה חב"ד עפולה',sub:'תעודת הצטיינות שבועית',give:'מוענקת לתלמיד היקר והחביב',
   body:'על הקפדתו על כללי ההתנהגות בתלמוד התורה במהלך השבוע, שבזכותה זכה להיות בצבע הירוק – ביטוי להנהגתו הראויה ולמאמציו הרבים.',
-  wins:'ההצלחות שלי השבוע:',bless:'יהי רצון שתמשיך לעלות מחיל אל חיל, להוסיף במידות טובות, בלימוד התורה ובהנהגה חסידית, ולגרום נחת רוח להוריך, למלמדיך ולרבי.',
+  wins:'ההצלחות שלי השבוע:',bless:'יהי רצון שתמשיך ללכת מחיל אל חיל ולגרום נחת רוח לרבי, להורים ולמורים ותזכה לעמוד בשורה הראשונה לקבלת פני משיח צדיקינו במהרה בימינו אמן.',
   end:'יישר כוח ושבת שלום ומבורך!'};
 function ctWeekOf(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-x.getDay());return iso(x);}
 function ctDefWeek(){return new Date().getDay()===0?addDaysIso(weekStart(),-7):weekStart();}
@@ -8697,7 +8698,12 @@ function ctElig(sid,ws,P){
   return {st:bad.length?'no':has?'green':'nodata',days,lv,bad,praise,full:days.length===6};
 }
 const ctFind=(ws,sid)=>(S.certs||[]).find(c=>c.week===ws&&c.sid===sid)||null;
-function ctTeacher(){return S.me.teacher||S.me.user||'';}
+/* שמות בתעודה: ברשימות השם שמור "משפחה פרטי" — בתעודה "פרטי משפחה" (ניתן לתיקון ידני בעריכה) */
+function ctFlip(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);return w.length<2?w.join(' '):w.slice(1).join(' ')+' '+w[0];}
+const CT_TITLE=/^(הרב|הרה"ג|הרה״ג|הר"ר|הר״ר|ר'|ר׳|מר|המלמד)\s/;
+function ctTeacherName(t){t=String(t||'').trim();if(!t)return '';return CT_TITLE.test(t)?t:'הרב '+ctFlip(t);}
+function ctTeacher(){let k='';try{k=localStorage.getItem('tt-ct-by-'+(S.me.id||S.me.user||''))||'';}catch(e){}return k||ctTeacherName(S.me.teacher)||S.me.user||'';}
+function ctRememberBy(v){try{if(v)localStorage.setItem('tt-ct-by-'+(S.me.id||S.me.user||''),v);}catch(e){}}
 function ctSyStart(){const t=new Date(),y=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1;return y+'-08-01';}
 function ctStudents(c){return S.students.filter(s=>s.cls===c&&canSeeStudent(s.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));}
 
@@ -8731,14 +8737,14 @@ function ctDraftFor(sid,ws){
   if(ex){
     const opts=E.praise.slice();(ex.praise||[]).forEach(p=>{const o=opts.find(x=>x.n===p.n);if(o)o.c=Math.max(o.c,p.c);else opts.push({n:p.n,c:p.c});});
     (ex.praise||[]).forEach(p=>pick[p.n]=true);
-    return {sid,week:ws,by:ex.by||ctTeacher(),note:ex.note||'',bless:ex.bless||CT_TXT.bless,opts,pick,ex:ex.id,dup:'ask',at:ex.at||0,date:ex.date||''};
+    return {sid,week:ws,name:ex.name||'',by:ex.by||ctTeacher(),note:ex.note||'',bless:ex.bless||CT_TXT.bless,opts,pick,ex:ex.id,dup:'ask',at:ex.at||0,date:ex.date||''};
   }
   E.praise.forEach(p=>pick[p.n]=true);
-  return {sid,week:ws,by:ctTeacher(),note:'',bless:(S.cq&&S.cq.bless)||CT_TXT.bless,opts:E.praise,pick,ex:'',dup:'',at:0,date:''};
+  return {sid,week:ws,name:ctFlip((studentById(sid)||{}).name),by:ctTeacher(),note:'',bless:(S.cq&&S.cq.bless)||CT_TXT.bless,opts:E.praise,pick,ex:'',dup:'',at:0,date:''};
 }
 function ctRecOf(dr){
   const s=studentById(dr.sid)||{},fri=addDaysIso(dr.week,5),t=iso(new Date()),date=dr.date||(t<fri?t:fri);
-  return {sid:dr.sid,ck:ckOf(s.cls||''),cls:s.cls||'',name:s.name||'',week:dr.week,by:String(dr.by||'').trim(),byUid:S.me.id||'',
+  return {sid:dr.sid,ck:ckOf(s.cls||''),cls:s.cls||'',name:String(dr.name||'').trim()||ctFlip(s.name),week:dr.week,by:String(dr.by||'').trim(),byUid:S.me.id||'',
     at:dr.at||Date.now(),upd:Date.now(),date,heb:hebLabel(date)||'',parsha:parshaOf(dr.week),
     praise:dr.opts.filter(p=>dr.pick[p.n]).map(p=>({n:p.n,c:p.c})),note:String(dr.note||'').trim(),bless:String(dr.bless||'').trim()||CT_TXT.bless,dv:CT_DV};
 }
@@ -8935,7 +8941,8 @@ function ctEditView(){
   return '<div class="ct-prog"><div class="prog"><i style="width:'+Math.round(done/q.list.length*100)+'%"></i></div>'+
       '<div class="row"><b>תעודה '+(q.i+1)+' מתוך '+q.list.length+' · '+esc(s.name)+'</b><span class="note">'+esc(ctWeekLabel(dr.week))+' · '+done+' נשמרו</span></div></div>'+dup+
     '<div class="ct-edit"><div class="card">'+
-      '<label class="field"><span>שם המלמד</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label>'+
+      '<div class="ct-two"><label class="field"><span>שם התלמיד בתעודה</span><input data-ctf="name" value="'+esc(dr.name)+'" maxlength="60"></label>'+
+      '<label class="field"><span>שם המלמד</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label></div>'+
       '<div class="ct-pk"><div class="ct-lbl">ההצלחות שלי השבוע (מדיווחי השבח שנרשמו)</div>'+(dr.opts.length?dr.opts.map(p=>'<label class="ct-chk"><input type="checkbox" data-ctp="'+esc(p.n)+'"'+(dr.pick[p.n]?' checked':'')+'> '+esc(p.n)+(p.c>1?' <b>('+p.c+')</b>':'')+'</label>').join(''):'<p class="note">לא דווחו השבוע דברים לשבח — הסעיף לא יופיע בתעודה.</p>')+'</div>'+
       '<label class="field"><span>הערה אישית ומחמאה מהמלמד (לא חובה)</span><textarea data-ctf="note" rows="3" maxlength="400" placeholder="מילה טובה אישית לתלמיד…">'+esc(dr.note)+'</textarea></label>'+
       '<label class="field"><span>נוסח הברכה</span><textarea data-ctf="bless" rows="3" maxlength="400">'+esc(dr.bless)+'</textarea></label>'+
@@ -8964,7 +8971,7 @@ function ctArchView(){
   const all=S.certs.slice().sort((a,b)=>b.week.localeCompare(a.week)||String(a.cls).localeCompare(String(b.cls),'he')||String(a.name).localeCompare(String(b.name),'he'));
   const uniq=k=>Array.from(new Set(all.map(c=>c[k]).filter(Boolean)));
   const qn=String(q.s||'').trim();
-  const list=all.filter(c=>(!qn||String(c.name).indexOf(qn)>-1)&&(!q.cls||c.cls===q.cls)&&(!q.by||c.by===q.by)&&(!q.week||c.week===q.week));
+  const qw=qn.split(/\s+/).filter(Boolean),list=all.filter(c=>(!qw.length||qw.every(w=>String(c.name).indexOf(w)>-1))&&(!q.cls||c.cls===q.cls)&&(!q.by||c.by===q.by)&&(!q.week||c.week===q.week));
   const sel=(k,lbl,opts)=>'<label class="field"><span>'+lbl+'</span><select data-ctq="'+k+'"><option value="">הכול</option>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(q[k]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
   S.ctList=list.map(c=>c.id);
   return '<div class="card"><div class="ct-filt"><label class="field"><span>חיפוש תלמיד</span><input id="ctq-s" data-ctq="s" value="'+esc(q.s||'')+'" placeholder="שם התלמיד"></label>'+
@@ -8992,7 +8999,7 @@ function ctQueue(list,ws,back){
 function ctGet(id){return (S.certs||[]).find(c=>c.id===id)||null;}
 async function ctSaveOne(sid){
   const q=S.cq,dr=q.dr[sid];if(!dr)return false;
-  const rec=ctRecOf(dr);if(!rec.by)rec.by=ctTeacher();
+  const rec=ctRecOf(dr);if(!rec.by)rec.by=ctTeacher();else ctRememberBy(rec.by);
   const upd=!!dr.ex;try{const id=await ctSave(rec);q.saved[sid]=true;dr.ex=id;dr.dup='';dr.at=rec.at;dr.date=rec.date;logAct(upd?'עדכון תעודת הצטיינות':'תעודת הצטיינות',rec.name);q.rec[sid]=rec;return true;}
   catch(e){toast(e&&e.code==='permission-denied'?'אין הרשאה לשמור — צריך לעדכן את חוקי האבטחה של התעודות':'השמירה נכשלה, נסו שוב');return false;}
 }
