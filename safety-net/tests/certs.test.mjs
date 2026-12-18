@@ -83,6 +83,7 @@ test('מחנך: בחירת זכאים, עריכה עם תצוגה חיה, שמי
   assert.equal(c.name, names[0].split(' ').slice(1).join(' ') + ' ' + names[0].split(' ')[0], 'פרטי ואחר כך משפחה'); assert.equal(c.week, ws); assert.equal(c.note, 'כל הכבוד על העזרה לחברים!');
   assert.deepEqual(c.praise, [{ n: 'עזר לחבר', c: 2 }]);
   assert.equal(c.by, 'הרב ישראל ישראלי');
+  assert.equal(c.dir, 'הרב מנחם אדלר', 'חתימת המנהל כברירת מחדל');
   assert.match(c.bless, /שורה הראשונה לקבלת פני משיח צדיקינו/);
   assert.deepEqual(await page.evaluate(() => [ctTeacherName('ישראלי ישראל'), ctTeacherName('הרב ישראל ישראלי'), ctFlip('כהן מנחם מענדל')]), ['הרב ישראל ישראלי', 'הרב ישראל ישראלי', 'מנחם מענדל כהן']);
   assert.equal(c.parsha, await page.evaluate(ws => parshaOf(ws), ws));

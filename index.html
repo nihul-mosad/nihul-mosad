@@ -2927,7 +2927,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=91;
+const APP_VER=92;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8703,6 +8703,9 @@ function ctFlip(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);ret
 const CT_TITLE=/^(הרב|הרה"ג|הרה״ג|הר"ר|הר״ר|ר'|ר׳|מר|המלמד)\s/;
 function ctTeacherName(t){t=String(t||'').trim();if(!t)return '';return CT_TITLE.test(t)?t:'הרב '+ctFlip(t);}
 function ctTeacher(){let k='';try{k=localStorage.getItem('tt-ct-by-'+(S.me.id||S.me.user||''))||'';}catch(e){}return k||ctTeacherName(S.me.teacher)||S.me.user||'';}
+/* חתימת המנהל: ברירת מחדל — השם שנשמר בתעודה האחרונה, אחרת מנהל המוסד */
+const CT_DIR_DEF='הרב מנחם אדלר';
+function ctDir(){const l=(S.certs||[]).filter(c=>c.dir).sort((a,b)=>(b.upd||b.at||0)-(a.upd||a.at||0))[0];return (l&&l.dir)||CT_DIR_DEF;}
 function ctRememberBy(v){try{if(v)localStorage.setItem('tt-ct-by-'+(S.me.id||S.me.user||''),v);}catch(e){}}
 function ctSyStart(){const t=new Date(),y=t.getMonth()>=7?t.getFullYear():t.getFullYear()-1;return y+'-08-01';}
 function ctStudents(c){return S.students.filter(s=>s.cls===c&&canSeeStudent(s.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));}
@@ -8737,14 +8740,14 @@ function ctDraftFor(sid,ws){
   if(ex){
     const opts=E.praise.slice();(ex.praise||[]).forEach(p=>{const o=opts.find(x=>x.n===p.n);if(o)o.c=Math.max(o.c,p.c);else opts.push({n:p.n,c:p.c});});
     (ex.praise||[]).forEach(p=>pick[p.n]=true);
-    return {sid,week:ws,name:ex.name||'',by:ex.by||ctTeacher(),note:ex.note||'',bless:ex.bless||CT_TXT.bless,opts,pick,ex:ex.id,dup:'ask',at:ex.at||0,date:ex.date||''};
+    return {sid,week:ws,name:ex.name||'',by:ex.by||ctTeacher(),dir:ex.dir||'',dirOn:!!ex.dir,note:ex.note||'',bless:ex.bless||CT_TXT.bless,opts,pick,ex:ex.id,dup:'ask',at:ex.at||0,date:ex.date||''};
   }
   E.praise.forEach(p=>pick[p.n]=true);
-  return {sid,week:ws,name:ctFlip((studentById(sid)||{}).name),by:ctTeacher(),note:'',bless:(S.cq&&S.cq.bless)||CT_TXT.bless,opts:E.praise,pick,ex:'',dup:'',at:0,date:''};
+  return {sid,week:ws,name:ctFlip((studentById(sid)||{}).name),by:ctTeacher(),dir:ctDir(),dirOn:true,note:'',bless:(S.cq&&S.cq.bless)||CT_TXT.bless,opts:E.praise,pick,ex:'',dup:'',at:0,date:''};
 }
 function ctRecOf(dr){
   const s=studentById(dr.sid)||{},fri=addDaysIso(dr.week,5),t=iso(new Date()),date=dr.date||(t<fri?t:fri);
-  return {sid:dr.sid,ck:ckOf(s.cls||''),cls:s.cls||'',name:String(dr.name||'').trim()||ctFlip(s.name),week:dr.week,by:String(dr.by||'').trim(),byUid:S.me.id||'',
+  return {sid:dr.sid,ck:ckOf(s.cls||''),cls:s.cls||'',name:String(dr.name||'').trim()||ctFlip(s.name),week:dr.week,by:String(dr.by||'').trim(),dir:dr.dirOn===false?'':(String(dr.dir||'').trim()||ctDir()),byUid:S.me.id||'',
     at:dr.at||Date.now(),upd:Date.now(),date,heb:hebLabel(date)||'',parsha:parshaOf(dr.week),
     praise:dr.opts.filter(p=>dr.pick[p.n]).map(p=>({n:p.n,c:p.c})),note:String(dr.note||'').trim(),bless:String(dr.bless||'').trim()||CT_TXT.bless,dv:CT_DV};
 }
@@ -8795,8 +8798,8 @@ function ctLights(c,x,y){/* רמזור אופקי קטן — הירוק דולק
 }
 function ctWrap(c,t,max){const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>max&&line){out.push(line);line=w;}else line=tt;});if(line)out.push(line);});return out;}
 /* בסיס התעודה (v89): דף הרקע של המוסד (cert/bg.jpg) והלוגו (cert/logo.png); התוכן נכנס למלבן הלבן שבמרכז הרקע */
-const CT_LAY_BG={top:188,lim:1458,lineY:1494,footY:1548,tw:850,box2:880,box1:640,note:860,noteT:790,lw:640,lh:150,bhX:1150,bhY:92,bhZ:34,medal:[112,70,.64],lineX:[190,1050]};
-const CT_LAY_PLAIN={top:104,lim:CT_H-200,lineY:CT_H-176,footY:CT_H-122,tw:960,box2:940,box1:700,note:940,noteT:860,lw:200,lh:150,bhX:CT_W-108,bhY:128,medal:[196,198,1],lineX:[170,CT_W-170]};
+const CT_LAY_BG={top:188,lim:1392,sigY:1442,footY:1566,tw:850,box2:880,box1:640,note:860,noteT:790,lw:640,lh:150,bhX:1150,bhY:92,bhZ:34,medal:[112,70,.64],lineX:[190,1050]};
+const CT_LAY_PLAIN={top:104,lim:CT_H-262,sigY:CT_H-212,footY:CT_H-98,tw:960,box2:940,box1:700,note:940,noteT:860,lw:200,lh:150,bhX:CT_W-108,bhY:128,medal:[196,198,1],lineX:[170,CT_W-170]};
 function ctPaint(c,rec,A,s,dry,g){
   g=g||0;const logo=A.logo,L=A.bg?CT_LAY_BG:CT_LAY_PLAIN;
   const W=CT_W,H=CT_H,cx=W/2,F='"Noto Sans Hebrew","Noto Sans","Arial",sans-serif';
@@ -8845,10 +8848,14 @@ function ctPaint(c,rec,A,s,dry,g){
   if(!dry){const tw=c.measureText(CT_TXT.end).width;ctCandle(c,cx+tw/2+46,y+10);ctCandle(c,cx-tw/2-46,y+10);}
   const end=y+20;
   if(!dry){
-    c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(L.lineX[0],L.lineY);c.lineTo(L.lineX[1],L.lineY);c.stroke();
-    c.font='700 '+(A.bg?28:30)+'px '+F;c.fillStyle='#1E3A28';
-    const foot=(rec.by||'')+'   |   '+[rec.parsha?'פרשת '+rec.parsha:'',rec.heb||''].filter(Boolean).join(', ');
-    c.fillText(foot,cx,L.footY);
+    /* חתימות: המלמד ומנהל המוסד (ברירת מחדל), ומתחתן פרשה ותאריך */
+    const sig=[[rec.by||'','המלמד']].concat(rec.dir?[[rec.dir,'מנהל התלמוד תורה']]:[]),xs=sig.length>1?[cx+235,cx-235]:[cx];
+    sig.forEach((g,k)=>{const x=xs[k];
+      c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(x-150,L.sigY);c.lineTo(x+150,L.sigY);c.stroke();
+      c.font='700 29px '+F;c.fillStyle='#1E3A28';let z=29;while(z>20&&c.measureText(g[0]).width>380){z-=1;c.font='700 '+z+'px '+F;}c.fillText(g[0],x,L.sigY+42);
+      c.font='500 22px '+F;c.fillStyle='#6B5A2A';c.fillText(g[1],x,L.sigY+74);});
+    const dl=[rec.parsha?'פרשת '+rec.parsha:'',rec.heb||''].filter(Boolean).join(' · ');
+    if(dl){c.font='600 24px '+F;c.fillStyle='#1E4D2B';c.fillText(dl,cx,L.footY);}
   }
   return end;
 }
@@ -8943,6 +8950,8 @@ function ctEditView(){
     '<div class="ct-edit"><div class="card">'+
       '<div class="ct-two"><label class="field"><span>שם התלמיד בתעודה</span><input data-ctf="name" value="'+esc(dr.name)+'" maxlength="60"></label>'+
       '<label class="field"><span>שם המלמד</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label></div>'+
+      '<div class="ct-two"><label class="ct-chk"><input type="checkbox" data-ctdir'+(dr.dirOn!==false?' checked':'')+'> חתימת המנהל בתעודה</label>'+
+      '<label class="field"><span>שם המנהל</span><input data-ctf="dir" value="'+esc(dr.dir||'')+'" maxlength="60"'+(dr.dirOn===false?' disabled':'')+'></label></div>'+
       '<div class="ct-pk"><div class="ct-lbl">ההצלחות שלי השבוע (מדיווחי השבח שנרשמו)</div>'+(dr.opts.length?dr.opts.map(p=>'<label class="ct-chk"><input type="checkbox" data-ctp="'+esc(p.n)+'"'+(dr.pick[p.n]?' checked':'')+'> '+esc(p.n)+(p.c>1?' <b>('+p.c+')</b>':'')+'</label>').join(''):'<p class="note">לא דווחו השבוע דברים לשבח — הסעיף לא יופיע בתעודה.</p>')+'</div>'+
       '<label class="field"><span>הערה אישית ומחמאה מהמלמד (לא חובה)</span><textarea data-ctf="note" rows="3" maxlength="400" placeholder="מילה טובה אישית לתלמיד…">'+esc(dr.note)+'</textarea></label>'+
       '<label class="field"><span>נוסח הברכה</span><textarea data-ctf="bless" rows="3" maxlength="400">'+esc(dr.bless)+'</textarea></label>'+
@@ -10349,6 +10358,7 @@ document.getElementById('main').addEventListener('change',function(e){
   if(el.dataset&&el.dataset.ts&&isAdmin()){const T=tsState();T[el.dataset.ts]=el.value;if(el.dataset.ts==='rows'&&T.cols===el.value)T.cols=Object.keys(TS_DIMS).find(k=>k!==el.value);T.drill=null;return render();}
   if(el.dataset&&el.dataset.tscat&&isAdmin()){S.config.subjCat=Object.assign({},S.config.subjCat||{});S.config.subjCat[el.dataset.tscat]=el.value;save(K.config,S.config).then(render);return render();}
   if(el.dataset&&el.dataset.ctsel&&S.ct){if(el.checked)S.ct.sel[el.dataset.ctsel]=true;else delete S.ct.sel[el.dataset.ctsel];return render();}
+  if(el.dataset&&el.dataset.ctdir!==undefined&&S.cq){const d=ctDr();if(d){d.dirOn=el.checked;if(el.checked&&!d.dir)d.dir=ctDir();}return render();}
   if(el.dataset&&el.dataset.ctp!==undefined&&S.cq){const d=ctDr();if(d){d.pick[el.dataset.ctp]=el.checked;ctPrevSoon();}return;}
   if(el.dataset&&el.dataset.ctq&&el.dataset.ctq!=='s'&&S.ct){S.ct.q[el.dataset.ctq]=el.value;return render();}
   if(el.dataset&&el.dataset.ctweek!==undefined&&S.ct){if(el.value){const w=ctWeekOf(el.value);if(w<=weekStart()){S.ct.week=w;S.ct.sel={};}}return render();}
