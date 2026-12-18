@@ -2926,7 +2926,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=88;
+const APP_VER=89;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8675,7 +8675,7 @@ function parshaOf(d){/* פרשת השבת של השבוע שבו חל התארי
   const n=Math.round((x-new Date(PARSHA_START+'T12:00:00'))/6048e5),t=n>=0?PARSHA_SEQ.split(',')[n]:'';
   return t&&t!=='.'?t.split('').map(ch=>PARSHA_NAMES[PARSHA_A.indexOf(ch)]).join('-'):'';
 }
-const CT_DV=1,CT_W=1240,CT_H=1754,CT_DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳'];
+const CT_DV=2,CT_W=1240,CT_H=1754,CT_DOW=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳'];
 const CT_TXT={title:'הרמזור שלי – שבוע של הצלחה!',inst:'תלמוד תורה חב"ד עפולה',sub:'תעודת הצטיינות שבועית',give:'מוענקת לתלמיד היקר והחביב',
   body:'על הקפדתו על כללי ההתנהגות בתלמוד התורה במהלך השבוע, שבזכותה זכה להיות בצבע הירוק – ביטוי להנהגתו הראויה ולמאמציו הרבים.',
   wins:'ההצלחות שלי השבוע:',bless:'יהי רצון שתמשיך לעלות מחיל אל חיל, להוסיף במידות טובות, בלימוד התורה ובהנהגה חסידית, ולגרום נחת רוח להוריך, למלמדיך ולרבי.',
@@ -8744,12 +8744,12 @@ function ctRecOf(dr){
 }
 
 /* ---------- ציור התעודה (קנבס A4, 1240×1754 בסיס) ---------- */
-let CT_LOGO=null;
-function ctLogo(){
-  if(!S.config.logo)return Promise.resolve(null);
-  if(CT_LOGO&&CT_LOGO.src===S.config.logo)return CT_LOGO.p;
-  const p=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=S.config.logo;});
-  CT_LOGO={src:S.config.logo,p};return p;
+let CT_ASSETS=null;
+function ctImg(src){return new Promise(r=>{if(!src)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;});}
+function ctAssets(){/* רקע ולוגו קבועים של התעודה; אם הלוגו הקבוע לא נטען — הלוגו מההגדרות */
+  if(CT_ASSETS&&CT_ASSETS.cfg===S.config.logo)return CT_ASSETS.p;
+  const p=Promise.all([ctImg('cert/bg.jpg'),ctImg('cert/logo.png')]).then(async([bg,lg])=>({bg,logo:lg||await ctImg(S.config.logo)}));
+  CT_ASSETS={cfg:S.config.logo,p};return p;
 }
 async function ctFonts(){try{await Promise.all(['400','500','700','800'].map(w=>document.fonts.load(w+' 30px "Noto Sans Hebrew"')));}catch(e){}}
 function ctStar(c,x,y,r,fill){c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;c.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}c.closePath();c.fillStyle=fill;c.fill();}
@@ -8788,63 +8788,70 @@ function ctLights(c,x,y){/* רמזור אופקי קטן — הירוק דולק
     c.fillStyle=col;c.beginPath();c.arc(cx,y,17,0,7);c.fill();});
 }
 function ctWrap(c,t,max){const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>max&&line){out.push(line);line=w;}else line=tt;});if(line)out.push(line);});return out;}
-function ctPaint(c,rec,logo,s,dry,g){
-  g=g||0;
+/* בסיס התעודה (v89): דף הרקע של המוסד (cert/bg.jpg) והלוגו (cert/logo.png); התוכן נכנס למלבן הלבן שבמרכז הרקע */
+const CT_LAY_BG={top:188,lim:1458,lineY:1494,footY:1548,tw:850,box2:880,box1:640,note:860,noteT:790,lw:640,lh:150,bhX:1062,bhY:214,medal:[226,262,.7],lineX:[190,1050]};
+const CT_LAY_PLAIN={top:104,lim:CT_H-200,lineY:CT_H-176,footY:CT_H-122,tw:960,box2:940,box1:700,note:940,noteT:860,lw:200,lh:150,bhX:CT_W-108,bhY:128,medal:[196,198,1],lineX:[170,CT_W-170]};
+function ctPaint(c,rec,A,s,dry,g){
+  g=g||0;const logo=A.logo,L=A.bg?CT_LAY_BG:CT_LAY_PLAIN;
   const W=CT_W,H=CT_H,cx=W/2,F='"Noto Sans Hebrew","Noto Sans","Arial",sans-serif';
   const font=(w,z,col)=>{c.font=w+' '+Math.round(z*s)+'px '+F;c.fillStyle=col||'#1E3A28';};
   const text=(t,y)=>{if(!dry)c.fillText(t,cx,y);};
   c.direction='rtl';c.textAlign='center';c.textBaseline='alphabetic';
-  if(!dry){ctFrame(c);font('700',26,'#1E6B3C');c.textAlign='right';c.fillText('ב״ה',W-108,128);c.textAlign='center';ctMedal(c,196,198);}
-  let y=104;
-  if(logo){const sc=Math.min(200/logo.width,150*s/logo.height),w=logo.width*sc,h=logo.height*sc;if(!dry)c.drawImage(logo,cx-w/2,y,w,h);y+=h+18;}else y+=110;
+  if(!dry){
+    if(A.bg)c.drawImage(A.bg,0,0,W,H);else ctFrame(c);
+    font('700',26,'#1E6B3C');c.font='700 26px '+F;c.textAlign='right';c.fillText('ב״ה',L.bhX,L.bhY);c.textAlign='center';
+    c.save();c.translate(L.medal[0],L.medal[1]);c.scale(L.medal[2],L.medal[2]);ctMedal(c,0,0);c.restore();
+  }
+  let y=L.top;
+  if(logo){const sc=Math.min(L.lw/logo.width,L.lh*s/logo.height),w=logo.width*sc,h=logo.height*sc;if(!dry)c.drawImage(logo,cx-w/2,y,w,h);y+=h+18;}else y+=110;
   y+=g*.5;if(!dry)ctLights(c,cx,y+26*s);y+=58*s+46*s+g*.5;
   font('800',58,'#1E6B3C');text(rec.title||CT_TXT.title,y);y+=54*s;
   font('600',32,'#3A3A3A');text(CT_TXT.inst,y);y+=34*s;
   /* סרט זהב */
-  const bw=Math.min(800,720*s+80),bh=96*s,bx=cx-bw/2,by=y;
+  const bw=Math.min(L.tw-120,720*s+80),bh=96*s,bx=cx-bw/2,by=y;
   if(!dry){
     c.fillStyle='#9C7410';[[bx,-1],[bx+bw,1]].forEach(([ex,d])=>{c.beginPath();c.moveTo(ex,by+14*s);c.lineTo(ex+d*56,by+14*s);c.lineTo(ex+d*36,by+bh/2+14*s);c.lineTo(ex+d*56,by+bh+14*s);c.lineTo(ex,by+bh+14*s);c.closePath();c.fill();});
-    const g=c.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#B8860B');g.addColorStop(.25,'#F3D77A');g.addColorStop(.5,'#FFF1B8');g.addColorStop(.75,'#F3D77A');g.addColorStop(1,'#B8860B');
-    c.fillStyle=g;ctRound(c,bx,by,bw,bh,10);c.fill();c.strokeStyle='#8C6A0C';c.lineWidth=2;ctRound(c,bx+8,by+8,bw-16,bh-16,6);c.stroke();
+    const gr=c.createLinearGradient(bx,0,bx+bw,0);gr.addColorStop(0,'#B8860B');gr.addColorStop(.25,'#F3D77A');gr.addColorStop(.5,'#FFF1B8');gr.addColorStop(.75,'#F3D77A');gr.addColorStop(1,'#B8860B');
+    c.fillStyle=gr;ctRound(c,bx,by,bw,bh,10);c.fill();c.strokeStyle='#8C6A0C';c.lineWidth=2;ctRound(c,bx+8,by+8,bw-16,bh-16,6);c.stroke();
   }
   font('800',50,'#1E4D2B');text(CT_TXT.sub,by+bh/2+18*s);y=by+bh+76*s+g;
   font('400',32,'#3A3A3A');text(CT_TXT.give,y);y+=92*s;
-  font('800',86,'#1E6B3C');let nz=86;while(nz>48&&c.measureText(rec.name||'').width>900){nz-=4;font('800',nz,'#1E6B3C');}text(rec.name||'',y);y+=30*s;
+  font('800',86,'#1E6B3C');let nz=86;while(nz>48&&c.measureText(rec.name||'').width>L.tw-40){nz-=4;font('800',nz,'#1E6B3C');}text(rec.name||'',y);y+=30*s;
   if(!dry){const lw=Math.min(560,Math.max(300,c.measureText(rec.name||'').width+120));c.strokeStyle='#C9A227';c.lineWidth=3;c.beginPath();c.moveTo(cx-lw/2,y);c.lineTo(cx-20,y);c.moveTo(cx+20,y);c.lineTo(cx+lw/2,y);c.stroke();ctStar(c,cx,y,11,'#C9A227');}
   y+=64*s+g;
-  font('400',31,'#2B2B2B');ctWrap(c,CT_TXT.body,960).forEach(l=>{text(l,y);y+=48*s;});
+  font('400',31,'#2B2B2B');ctWrap(c,CT_TXT.body,L.tw).forEach(l=>{text(l,y);y+=48*s;});
   const pr=rec.praise||[];
   if(pr.length){
     y+=22*s+g*.5;font('700',36,'#1E6B3C');text(CT_TXT.wins,y);y+=26*s;
-    font('500',30,'#1E3A28');const items=pr.map(p=>p.n+(p.c>1?' ('+p.c+')':'')),two=items.length>3,rows=two?Math.ceil(items.length/2):items.length,lh=50*s,boxH=rows*lh+30*s,boxW=two?940:700;
+    font('500',30,'#1E3A28');const items=pr.map(p=>p.n+(p.c>1?' ('+p.c+')':'')),two=items.length>3,rows=two?Math.ceil(items.length/2):items.length,lh=50*s,boxH=rows*lh+30*s,boxW=two?L.box2:L.box1;
     if(!dry){c.fillStyle='rgba(46,158,87,.08)';ctRound(c,cx-boxW/2,y,boxW,boxH,18);c.fill();c.strokeStyle='rgba(201,162,39,.8)';c.lineWidth=2;ctRound(c,cx-boxW/2,y,boxW,boxH,18);c.stroke();}
     items.forEach((t,k)=>{const col=two?(k<rows?0:1):0,row=two?(k%rows):k,ix=two?(col===0?cx+boxW/4:cx-boxW/4):cx,iy=y+15*s+lh*row+lh*.68;
       if(!dry){c.fillStyle='#1E3A28';c.fillText(t,ix,iy);const tw=c.measureText(t).width;ctStar(c,ix+tw/2+22,iy-10*s,11*s,'#C9A227');}});
     y+=boxH+12*s;
   }
   if(rec.note){
-    y+=24*s;font('500',31,'#3D2F07');const ls=ctWrap(c,rec.note,860),bh2=ls.length*48*s+44*s;
-    if(!dry){c.fillStyle='rgba(243,215,122,.22)';ctRound(c,cx-470,y,940,bh2,18);c.fill();c.strokeStyle='#C9A227';c.lineWidth=2;c.setLineDash([8,6]);ctRound(c,cx-470,y,940,bh2,18);c.stroke();c.setLineDash([]);c.fillStyle='#3D2F07';}
+    y+=24*s;font('500',31,'#3D2F07');const ls=ctWrap(c,rec.note,L.noteT),bh2=ls.length*48*s+44*s,nw=L.note;
+    if(!dry){c.fillStyle='rgba(243,215,122,.22)';ctRound(c,cx-nw/2,y,nw,bh2,18);c.fill();c.strokeStyle='#C9A227';c.lineWidth=2;c.setLineDash([8,6]);ctRound(c,cx-nw/2,y,nw,bh2,18);c.stroke();c.setLineDash([]);c.fillStyle='#3D2F07';}
     let yy=y+22*s+34*s;ls.forEach(l=>{text(l,yy);yy+=48*s;});y+=bh2;
   }
-  y+=58*s+g;font('400',29,'#333333');ctWrap(c,rec.bless||CT_TXT.bless,940).forEach(l=>{text(l,y);y+=45*s;});
-  y+=42*s+g*.5;font('800',46,'#1E6B3C');text(CT_TXT.end,y);
-  if(!dry){const tw=c.measureText(CT_TXT.end).width;ctCandle(c,cx+tw/2+52,y+10);ctCandle(c,cx-tw/2-52,y+10);}
+  y+=58*s+g;font('400',29,'#333333');ctWrap(c,rec.bless||CT_TXT.bless,L.tw).forEach(l=>{text(l,y);y+=45*s;});
+  y+=64*s+g*.5;font('800',46,'#1E6B3C');text(CT_TXT.end,y);
+  if(!dry){const tw=c.measureText(CT_TXT.end).width;ctCandle(c,cx+tw/2+46,y+10);ctCandle(c,cx-tw/2-46,y+10);}
   const end=y+20;
   if(!dry){
-    c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(170,H-176);c.lineTo(W-170,H-176);c.stroke();
-    c.font='700 30px '+F;c.fillStyle='#1E3A28';
+    c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(L.lineX[0],L.lineY);c.lineTo(L.lineX[1],L.lineY);c.stroke();
+    c.font='700 '+(A.bg?28:30)+'px '+F;c.fillStyle='#1E3A28';
     const foot=(rec.by||'')+'   |   '+[rec.parsha?'פרשת '+rec.parsha:'',rec.heb||''].filter(Boolean).join(', ');
-    c.fillText(foot,cx,H-122);
+    c.fillText(foot,cx,L.footY);
   }
   return end;
 }
 async function ctCanvas(rec,k){
-  await ctFonts();const logo=await ctLogo();
+  await ctFonts();const A=await ctAssets(),L=A.bg?CT_LAY_BG:CT_LAY_PLAIN;
   const cv=document.createElement('canvas');cv.width=Math.round(CT_W*k);cv.height=Math.round(CT_H*k);const c=cv.getContext('2d');c.scale(k,k);
-  let s=1;for(;s>.62;s-=.04){if(ctPaint(c,rec,logo,s,true)<=CT_H-200)break;}
-  const e0=ctPaint(c,rec,logo,s,true),g=Math.max(0,Math.min(70,(CT_H-200-e0)/5));
-  ctPaint(c,rec,logo,s,false,g);return cv;
+  let s=1;for(;s>.56;s-=.03){if(ctPaint(c,rec,A,s,true)<=L.lim)break;}
+  const e0=ctPaint(c,rec,A,s,true),g=Math.max(0,Math.min(60,(L.lim-e0)/5));
+  ctPaint(c,rec,A,s,false,g);return cv;
 }
 function ctJpg(cv){const b=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 function ctFile(rec,ext){return ('תעודת הצטיינות - '+(rec.name||'')+' - '+rec.week).replace(/[\\/:*?"<>|]+/g,'')+'.'+ext;}

@@ -84,7 +84,7 @@ test('מחנך: בחירת זכאים, עריכה עם תצוגה חיה, שמי
   assert.deepEqual(c.praise, [{ n: 'עזר לחבר', c: 2 }]);
   assert.equal(c.by, 'הרב ישראל ישראלי');
   assert.equal(c.parsha, await page.evaluate(ws => parshaOf(ws), ws));
-  assert.ok(c.heb && c.ck && c.at && c.dv === 1);
+  assert.ok(c.heb && c.ck && c.at && c.dv === 2);
   // שמירת השאר
   await page.click('[data-act="ct-saveall"]');
   await page.waitForFunction(() => S.cq && Object.keys(S.cq.saved).length === 2);

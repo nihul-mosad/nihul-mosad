@@ -86,5 +86,5 @@ function finalCheck(name, s) {
   finalCheck('preview.html', s);
   fs.copyFileSync(path.join(here, 'demo-data.js'), path.join(OUT, 'demo-data.js'));
 }
-['icons', 'manifest.webmanifest'].forEach(f => fs.cpSync(path.join(here, '..', f), path.join(OUT, f), { recursive: true }));
+['icons', 'cert', 'manifest.webmanifest'].forEach(f => fs.cpSync(path.join(here, '..', f), path.join(OUT, f), { recursive: true }));
 console.log('index.html was read only — not modified.');
