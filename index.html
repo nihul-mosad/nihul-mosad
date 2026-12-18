@@ -2927,7 +2927,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=90;
+const APP_VER=91;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8795,7 +8795,7 @@ function ctLights(c,x,y){/* רמזור אופקי קטן — הירוק דולק
 }
 function ctWrap(c,t,max){const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const tt=line?line+' '+w:w;if(c.measureText(tt).width>max&&line){out.push(line);line=w;}else line=tt;});if(line)out.push(line);});return out;}
 /* בסיס התעודה (v89): דף הרקע של המוסד (cert/bg.jpg) והלוגו (cert/logo.png); התוכן נכנס למלבן הלבן שבמרכז הרקע */
-const CT_LAY_BG={top:188,lim:1458,lineY:1494,footY:1548,tw:850,box2:880,box1:640,note:860,noteT:790,lw:640,lh:150,bhX:1062,bhY:214,medal:[226,262,.7],lineX:[190,1050]};
+const CT_LAY_BG={top:188,lim:1458,lineY:1494,footY:1548,tw:850,box2:880,box1:640,note:860,noteT:790,lw:640,lh:150,bhX:1150,bhY:92,bhZ:34,medal:[112,70,.64],lineX:[190,1050]};
 const CT_LAY_PLAIN={top:104,lim:CT_H-200,lineY:CT_H-176,footY:CT_H-122,tw:960,box2:940,box1:700,note:940,noteT:860,lw:200,lh:150,bhX:CT_W-108,bhY:128,medal:[196,198,1],lineX:[170,CT_W-170]};
 function ctPaint(c,rec,A,s,dry,g){
   g=g||0;const logo=A.logo,L=A.bg?CT_LAY_BG:CT_LAY_PLAIN;
@@ -8805,7 +8805,7 @@ function ctPaint(c,rec,A,s,dry,g){
   c.direction='rtl';c.textAlign='center';c.textBaseline='alphabetic';
   if(!dry){
     if(A.bg)c.drawImage(A.bg,0,0,W,H);else ctFrame(c);
-    font('700',26,'#1E6B3C');c.font='700 26px '+F;c.textAlign='right';c.fillText('ב״ה',L.bhX,L.bhY);c.textAlign='center';
+    c.font='700 '+(L.bhZ||26)+'px '+F;c.fillStyle='#1E4D2B';c.textAlign='right';c.fillText('ב״ה',L.bhX,L.bhY);c.textAlign='center';
     c.save();c.translate(L.medal[0],L.medal[1]);c.scale(L.medal[2],L.medal[2]);ctMedal(c,0,0);c.restore();
   }
   let y=L.top;
