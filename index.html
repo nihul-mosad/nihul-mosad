@@ -2863,6 +2863,13 @@ function dayStatus(sid,date){
   }
   return (S.att[date]||{})[sid]||'';
 }
+/* ימי חיסור מלאים: ימים שבהם התלמיד לא נכח באף שיעור שסומן (לפי dayStatus). exc — מהם ימים שכולם באישור */
+function fullAbsDays(sid,from,to){
+  const D={};(lidx()[sid]||[]).forEach(e=>{if(e.d>=from&&e.d<=to)D[e.d]=1;});
+  Object.keys(S.att).forEach(d=>{if(d>=from&&d<=to&&(S.att[d]||{})[sid])D[d]=1;});
+  let abs=0,exc=0;Object.keys(D).forEach(d=>{const v=dayStatus(sid,d);if(v==='absent')abs++;else if(v==='excused')exc++;});
+  return {days:abs+exc,abs,exc};
+}
 /* חיסור חלקי: בכמה שיעורים החסיר, מתוך כמה שסומנו — רק כשנכח בחלק מהיום */
 function dayPartial(sid,date){
   const es=(lidx()[sid]||[]).filter(e=>e.d===date),a=es.filter(e=>e.v==='absent').length;
@@ -2927,7 +2934,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=92;
+const APP_VER=93;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -3846,7 +3853,7 @@ async function sumDownload(id){
 function viewCard360(s){
   const today=iso(new Date()),adm=isAdmin(),SVG=(vb,body)=>'<svg viewBox="'+vb+'" aria-hidden="true">'+body+'</svg>';
   const revs=reviewsOf(s.id),last=revs[revs.length-1]||null,prev=revs[revs.length-2]||null;
-  const a30=attStats(s.id,daysAgo(29),today),a30p=attStats(s.id,daysAgo(59),daysAgo(30)),a14=attStats(s.id,daysAgo(13),today),aAll=attStats(s.id,'2000-01-01',today);
+  const a30=attStats(s.id,daysAgo(29),today),a30p=attStats(s.id,daysAgo(59),daysAgo(30)),a14=attStats(s.id,daysAgo(13),today),aAll=attStats(s.id,'2000-01-01',today),fad=fullAbsDays(s.id,'2000-01-01',today);
   const ev=S.events.filter(e=>e.sid===s.id),ev30=ev.filter(e=>e.date>=daysAgo(29)),pos30=ev30.filter(e=>e.kind==='pos').length,neg30=ev30.length-pos30;
   const pos14=ev.filter(e=>e.date>=daysAgo(13)&&e.kind==='pos').length,neg14=ev.filter(e=>e.date>=daysAgo(13)&&e.kind!=='pos').length;
   const sevOpen=ev.filter(e=>e.kind!=='pos'&&e.sev>=3&&!e.handled).length;
@@ -3922,7 +3929,7 @@ function viewCard360(s){
      '<div class="au-c s3-trend"><h3>מגמת נוכחות <small>– 8 שבועות</small></h3><div role="img" aria-label="'+esc('נוכחות שבועית: '+wAtt.map((v,i)=>(i===7?'השבוע':'לפני '+(7-i)+' שבועות')+' '+(v===null?'אין נתונים':v+'%')).join(', '))+'">'+SVG('0 0 '+TW+' '+TH,tg)+'</div></div>'+
      '<div class="au-c s3-mix"><h3>פילוח נוכחות <small>– מתחילת השנה</small></h3><div class="au-donut"><div class="ring" role="img" aria-label="'+esc('נוכחות מתחילת השנה: '+seg.map(x=>x.k+' '+x.v).join(', '))+'" style="width:150px;height:150px">'+
        SVG('0 0 150 150','<g transform="rotate(-90 75 75)"><circle cx="75" cy="75" r="'+rr+'" fill="none" stroke="var(--au-track)" stroke-width="'+SW+'"/>'+arcs+'</g>')+'<div class="c"><b>'+(pctAll===null?'—':pctAll+'%')+'</b><span>נוכחות</span></div></div>'+
-       '<div class="au-leg">'+seg.map(x=>'<div><i style="background:'+x.c+'"></i><span>'+x.k+'</span><b>'+x.v+'</b></div>').join('')+'<div class="note" style="font-size:13px">רישומי שיעור: '+tot+'</div></div></div></div>'+
+       '<div class="au-leg">'+seg.map(x=>'<div><i style="background:'+x.c+'"></i><span>'+x.k+'</span><b>'+x.v+'</b></div>').join('')+'<div class="note" style="font-size:13px">רישומי שיעור: '+tot+'</div><div class="s3-fad" style="font-size:14px;margin-top:4px">ימי חיסור מלאים: <b style="color:var(--absent)">'+fad.days+'</b>'+(fad.exc?' <span class="note">(מהם '+fad.exc+' באישור)</span>':'')+'</div></div></div></div>'+
      '<div class="au-c s3-ins"><h3>תובנות <small>– לפי כללים</small></h3><div class="s3-insl">'+ins.map(x=>'<div class="s3-in" data-lv="'+x.lv+'"><i></i><div><b>'+esc(x.t)+' <span>'+lvName[x.lv]+'</span></b><p><u>למה?</u> '+esc(x.why)+'</p></div></div>').join('')+'</div></div>'+
    '</div>'+
    '<div class="s3-row">'+
@@ -3964,7 +3971,8 @@ function viewCardClassic(){
     (isAdmin()?'<button class="btn" data-act="student-edit" data-id="'+s.id+'">עריכת פרטים</button><button class="btn" data-v="primary" data-act="sum-open" data-id="'+s.id+'">סיכום להורים</button>':'')+'</div></div>'+
     '<div class="grid g3" style="margin-bottom:14px">'+
       stat(a30.pct!==null?a30.pct+'%':'—','נוכחות בחודש האחרון',a30.pct!==null&&a30.pct<85?'var(--late)':'')+
-      stat(aAll.absent,'חיסורים מצטברים','')+
+      stat(aAll.absent,'חיסורים מצטברים (רישומי שיעור)','')+
+      stat(fullAbsDays(s.id,'2000-01-01','2100-01-01').days,'ימי חיסור מלאים','')+
       stat(aAll.late,'איחורים מצטברים','')+
       stat(revs.length,'תמונות מצב','')+'</div>'+
     '<div class="grid g2">'+
@@ -8700,7 +8708,9 @@ function ctElig(sid,ws,P){
 const ctFind=(ws,sid)=>(S.certs||[]).find(c=>c.week===ws&&c.sid===sid)||null;
 /* שמות בתעודה: ברשימות השם שמור "משפחה פרטי" — בתעודה "פרטי משפחה" (ניתן לתיקון ידני בעריכה) */
 function ctFlip(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);return w.length<2?w.join(' '):w.slice(1).join(' ')+' '+w[0];}
-const CT_TITLE=/^(הרב|הרה"ג|הרה״ג|הר"ר|הר״ר|ר'|ר׳|מר|המלמד)\s/;
+const CT_TITLE=/^(הרב|הרה"ג|הרה״ג|הר"ר|הר״ר|ר'|ר׳|מר|המלמד|המחנך|המחנכת|המורה)\s/;
+/* כותרת החותם בתעודה: "המחנך", ובכיתה ב' (מחנכת) — "המחנכת" */
+function ctByRole(cls){const c=String(cls||'').replace(/^\s*כיתה\s*/,'').replace(/["'׳״\s]/g,'');return /^ב(\d*)$/.test(c)?'המחנכת':'המחנך';}
 function ctTeacherName(t){t=String(t||'').trim();if(!t)return '';return CT_TITLE.test(t)?t:'הרב '+ctFlip(t);}
 function ctTeacher(){let k='';try{k=localStorage.getItem('tt-ct-by-'+(S.me.id||S.me.user||''))||'';}catch(e){}return k||ctTeacherName(S.me.teacher)||S.me.user||'';}
 /* חתימת המנהל: ברירת מחדל — השם שנשמר בתעודה האחרונה, אחרת מנהל המוסד */
@@ -8848,8 +8858,8 @@ function ctPaint(c,rec,A,s,dry,g){
   if(!dry){const tw=c.measureText(CT_TXT.end).width;ctCandle(c,cx+tw/2+46,y+10);ctCandle(c,cx-tw/2-46,y+10);}
   const end=y+20;
   if(!dry){
-    /* חתימות: המלמד ומנהל המוסד (ברירת מחדל), ומתחתן פרשה ותאריך */
-    const sig=[[rec.by||'','המלמד']].concat(rec.dir?[[rec.dir,'מנהל התלמוד תורה']]:[]),xs=sig.length>1?[cx+235,cx-235]:[cx];
+    /* חתימות: המחנך/ת ומנהל המוסד (ברירת מחדל), ומתחתן פרשה ותאריך */
+    const sig=[[rec.by||'',ctByRole(rec.cls||(studentById(rec.sid)||{}).cls)]].concat(rec.dir?[[rec.dir,'מנהל התלמוד תורה']]:[]),xs=sig.length>1?[cx+235,cx-235]:[cx];
     sig.forEach((g,k)=>{const x=xs[k];
       c.strokeStyle='#C9A227';c.lineWidth=2;c.beginPath();c.moveTo(x-150,L.sigY);c.lineTo(x+150,L.sigY);c.stroke();
       c.font='700 29px '+F;c.fillStyle='#1E3A28';let z=29;while(z>20&&c.measureText(g[0]).width>380){z-=1;c.font='700 '+z+'px '+F;}c.fillText(g[0],x,L.sigY+42);
@@ -8949,11 +8959,11 @@ function ctEditView(){
       '<div class="row"><b>תעודה '+(q.i+1)+' מתוך '+q.list.length+' · '+esc(s.name)+'</b><span class="note">'+esc(ctWeekLabel(dr.week))+' · '+done+' נשמרו</span></div></div>'+dup+
     '<div class="ct-edit"><div class="card">'+
       '<div class="ct-two"><label class="field"><span>שם התלמיד בתעודה</span><input data-ctf="name" value="'+esc(dr.name)+'" maxlength="60"></label>'+
-      '<label class="field"><span>שם המלמד</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label></div>'+
+      '<label class="field"><span>שם המחנך / המחנכת</span><input data-ctf="by" value="'+esc(dr.by)+'" maxlength="60"></label></div>'+
       '<div class="ct-two"><label class="ct-chk"><input type="checkbox" data-ctdir'+(dr.dirOn!==false?' checked':'')+'> חתימת המנהל בתעודה</label>'+
       '<label class="field"><span>שם המנהל</span><input data-ctf="dir" value="'+esc(dr.dir||'')+'" maxlength="60"'+(dr.dirOn===false?' disabled':'')+'></label></div>'+
       '<div class="ct-pk"><div class="ct-lbl">ההצלחות שלי השבוע (מדיווחי השבח שנרשמו)</div>'+(dr.opts.length?dr.opts.map(p=>'<label class="ct-chk"><input type="checkbox" data-ctp="'+esc(p.n)+'"'+(dr.pick[p.n]?' checked':'')+'> '+esc(p.n)+(p.c>1?' <b>('+p.c+')</b>':'')+'</label>').join(''):'<p class="note">לא דווחו השבוע דברים לשבח — הסעיף לא יופיע בתעודה.</p>')+'</div>'+
-      '<label class="field"><span>הערה אישית ומחמאה מהמלמד (לא חובה)</span><textarea data-ctf="note" rows="3" maxlength="400" placeholder="מילה טובה אישית לתלמיד…">'+esc(dr.note)+'</textarea></label>'+
+      '<label class="field"><span>הערה אישית ומחמאה מהמחנך (לא חובה)</span><textarea data-ctf="note" rows="3" maxlength="400" placeholder="מילה טובה אישית לתלמיד…">'+esc(dr.note)+'</textarea></label>'+
       '<label class="field"><span>נוסח הברכה</span><textarea data-ctf="bless" rows="3" maxlength="400">'+esc(dr.bless)+'</textarea></label>'+
       '<div class="row" style="margin:-4px 0 12px"><button class="btn sm" data-v="ghost" data-act="ct-bless0">שחזור הנוסח המקורי</button>'+(q.list.length>1?'<button class="btn sm" data-v="ghost" data-act="ct-blessall">החלת הברכה על כל הסדרה</button>':'')+'</div>'+
       '<div class="row"><button class="btn" data-act="ct-prev"'+(q.i?'':' disabled')+'>→ הקודם</button>'+
