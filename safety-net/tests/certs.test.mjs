@@ -59,7 +59,8 @@ test('מחנך: בחירת זכאים, עריכה עם תצוגה חיה, שמי
   await page.evaluate(() => render());
   assert.ok(await page.$('.nav [data-tab="cert"]'), 'הלשונית מופיעה למחנך');
   await page.click('.nav [data-tab="cert"]');
-  await page.click('[data-act="ct-wk"][data-id="-7"]');
+  // ביום ראשון הלשונית נפתחת כבר על השבוע שעבר (ctDefWeek) — עוברים אחורה רק אם צריך
+  if (await page.evaluate(ws => S.ct.week !== ws, ws)) await page.click('[data-act="ct-wk"][data-id="-7"]');
   const t = await page.textContent('#main');
   assert.match(t, /מצטייני השבוע – הרמזור הירוק/);
   assert.match(t, /ירוק כל השבוע/); assert.match(t, /אין מספיק נתונים/); assert.match(t, /לא בירוק: יום/);
