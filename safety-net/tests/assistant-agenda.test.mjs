@@ -86,3 +86,22 @@ test('עוזר: אחרי פגישה שעברה הוא שואל איך היה, ו
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('עוזר: ההקשר כולל דיווח נוכחות לפי מורה (לפי מערכת השעות)', async () => {
+  const page = await open();
+  const r = await page.evaluate(() => {
+    let i = 1; while (dow(daysAgo(i)) > 5) i++;
+    const d = daysAgo(i), dw = dow(d);
+    const c = S.config.classes[0], st = S.students.filter(s => s.cls === c);
+    S.timetable = [{ id: 'Lt1', day: dw, period: 1, teacher: 'מורה בדיקה', classes: [c] }, { id: 'Lt2', day: dw, period: 2, teacher: 'מורה שני', classes: [c] }];
+    S.latt[d] = Object.assign({}, S.latt[d] || {}); S.latt[d]['Lt1:' + st[0].id] = 'p';
+    return chatContext();
+  });
+  {
+    assert.match(r, /## דיווח נוכחות לפי מורה/);
+    assert.match(r, /מורה בדיקה: דווחו 1 מתוך 1/);
+    assert.match(r, /מורה שני: דווחו 0 מתוך 1 שיעורים \(0%\) · לא דווחו 1/);
+  }
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});

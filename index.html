@@ -3170,6 +3170,19 @@ function chatContext(){
     if(ev.length)x.push('אירועים: '+pos+' לשבח, '+neg.length+' לשיפור'+(neg.length?' ('+neg.slice(-3).map(e=>chatClip(e.typeName||'',30)).filter(Boolean).join(', ')+')':''));
     L.push('- '+x.join(' · '));
   });
+  // דיווח נוכחות לפי מורה: לכל שיעור במערכת השעות שכבר הסתיים — דווח / חלקי / לא דווח (אותו כלל כמו במסך "שיעורים שלא דווחו").
+  // ימים שבהם לא דווח אף שיעור במוסד (חופשה, יום מיוחד) לא נספרים.
+  if((S.timetable||[]).length){
+    const T={},hm=nowHM();let days=0;
+    for(let i=29;i>=0;i--){const d=daysAgo(i),ls=lessonsOn(d).filter(l=>l.teacher);if(!ls.length)continue;
+      const done=ls.filter(l=>{if(d<today)return true;const pp=periods().find(x=>x.n===l.period);return pp&&pp.end&&pp.end<=hm;});
+      const rs=done.map(l=>({l:l,r:lessonReported(d,l)})).filter(x=>x.r.mk.n>0||x.r.skip);
+      if(!rs.some(x=>x.r.rep))continue;days++;
+      rs.forEach(x=>{const t=T[x.l.teacher]=T[x.l.teacher]||{n:0,rep:0,part:0,miss:0};t.n++;if(x.r.rep)t.rep++;if(x.r.part)t.part++;if(x.r.miss)t.miss++;});}
+    const names=Object.keys(T).sort((a,b)=>T[b].rep/T[b].n-T[a].rep/T[a].n||T[b].n-T[a].n);
+    if(names.length){L.push('','## דיווח נוכחות לפי מורה ('+days+' ימי לימודים ב-30 הימים האחרונים; לפי מערכת השעות)','שיעור "דווח" = סומן בו לפחות תלמיד אחד או שהוחרג. אין רישום של מי לחץ בפועל — השיוך הוא למורה של השיעור במערכת השעות.');
+      names.forEach(n=>{const t=T[n];L.push('- '+n+': דווחו '+t.rep+' מתוך '+t.n+' שיעורים ('+Math.round(t.rep/t.n*100)+'%)'+(t.part?' · חלקיים '+t.part:'')+(t.miss?' · לא דווחו '+t.miss:''));});}
+  }
   if(S.staff&&S.staff.length){L.push('','## צוות');S.staff.forEach(t=>L.push('- '+[t.name,t.role,t.cls].filter(Boolean).join(' · ')));}
   const open=myTasks().filter(t=>t.status!=='done');
   if(open.length){L.push('','## המשימות הפתוחות שלי');open.slice(0,40).forEach(t=>L.push('- '+chatClip(t.text,140)+(t.due?' (עד '+t.due+(t.due<today?', באיחור':'')+')':'')));}
