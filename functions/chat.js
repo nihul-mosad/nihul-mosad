@@ -3,7 +3,8 @@
  * המערכת שולחת: השיחה עד עכשיו + "תמונת נתונים" קצרה של המוסד (שנבנית בדפדפן מהנתונים שהמנהל כבר רואה).
  * השרת מוסיף את "ידע המוסד" שהמנהל שמר (insts/{מוסד}/assist/{uid}/meta/kb), מוחק מספרי טלפון
  * ומספרי זהות מכל מה שנשלח, בודק הרשאה ומכסה יומית, ושולח ל-Claude. המפתח נשאר רק בשרת.
- * העוזר רק עונה: הוא לא משנה שום נתון במערכת.
+ * העוזר לא משנה נתונים בעצמו. כשהמנהל מדווח על פגישה, שיחה, משימה או תשובה לשאלת מעקב,
+ * Claude מחזיר "פריטים לרישום" (כלי record), והמערכת בדפדפן רושמת אותם (עם אפשרות ביטול).
  */
 'use strict';
 const MAX_KB = 60000;          // תווים — ידע המוסד
@@ -24,9 +25,74 @@ const SYSTEM = [
   '- אל תכתוב אבחנות רפואיות, פסיכולוגיות או רגשיות על תלמידים. תאר נתונים והתנהגות בלבד.',
   '- אינך פוסק הלכה. בשאלה הלכתית למעשה הפנה בנימוס לרב.',
   '- אתה יכול לעזור לנסח מכתבים, הודעות להורים ולצוות, סיכומים ותוכניות. טיוטות כתוב בלשון מכובדת ומוכנה לשליחה.',
-  '- אינך יכול לשנות נתונים במערכת. אם המנהל מבקש לשנות משהו, הסבר לו איפה במערכת עושים זאת.',
+  '',
+  'רישום ליומן ולמשימות (כלי record):',
+  '- כשהמנהל מדווח על פגישה, שיחה, אירוע או תזכורת עם תאריך ("זומנה פגישה עם אבי של X ביום שלישי ב-16:00") — קרא לכלי record עם פריט מסוג event.',
+  '- כשהוא מבקש לזכור לעשות משהו ("לחזור למורה Y עד חמישי") — פריט מסוג task.',
+  '- כשהוא עונה על שאלת מעקב ("איך הייתה הפגישה?") — פריט מסוג followup עם item_id מתוך "שאלת מעקב פתוחה" או מהיומן, וסיכום קצר בגוף שלישי. אם עלו צעדי המשך — הוסף גם פריטי task.',
+  '- חשב תאריכים יחסיים ("מחר", "יום שלישי הבא") לפי תאריך היום שבנתוני המערכת. תאריך בפורמט YYYY-MM-DD ושעה HH:MM. אם חסר תאריך לפגישה — אל תמציא: שאל את המנהל ואל תקרא לכלי.',
+  '- שם תלמיד כתוב בדיוק כפי שהוא מופיע ברשימת התלמידים. אם יש כמה תלמידים מתאימים או שלא ברור מי — שאל.',
+  '- יחד עם הקריאה לכלי כתוב משפט אישור קצר אחד במה שנרשם. אל תבקש אישור לפני רישום — למנהל יש כפתור ביטול.',
+  '- אינך יכול לשנות נתונים אחרים במערכת (נוכחות, ציונים, פרטי תלמידים). אם המנהל מבקש, הסבר לו איפה במערכת עושים זאת.',
   '- בלי טבלאות Markdown. מותר להשתמש ב-** להדגשה וברשימות קצרות עם "-".'
 ].join('\n');
+
+const TOOLS = [{
+  name: 'record',
+  description: 'רישום פריטים ליומן העוזר ולמשימות של המנהל: פגישות ואירועים (event), משימות (task) וסיכום אחרי פגישה (followup).',
+  input_schema: {
+    type: 'object',
+    properties: {
+      items: {
+        type: 'array', maxItems: 10,
+        items: {
+          type: 'object',
+          properties: {
+            kind: { type: 'string', enum: ['event', 'task', 'followup'] },
+            title: { type: 'string', description: 'כותרת קצרה, למשל: פגישה עם אבי של משה כהן' },
+            date: { type: 'string', description: 'event: תאריך YYYY-MM-DD' },
+            time: { type: 'string', description: 'event: שעה HH:MM, אם נאמרה' },
+            dur: { type: 'integer', description: 'event: משך בדקות (ברירת מחדל 30)' },
+            student: { type: 'string', description: 'שם התלמיד, אם הפריט קשור לתלמיד' },
+            with: { type: 'string', description: 'עם מי (אבא, אמא, מורה, הרשת…)' },
+            notes: { type: 'string' },
+            due: { type: 'string', description: 'task: תאריך יעד YYYY-MM-DD, אם נאמר' },
+            item_id: { type: 'string', description: 'followup: המזהה של הפריט ביומן' },
+            summary: { type: 'string', description: 'followup: מה היה ומה סוכם' }
+          },
+          required: ['kind']
+        }
+      }
+    },
+    required: ['items']
+  }
+}];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** מנקה ומאמת את הפריטים ש-Claude ביקש לרשום. פריט לא תקין נזרק. */
+function cleanItems(raw) {
+  const out = [];
+  (Array.isArray(raw) ? raw : []).slice(0, 10).forEach(function (x) {
+    if (!x || typeof x !== 'object') return;
+    const s = (v, n) => scrub(v, n).trim();
+    const k = x.kind;
+    if (k === 'event') {
+      const date = s(x.date, 10); if (!DATE_RE.test(date)) return;
+      const time = TIME_RE.test(s(x.time, 5)) ? s(x.time, 5) : '';
+      const dur = Math.max(5, Math.min(480, parseInt(x.dur, 10) || 30));
+      const title = s(x.title, 120); if (!title) return;
+      out.push({ kind: k, title, date, time, dur, student: s(x.student, 60), with: s(x.with, 80), notes: s(x.notes, 600) });
+    } else if (k === 'task') {
+      const title = s(x.title, 200); if (!title) return;
+      const due = DATE_RE.test(s(x.due, 10)) ? s(x.due, 10) : '';
+      out.push({ kind: k, title, due, student: s(x.student, 60) });
+    } else if (k === 'followup') {
+      const id = s(x.item_id, 40); const summary = s(x.summary, 1500);
+      if (!/^[A-Za-z0-9_-]{4,40}$/.test(id) || !summary) return;
+      out.push({ kind: k, item_id: id, summary });
+    }
+  });
+  return out;
+}
 
 function httpsError(code, msg) { const e = new Error(msg); e.code = code; return e; }
 const PHONE_G = /(?:\+?972[-\s]?|0)(?:[23489]|5\d|7\d)[-\s]?\d{3}[-\s]?\d{4}/g;
@@ -82,7 +148,7 @@ async function chat(req, deps) {
   const res = await deps.fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': deps.apiKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: deps.model, max_tokens: 4000, output_config: { effort: 'low' }, system: system, messages: messages })
+    body: JSON.stringify({ model: deps.model, max_tokens: 4000, output_config: { effort: 'low' }, system: system, messages: messages, tools: TOOLS, tool_choice: { type: 'auto' } })
   });
   let body = null; try { body = await res.json(); } catch (e) { body = null; }
   if (!res.ok) {
@@ -94,14 +160,18 @@ async function chat(req, deps) {
   }
   const stop = (body && body.stop_reason) || '';
   if (stop === 'refusal') throw httpsError('failed-precondition', 'Claude לא ענה על השאלה הזו. נסו לנסח אותה אחרת');
-  const text = ((body && body.content) || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
-  if (!text) throw httpsError('unavailable', 'Claude החזיר תשובה ריקה. נסו שוב');
+  const blocks = (body && body.content) || [];
+  const text = blocks.filter(c => c.type === 'text').map(c => c.text).join('').trim();
+  let items = [];
+  blocks.filter(c => c.type === 'tool_use' && c.name === 'record').forEach(c => { items = items.concat(cleanItems(c.input && c.input.items)); });
+  items = items.slice(0, 10);
+  if (!text && !items.length) throw httpsError('unavailable', 'Claude החזיר תשובה ריקה. נסו שוב');
 
   const u = (body && body.usage) || {}, tin = (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0), tcache = u.cache_read_input_tokens || 0, tout = u.output_tokens || 0;
   const days = {}; days[day] = today + 1;
   const months = {}; const pm = (usage.months && usage.months[month]) || { calls: 0, in: 0, cache: 0, out: 0 };
   months[month] = { calls: pm.calls + 1, in: pm.in + tin, cache: (pm.cache || 0) + tcache, out: pm.out + tout };
   await deps.setDoc(base + 'chatUsage', { days: days, months: months, last: deps.now(), model: deps.model }, true);
-  return { text: text, usage: { in: tin, cache: tcache, out: tout }, stop: stop, model: deps.model, today: today + 1, limit: DAILY_LIMIT };
+  return { text: text, items: items, usage: { in: tin, cache: tcache, out: tout }, stop: stop, model: deps.model, today: today + 1, limit: DAILY_LIMIT };
 }
-module.exports = { chat, cleanMessages, scrub, SYSTEM, DAILY_LIMIT, MAX_KB, MAX_CTX };
+module.exports = { chat, cleanMessages, cleanItems, scrub, TOOLS, SYSTEM, DAILY_LIMIT, MAX_KB, MAX_CTX };

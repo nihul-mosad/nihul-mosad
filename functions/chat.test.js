@@ -38,5 +38,27 @@ const err=async(p,code,n)=>{try{await p;ok(false,n+' (לא נזרקה שגיאה
   await err(chat({uid:'U1',data:Q},deps),'failed-precondition','מפתח שגוי');
   ({deps}=mk({fetch:async()=>({ok:true,status:200,json:async()=>({content:[],stop_reason:'refusal'})})}));
   await err(chat({uid:'U1',data:Q},deps),'failed-precondition','Claude סירב');
+  // רישום: כלי record
+  {const {deps,calls}=mk({fetch:async(u,o)=>{return {ok:true,status:200,json:async()=>({stop_reason:'tool_use',usage:{input_tokens:10,output_tokens:5},content:[
+    {type:'text',text:'נרשם.'},
+    {type:'tool_use',name:'record',input:{items:[
+      {kind:'event',title:'פגישה עם אבי של משה',date:'2026-12-22',time:'16:00',student:'משה כהן',with:'אבא 0521234567'},
+      {kind:'event',title:'בלי תאריך',date:'מחר'},
+      {kind:'event',title:'שעה שגויה',date:'2026-12-23',time:'25:00',dur:9999},
+      {kind:'task',title:'לחזור למורה',due:'xx'},
+      {kind:'followup',item_id:'abc12345',summary:'היה טוב, סוכם על מעקב שבועי'},
+      {kind:'followup',item_id:'../x',summary:'ניסיון'},
+      {kind:'delete_all'}]}}]})};}});
+    const r=await chat({uid:'U1',data:Q},deps);
+    ok(r.text==='נרשם.','טקסט לצד הכלי');
+    ok(r.items.length===4,'רק פריטים תקינים ('+r.items.length+')');
+    ok(r.items[0].time==='16:00'&&r.items[0].dur===30&&r.items[0].with.indexOf('052')<0,'פגישה: שעה, משך ברירת מחדל, טלפון נמחק');
+    ok(r.items[1].time===''&&r.items[1].dur===480,'שעה שגויה נמחקת, משך מוגבל');
+    ok(r.items[2].kind==='task'&&r.items[2].due==='','משימה בלי תאריך לא תקין');
+    ok(r.items[3].kind==='followup'&&r.items[3].item_id==='abc12345','מעקב עם מזהה תקין בלבד');}
+  {const {deps,calls}=mk();await chat({uid:'U1',data:Q},deps);
+    ok(calls[0].tools&&calls[0].tools[0].name==='record'&&calls[0].tool_choice.type==='auto','הכלי נשלח ל-Claude');}
+  {const {deps}=mk({fetch:async()=>({ok:true,status:200,json:async()=>({stop_reason:'tool_use',content:[{type:'tool_use',name:'record',input:{items:[{kind:'task',title:'לקנות פרסים'}]}}]})})});
+    const r=await chat({uid:'U1',data:Q},deps);ok(r.text===''&&r.items.length===1,'כלי בלי טקסט — מותר');}
   console.log(`\n${pass} עברו, ${fail} נכשלו`);process.exit(fail?1:0);
 })();
