@@ -2938,12 +2938,8 @@ async function doLogin(){
 }
 async function logout(){
   remStop();MISS.last=0;MISS.keys='';{const b=document.getElementById('remBox');if(b)b.remove();}{const b=document.getElementById('dmPill');if(b)b.remove();}
-<<<<<<< HEAD
   ttvReset();S.me=null;DB=null;closeDrawer(true);clearInterval(NET_TIMER);{const b=document.getElementById('netBanner');if(b)b.remove();}NET_OK=true;
-=======
   CHAT.open=false;CHAT.msgs=[];CHAT.kb=null;CHAT.kbDirty=false;['chatFab','chatPane'].forEach(i=>{const b=document.getElementById(i);if(b)b.remove();});
-  S.me=null;DB=null;closeDrawer(true);clearInterval(NET_TIMER);{const b=document.getElementById('netBanner');if(b)b.remove();}NET_OK=true;
->>>>>>> c580cea (עוזר צ'אט אישי למנהל: כפתור צף וחלון צד)
   try{if(AUTH)await AUTH.signOut();}catch(e){}
   try{localStorage.removeItem('tt:remember');}catch(e){}
   // מחיקת עותק הנתונים מהמכשיר, וטעינה מחדש של הדף
