@@ -13,7 +13,7 @@ const AI_MODEL = defineString('AI_MODEL', { default: 'claude-sonnet-5-5' });
 
 exports.assistAnalyze = onCall({
   region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 300,
-  memory: '256MiB', maxInstances: 2, concurrency: 4
+  memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
   try {
@@ -35,7 +35,7 @@ exports.assistAnalyze = onCall({
 // סיכום תלמיד להורים: אותו מפתח, אותה רשימת משתמשים מורשים ואותו מודל; מכסה נפרדת.
 exports.studentSummary = onCall({
   region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
-  memory: '256MiB', maxInstances: 2, concurrency: 4
+  memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
   try {
@@ -58,7 +58,7 @@ exports.studentSummary = onCall({
 const { chat } = require('./chat');
 exports.assistChat = onCall({
   region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
-  memory: '256MiB', maxInstances: 2, concurrency: 4
+  memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
   try {
@@ -82,7 +82,7 @@ exports.assistChat = onCall({
 const { clock } = require('./clock');
 const crypto = require('crypto');
 exports.clockPunch = onCall({
-  region: 'europe-west1', timeoutSeconds: 20, memory: '256MiB', maxInstances: 3, concurrency: 20
+  region: 'europe-west1', timeoutSeconds: 20, memory: '256MiB', cpu: 1, maxInstances: 3, concurrency: 20
 }, async (request) => {
   const db = admin.firestore();
   try {
