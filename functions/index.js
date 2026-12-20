@@ -54,6 +54,29 @@ exports.studentSummary = onCall({
   }
 });
 
+// עוזר צ'אט למנהל: אותו מפתח, אותה רשימת משתמשים מורשים ואותו מודל; מכסה נפרדת. ראו chat.js
+const { chat } = require('./chat');
+exports.assistChat = onCall({
+  region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
+  memory: '256MiB', maxInstances: 2, concurrency: 4
+}, async (request) => {
+  const db = admin.firestore();
+  try {
+    return await chat({ uid: request.auth && request.auth.uid, data: request.data }, {
+      getDoc: async p => { const s = await db.doc(p).get(); return s.exists ? s.data() : null; },
+      setDoc: (p, d, merge) => db.doc(p).set(d, merge ? { merge: true } : undefined),
+      fetch: fetch,
+      apiKey: String(ANTHROPIC_API_KEY.value() || '').trim(),
+      model: AI_MODEL.value(),
+      allowed: new Set(ASSIST_UIDS.value().split(',').map(s => s.trim()).filter(Boolean)),
+      now: () => Date.now()
+    });
+  } catch (e) {
+    if (e && e.code && !(e instanceof HttpsError)) throw new HttpsError(e.code, e.message);
+    throw e instanceof HttpsError ? e : new HttpsError('internal', 'שגיאה בשרת');
+  }
+});
+
 // שעון נוכחות לצוות: נקרא מדף הנוכחות (clock.html) בלי התחברות.
 // הזיהוי הוא בקוד נוכחות של 4 ספרות, והשרת נועל אחרי ניסיונות שגויים. ראו clock.js
 const { clock } = require('./clock');
