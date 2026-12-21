@@ -105,3 +105,14 @@ test('עוזר: ההקשר כולל דיווח נוכחות לפי מורה (ל�
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('כלי AI: מנהל שאינו מורשה לא רואה עוזר, סיכום להורים או ניתוח אוטומטי', async () => {
+  const page = await newPage(browser, { width: 1280, height: 900 });
+  await page.addInitScript(() => { window.__AI_STRICT = true; });
+  await login(page, server.url, 'admin');
+  assert.equal(await page.$('#chatFab'), null, 'אין כפתור עוזר');
+  const r = await page.evaluate(() => ({ ai: aiOn(), adm: isAdmin() }));
+  assert.equal(r.ai, false);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
