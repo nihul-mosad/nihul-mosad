@@ -2126,6 +2126,8 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 .lt-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .lt-sum>div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lt-sum i{width:14px;height:14px;border-radius:50%;background:var(--lt);flex:none}
 .lt-sum b{font-size:22px}.lt-sum span{font-size:13px;color:var(--muted)}
+.tt-sw{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-4px 0 12px}.tt-sw p{margin:6px 0 0}
+.tt-qt{width:auto;max-width:170px;padding:4px 8px;font-size:13px}
 .ct-week{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px}
 .ct-wl{flex:1;min-width:180px;text-align:center}.ct-wl b{display:block;font-size:16px}.ct-wl span{display:block}
 .ct-jump{display:flex;gap:6px;align-items:center}.ct-jump input{width:auto}
@@ -2966,7 +2968,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=93;
+const APP_VER=94;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -5842,7 +5844,7 @@ function viewSchedule(){
     S.config.classes.map(c=>'<label class="field"><span>'+esc(c)+'</span><select data-hr="'+esc(c)+'">'+opt('—','',hr[c]||'')+teachersList().map(t=>opt(t,t,hr[c]||'')).join('')+'</select></label>').join('')+'</div></div>':'';}
   if(!isAdmin())return '<div class="head"><div><h2>המערכת שלי</h2><div class="sub">'+esc(S.me.teacher||'')+' · '+TTL().filter(l=>l.teacher===S.me.teacher).length+' שיעורים בשבוע</div></div></div><div class="card">'+grid+mob+'</div>';
   if(S.ttMode==='all'){grid=ttAllGrid();mob='';}
-  return head+stdC+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+chips+grid+mob+legend+'</div>'+(sel?slotCard():'')+hrCard+
+  return head+stdC+(S.ttPeriods?periodsCard():'')+'<div class="card">'+modes+chips+ttSwapCard()+grid+mob+legend+'</div>'+(sel?slotCard():'')+hrCard+
     (ttvRO()?'':VD?'<div class="card"><h3>ריקון הטיוטה</h3><p class="note" style="margin-bottom:10px">מוחק את כל השיעורים בגרסה "'+esc(VD.name)+'" בלבד. המערכת הפעילה לא מושפעת.</p><button class="btn" data-v="danger" data-act="tt-clear">ריקון הגרסה</button></div>':
     '<div class="card"><h3>שנה חדשה</h3><p class="note" style="margin-bottom:10px">בתחילת שנה אפשר לרוקן את המערכת ולהזין מחדש (ידנית או מקובץ). התלמידים, הנוכחות והנתונים האחרים לא נמחקים. <b>מומלץ:</b> קודם "שכפול המערכת הפעילה לטיוטה" כדי לשמור עותק.</p>'+
     '<button class="btn" data-v="danger" data-act="tt-clear">ריקון מערכת השעות</button></div>');
@@ -5983,7 +5985,7 @@ function slotCard(){
   const ls=TTL().filter(l=>l.day===sl.day&&l.period===sl.period&&ttFilter(l));
   const title='יום '+DAYS[sl.day]+' · שיעור '+p.n+(p.start?' ('+perLabel(p.n)+')':'');
   let body=ls.length?ls.map(l=>'<div class="row" style="justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0"><div style="flex:1;min-width:0">'+lessonChip(l)+'</div>'+
-    '<div class="row" style="gap:4px"><button class="btn sm" data-act="tt-edit" data-id="'+l.id+'">עריכה</button><button class="btn sm" data-v="ghost" data-act="tt-del" data-id="'+l.id+'">מחיקה</button></div></div>').join(''):
+    '<div class="row" style="gap:4px">'+(ttvRO()?'':'<select class="inp tt-qt" data-ttqt="'+l.id+'" aria-label="החלפת המורה בשיעור הזה" title="החלפת המורה בשיעור הזה">'+(l.teacher?'':opt('ללא מורה','',''))+teachersList().concat(l.teacher&&teachersList().indexOf(l.teacher)<0?[l.teacher]:[]).map(t=>opt(t,t,l.teacher||'')).join('')+'</select>')+'<button class="btn sm" data-act="tt-edit" data-id="'+l.id+'">עריכה</button><button class="btn sm" data-v="ghost" data-act="tt-del" data-id="'+l.id+'">מחיקה</button></div></div>').join(''):
     '<p class="note">אין שיעורים במשבצת הזו.</p>';
   body+=S.ttEdit?lessonForm():'<div class="row" style="margin-top:12px"><button class="btn" data-v="primary" data-act="tt-new">הוספת שיעור</button>'+
     '<button class="btn" data-v="ghost" data-act="tt-close">סגירה</button></div>';
@@ -6096,6 +6098,27 @@ function ttImportView(){
       (kept?kept+' שיעורים זהים לקיימים יישמרו, וכך גם הנוכחות שנרשמה בהם ותלמידי הקבוצות הפרטניות.':'')+' הנוכחות שכבר נרשמה לא נמחקת בכל מקרה.</p>':'')+
     '<div class="row"><button class="btn" data-v="primary" data-act="tt-import-apply">טעינה למערכת</button><button class="btn" data-v="ghost" data-act="tt-import-cancel">ביטול</button></div></div>';
 }
+/* החלפת מורה (v94): בשיעור אחד מתוך המשבצת, או בכל השיעורים של מורה בבת אחת. משנה רק את שדה המורה בשיעורים
+   של הגרסה המוצגת (פעילה או טיוטה). מחנכות כיתה וקישור חשבונות לא משתנים. אפשר לבטל מיד. */
+function ttSwapCard(){
+  if(S.ttMode!=='teacher'||!isAdmin()||ttvRO()||!S.ttTeacher)return '';
+  const from=S.ttTeacher,n=TTL().filter(l=>l.teacher===from).length,sw=S.ttSw&&S.ttSw.from===from?S.ttSw:null;
+  if(!n)return '';
+  const hr=Object.keys(S.config.homeroom||{}).filter(c=>(S.config.homeroom||{})[c]===from);
+  return '<div class="tt-sw"><datalist id="ttSwT">'+teachersList().filter(t=>t!==from).map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>'+
+    (sw?'<div class="row" style="gap:8px;flex-wrap:wrap"><b>להעביר את כל '+n+' השיעורים של '+esc(from)+' אל '+esc(sw.to)+'?</b>'+
+        '<button class="btn sm" data-v="primary" data-act="tt-sw-go">כן, להחליף</button><button class="btn sm" data-v="ghost" data-act="tt-sw-no">ביטול</button></div>'+
+        (hr.length?'<p class="note">'+esc(from)+' רשום כמחנך של '+esc(hr.join(', '))+' — זה לא משתנה כאן (אפשר לשנות בכרטיס "מחנכי כיתות").</p>':'')
+      :'<div class="row" style="gap:8px;flex-wrap:wrap"><span>החלפת <b>'+esc(from)+'</b> בכל '+n+' השיעורים שלו, במורה:</span>'+
+        '<input class="inp" id="tt-sw-to" list="ttSwT" placeholder="בחרו או הקלידו שם" style="max-width:220px"><button class="btn sm" data-act="tt-sw-ask">החלפה</button></div>')+'</div>';
+}
+function ttSetTeacher(ids,to,msg){
+  const prev=TTL().slice(),vid=TTV.cur,set={};ids.forEach(id=>set[id]=1);
+  ttSetL(TTL().map(l=>set[l.id]?Object.assign({},l,{teacher:to}):l));ttSaveL();
+  if(!ttvDoc()&&ttEnsureStaff(to))save(K.staff,S.staff);
+  logAct('מערכת שעות: החלפת מורה',msg);render();
+  undoToast(msg,()=>{if(TTV.cur!==vid)return toast('אי אפשר לבטל: עברתם לגרסה אחרת');ttSetL(prev);ttSaveL();render();});
+}
 function ttEnsureStaff(name){if(name&&!S.staff.some(x=>x.name===name)){S.staff=S.staff.concat([{id:uid(),name:name,role:'מורה',cls:'',phone:'',hours:'',start:''}]);return true;}return false;}
 async function ttAction(a,el){
   if(!isAdmin()&&a!=='tt-day')return;
@@ -6114,6 +6137,10 @@ async function ttAction(a,el){
     classes:S.ttMode==='teacher'?[]:[ttCurCls()],type:'class',students:[]};return render();}
   if(a==='tt-edit'){S.ttEdit=clone(TTL().find(l=>l.id===el.dataset.id));return render();}
   if(a==='tt-cancel'){S.ttEdit=null;return render();}
+  if(a==='tt-sw-ask'){const i=document.getElementById('tt-sw-to'),to=i?i.value.trim():'';if(!to)return toast('בחרו את המורה החדש');if(to===S.ttTeacher)return toast('זה אותו מורה');S.ttSw={from:S.ttTeacher,to:to};return render();}
+  if(a==='tt-sw-no'){S.ttSw=null;return render();}
+  if(a==='tt-sw-go'){const sw=S.ttSw;if(!sw||ttvRO())return;const ids=TTL().filter(l=>l.teacher===sw.from).map(l=>l.id);S.ttSw=null;S.ttTeacher=sw.to;
+    ttSetTeacher(ids,sw.to,ids.length+' שיעורים עברו מ'+sw.from+' ל'+sw.to+'.');return;}
   if(a==='tt-del'){const prev=TTL().slice(),vid=TTV.cur;ttSetL(TTL().filter(l=>l.id!==el.dataset.id));ttSaveL();render();undoToast('השיעור נמחק.',()=>{if(TTV.cur!==vid||!(S.tab==='schedule'||!vid))return toast('אי אפשר לבטל: עברתם לגרסה אחרת');ttSetL(prev);ttSaveL();render();});return;}
   if(a==='tt-save'){
     ttCapture();const e=S.ttEdit;
@@ -10658,6 +10685,7 @@ document.getElementById('main').addEventListener('change',function(e){
   const el=e.target;
   if(el.dataset&&el.dataset.ts&&isAdmin()){const T=tsState();T[el.dataset.ts]=el.value;if(el.dataset.ts==='rows'&&T.cols===el.value)T.cols=Object.keys(TS_DIMS).find(k=>k!==el.value);T.drill=null;return render();}
   if(el.dataset&&el.dataset.tscat&&isAdmin()){S.config.subjCat=Object.assign({},S.config.subjCat||{});S.config.subjCat[el.dataset.tscat]=el.value;save(K.config,S.config).then(render);return render();}
+  if(el.dataset&&el.dataset.ttqt&&isAdmin()&&!ttvRO()){const l=TTL().find(x=>x.id===el.dataset.ttqt);if(l&&el.value!==(l.teacher||''))ttSetTeacher([l.id],el.value,'המורה בשיעור '+(l.subject||'')+' הוחלף ל'+(el.value||'ללא מורה')+'.');return;}
   if(el.dataset&&el.dataset.ctsel&&S.ct){if(el.checked)S.ct.sel[el.dataset.ctsel]=true;else delete S.ct.sel[el.dataset.ctsel];return render();}
   if(el.dataset&&el.dataset.ctdir!==undefined&&S.cq){const d=ctDr();if(d){d.dirOn=el.checked;if(el.checked&&!d.dir)d.dir=ctDir();}return render();}
   if(el.dataset&&el.dataset.ctp!==undefined&&S.cq){const d=ctDr();if(d){d.pick[el.dataset.ctp]=el.checked;ctPrevSoon();}return;}
