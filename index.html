@@ -3148,7 +3148,11 @@ function dmMarkRead(){
    אחרי שפגישה עברה, העוזר שואל "איך היה?", והתשובה נשמרת על הפגישה (ועולות ממנה משימות המשך). */
 const CHAT={open:false,view:'chat',msgs:[],busy:false,kb:null,kbDirty:false,kbSaving:false,ag:null,agLoading:false,follow:null,asked:{}};
 const CHAT_SUG=['זומנה פגישה עם אבי של … ביום … בשעה …','מה יש לי השבוע?','מי התלמידים שדורשים התייחסות השבוע?','איך הנוכחות בכל כיתה בחודש האחרון?','נסח לי הודעה להורים על מבצע חנוכה','מה המשימות הפתוחות שלי?'];
-function chatOn(){return !!(S.me&&S.inst&&isAdmin());}
+/* כלי ה-AI (עוזר, סיכום להורים, ניתוח אוטומטי) פתוחים רק למשתמשים המורשים בשרת (ASSIST_UIDS בפונקציות).
+   מנהל של מוסד אחר לא רואה את הכפתורים, כי השרת ממילא היה מסרב לו. להוספת משתמש: גם כאן וגם ב-ASSIST_UIDS. */
+const AI_UIDS=['OPqeXR8eV9fR5Js5TmaEwTyjlZ82'];
+function aiOn(){return !!(S.me&&S.inst&&isAdmin()&&(AI_UIDS.indexOf(S.me.id)>-1||(window.__STAGING__&&!window.__AI_STRICT)));}
+function chatOn(){return aiOn();}
 function chatClip(t,n){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t;}
 function chatContext(){
   const today=iso(new Date()),from=daysAgo(29),L=[];
@@ -4166,7 +4170,7 @@ function viewCard360(s){
   const TLI={pos:'★',neg:'!',sev:'▲',rev:'◉',abs:'✕'};
   // ----- פעולות מהירות לפי הרשאות -----
   const ph=s.fatherPhone||s.motherPhone||'';
-  const acts=[['ev-for','+ דיווח אירוע',1],['rev-one','תמונת מצב',1],['print','הדפסה',1],['student-edit','עריכת פרטים',adm],['sum-open','סיכום להורים',adm]].filter(a=>a[2]);
+  const acts=[['ev-for','+ דיווח אירוע',1],['rev-one','תמונת מצב',1],['print','הדפסה',1],['student-edit','עריכת פרטים',adm],['sum-open','סיכום להורים',adm&&aiOn()]].filter(a=>a[2]);
   const lvName={risk:'דורש טיפול',warn:'לתשומת לב',info:'מידע',good:'חיובי'};
 
   return '<div class="s360">'+
@@ -4228,7 +4232,7 @@ function viewCardClassic(){
     (last?' · '+LIGHTNAME[last.light]+' מ־'+shortDate(last.date):'')+'</div></div>'+
     '<div class="row"><button class="btn" data-v="ghost" data-act="goto-students">חזרה</button>'+
     '<button class="btn" data-act="print">הדפסה</button>'+
-    (isAdmin()?'<button class="btn" data-act="student-edit" data-id="'+s.id+'">עריכת פרטים</button><button class="btn" data-v="primary" data-act="sum-open" data-id="'+s.id+'">סיכום להורים</button>':'')+'</div></div>'+
+    (isAdmin()?'<button class="btn" data-act="student-edit" data-id="'+s.id+'">עריכת פרטים</button>'+(aiOn()?'<button class="btn" data-v="primary" data-act="sum-open" data-id="'+s.id+'">סיכום להורים</button>':''):'')+'</div></div>'+
     '<div class="grid g3" style="margin-bottom:14px">'+
       stat(a30.pct!==null?a30.pct+'%':'—','נוכחות בחודש האחרון',a30.pct!==null&&a30.pct<85?'var(--late)':'')+
       stat(aAll.absent,'חיסורים מצטברים (רישומי שיעור)','')+
@@ -7272,7 +7276,7 @@ function acViewAnalyze(){
   const pendAll=convs.reduce((n,c)=>n+Math.max(0,(c.count||0)-(c.analyzed||0)),0),pendC=convs.filter(c=>(c.count||0)>(c.analyzed||0)).length;
   const um=A.usage&&A.usage.months&&A.usage.months[iso(new Date()).slice(0,7)];
   let h='<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><h3>מה כבר נותח</h3>'+
-    (pendAll?'<button class="btn" data-v="primary" data-act="as-auto-all"'+(A.busy?' disabled':'')+'>'+icon('bolt')+' ניתוח אוטומטי של כל הממתינות ('+pendAll+')</button>':'')+'</div>'+
+    (pendAll&&aiOn()?'<button class="btn" data-v="primary" data-act="as-auto-all"'+(A.busy?' disabled':'')+'>'+icon('bolt')+' ניתוח אוטומטי של כל הממתינות ('+pendAll+')</button>':'')+'</div>'+
     (A.autoRep?acAutoRepHtml(A.autoRep):'')+
     (um?'<p class="note" style="margin:0 0 8px">ניתוח אוטומטי החודש: '+um.calls+' חבילות · '+Math.round((um.in+um.out)/1000)+' אלף טוקנים. החיוב המדויק מופיע בחשבון ה-API ב-Anthropic.</p>':'')+(convs.length?table(['שיחה','נותחו','ממתינות','חבילה פתוחה',''],convs.map(function(c){
       const tot=c.count||0,an=c.analyzed||0,pk=acOutPack(c.id);
@@ -7297,7 +7301,7 @@ function acViewAnalyze(){
       '<div class="acstep"><b>הדבקת התוצאות מ"מסכם וואטסאפ"</b><textarea id="acRes" style="min-height:120px;margin-top:6px" placeholder="הדביקו כאן את מה שהועתק מהדף ב-Claude"></textarea>'+
       '<div class="row" style="margin-top:8px"><button class="btn" data-v="primary" data-act="as-res-check">בדיקה וקליטה</button></div></div>';
   }else if(pend){
-    h+='<div class="row" style="gap:8px"><button class="btn" data-v="primary" data-act="as-auto" data-id="'+cid+'"'+(A.busy?' disabled':'')+'>'+icon('bolt')+' ניתוח אוטומטי</button><span class="note">שולח ל-Claude דרך השרת ומכניס את ההצעות לתיבת האישורים</span></div>'+
+    h+=(aiOn()?'<div class="row" style="gap:8px"><button class="btn" data-v="primary" data-act="as-auto" data-id="'+cid+'"'+(A.busy?' disabled':'')+'>'+icon('bolt')+' ניתוח אוטומטי</button><span class="note">שולח ל-Claude דרך השרת ומכניס את ההצעות לתיבת האישורים</span></div>':'')+
       '<div class="row" style="gap:8px;margin-top:8px"><button class="btn" data-act="as-pack-copy" data-id="'+cid+'">העתקה לסיכום</button><span class="note">הדרך הידנית: מעתיק חבילה אחת (עד כ-'+Math.round(AC_NEW_BYTES/1000)+'KB) להדבקה בדף "מסכם וואטסאפ" ב-Claude</span></div>';
   }
   if(A.acRep){const r=A.acRep;h+='<div class="acstep" style="border-color:'+(r.ok?'var(--present)':'var(--absent)')+'">'+(r.ok?
@@ -7364,6 +7368,7 @@ async function acAction(a,el,id){
     A.lastPack=p;
     try{await navigator.clipboard.writeText(p.text);toast('הועתק: '+p.count+' הודעות. הדביקו בדף "מסכם וואטסאפ" ב-Claude');}catch(e){A.showPack=p.id;toast('ההעתקה האוטומטית נחסמה. סמנו את הטקסט והעתיקו ידנית');}
     return render();}
+  if((a==='as-auto'||a==='as-auto-all')&&!aiOn())return toast('הכלי הזה לא זמין במוסד הזה');
   if(a==='as-auto'||a==='as-auto-all'){
     const convs=(A.convs||[]).filter(c=>(c.count||0)>(c.analyzed||0));
     const cids=a==='as-auto'?[id]:convs.map(c=>c.id);if(!cids.length)return toast('אין הודעות שממתינות לניתוח');
@@ -10234,7 +10239,7 @@ document.getElementById('main').addEventListener('click',async function(e){
   if(a==='goto-tasks'){S.tab='tasks';return render();}
   if(a==='card'){S.cardId=id;S.tab='card';return render();}
   if(a==='print')return window.print();
-  if(a==='sum-open')return sumOpen(id);
+  if(a==='sum-open')return aiOn()?sumOpen(id):toast('הכלי הזה לא זמין במוסד הזה');
   if(a==='sum-seen'){if(!isAdmin()){sumMarkSeen(id);const b=el.querySelector('.sum-new');if(b)b.remove();}return;}
   if(a==='sum-pdf')return sumDownload(id);
   if(a==='sum-unshare')return sumUnshare(id);
