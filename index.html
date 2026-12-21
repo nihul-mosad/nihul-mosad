@@ -3153,7 +3153,29 @@ const CHAT_SUG=['זומנה פגישה עם אבי של … ביום … בשע�
 const AI_UIDS=['OPqeXR8eV9fR5Js5TmaEwTyjlZ82'];
 function aiOn(){return !!(S.me&&S.inst&&isAdmin()&&(AI_UIDS.indexOf(S.me.id)>-1||(window.__STAGING__&&!window.__AI_STRICT)));}
 function chatOn(){return aiOn();}
+const CHAT_CTX_MAX=118000;
 function chatClip(t,n){t=String(t==null?'':t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t;}
+/* מערכת השעות לעוזר: שיעורים לפי יום ושיעור, ומי מלמד בכל יום — כדי שיוכל לענות "מי פנוי ביום X בשיעור Y" */
+function chatTimetable(L){
+  const tt=(S.timetable||[]).filter(l=>l.day>=0&&l.day<=5);if(!tt.length)return;
+  const P=periods(),pl=n=>{const p=P.find(x=>x.n===n);return p&&p.start?p.start+(p.end?'–'+p.end:''):'';};
+  const lab=l=>(l.type==='private'?'פרטני'+((l.students||[]).length?' ('+(l.students||[]).length+' תלמידים)':''):((l.classes||[]).join('+')||'ללא כיתה'))+(l.subject?' '+chatClip(l.subject,25):'')+(l.teacher?' — '+l.teacher:'');
+  const all={};tt.forEach(l=>{if(l.teacher)all[l.teacher]=1;});(S.staff||[]).forEach(t=>{if(t.name&&(t.teacher||/מור|מלמד|מחנך|רב/.test(t.role||'')))all[t.name]=1;});
+  L.push('','## מערכת השעות (שבועית)','שעות השיעורים: '+P.map(p=>p.n+(pl(p.n)?' '+pl(p.n):'')).join(' · '),
+    'מורה "פנוי" בשיעור מסוים = לא מופיע לו שיעור באותו יום ובאותו שיעור. המערכת לא יודעת אם מורה נמצא במוסד ביום שאין לו בו שיעורים — ציין זאת כשזה רלוונטי. מורים במערכת: '+Object.keys(all).sort((a,b)=>a.localeCompare(b,'he')).join(', '));
+  DAYS.forEach(function(dn,di){
+    const ls=tt.filter(l=>l.day===di);if(!ls.length)return;
+    L.push('### יום '+dn+' (מלמדים: '+Array.from(new Set(ls.map(l=>l.teacher).filter(Boolean))).join(', ')+')');
+    Array.from(new Set(ls.map(l=>l.period))).sort((a,b)=>a-b).forEach(n=>L.push('- שיעור '+n+(pl(n)?' ('+pl(n)+')':'')+': '+ls.filter(l=>l.period===n).map(lab).join(' | ')));
+  });
+}
+/* הדוח התקופתי (לשונית "דוחות וניתוחים") ל-30 הימים האחרונים מול 30 הימים שלפניהם: נוכחות, אירועים, רמזור ותמונות מצב (למידה) */
+function chatReport(L){
+  const f=Object.assign(prDefaults(),{anon:false});f.sec={att:1,tch:0,ev:1,lt:1,rev:1,stu:0};
+  let md=prMarkdown(prCompute(f));
+  const a=md.indexOf('## הנחיה למודל'),b=md.indexOf('## הגדרות');if(a>-1&&b>a)md=md.slice(0,a)+md.slice(b);
+  L.push('','## הדוח התקופתי מלשונית "דוחות וניתוחים" (30 יום, עם השוואה לתקופה הקודמת)',md.replace(/^# .*\n/,'').replace(/^## /gm,'### ').trim());
+}
 function chatContext(){
   const today=iso(new Date()),from=daysAgo(29),L=[];
   L.push('תאריך היום: '+today+', יום '+'ראשון שני שלישי רביעי חמישי שישי שבת'.split(' ')[new Date().getDay()]+(hebLabel(today)?' ('+hebLabel(today)+')':'')+'. השעה: '+String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'));
@@ -3170,6 +3192,7 @@ function chatContext(){
     const a=attStats(s.id,from,today),r=lastReview(s.id),ev=S.events.filter(e=>e.sid===s.id&&e.date>=from);
     const neg=ev.filter(e=>e.kind!=='pos'),pos=ev.length-neg.length,x=[s.name,s.cls||'ללא כיתה'];
     if(a.total)x.push('נוכחות '+a.pct+'% (חיסורים '+a.absent+', איחורים '+a.late+')');
+    try{const lt=autoLight(s.id,ltPolicy());if(lt&&lt.lv)x.push('רמזור התנהגות: '+lt.lv.n);}catch(e){}
     if(r)x.push('תמונת מצב '+r.date+': '+(LIGHTNAME[r.light]||'')+(r.note?' — "'+chatClip(r.note,120)+'"':''));
     if(ev.length)x.push('אירועים: '+pos+' לשבח, '+neg.length+' לשיפור'+(neg.length?' ('+neg.slice(-3).map(e=>chatClip(e.typeName||'',30)).filter(Boolean).join(', ')+')':''));
     L.push('- '+x.join(' · '));
@@ -3198,8 +3221,11 @@ function chatContext(){
     ag.filter(x=>x.date>=daysAgo(14)).slice(0,60).forEach(x=>L.push('- ['+x.id+'] '+x.date+(x.time?' '+x.time:'')+' · '+chatClip(x.title,100)+(x.student?' · תלמיד: '+x.student:'')+(x.followup?' · סיכום: '+chatClip(x.followup,200):(agPast(x)?' · עוד אין סיכום':''))));
   }
   if(CHAT.follow){const f=agGet(CHAT.follow);if(f)L.push('','## שאלת מעקב פתוחה','שאלתי את המנהל איך היה: ['+f.id+'] '+f.date+' · '+f.title+'. אם התשובה הבאה שלו מתייחסת לזה — רשום followup עם item_id '+f.id+'.');}
+  // חלקים גדולים בסוף, כדי שאם ההקשר ארוך מדי ייחתך מהם ולא מהיומן או משאלת המעקב
+  try{chatTimetable(L);}catch(e){}
+  try{chatReport(L);}catch(e){}
   // הגנה: בלי מספרי טלפון ומספרי זהות (גם השרת מוחק)
-  return L.join('\n').replace(/(?:\+?972[-\s]?|0)(?:[23489]|5\d|7\d)[-\s]?\d{3}[-\s]?\d{4}/g,'[מספר הוסר]').replace(/(?<!\d)\d{9}(?!\d)/g,'[מספר הוסר]').slice(0,58000);
+  return L.join('\n').replace(/(?:\+?972[-\s]?|0)(?:[23489]|5\d|7\d)[-\s]?\d{3}[-\s]?\d{4}/g,'[מספר הוסר]').replace(/(?<!\d)\d{9}(?!\d)/g,'[מספר הוסר]').slice(0,CHAT_CTX_MAX);
 }
 function chatFmt(t){return esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');}
 function chatPaint(){
