@@ -8,7 +8,7 @@
  */
 'use strict';
 const MAX_KB = 60000;          // תווים — ידע המוסד
-const MAX_CTX = 60000;         // תווים — תמונת הנתונים
+const MAX_CTX = 120000;        // תווים — תמונת הנתונים
 const MAX_MSG = 4000;          // תווים להודעה אחת
 const MAX_TURNS = 24;          // הודעות בשיחה שנשלחות לשרת
 const DAILY_LIMIT = 150;       // שאלות ליום לכל משתמש

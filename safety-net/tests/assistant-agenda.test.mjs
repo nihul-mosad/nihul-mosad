@@ -116,3 +116,20 @@ test('כלי AI: מנהל שאינו מורשה לא רואה עוזר, סיכו
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('עוזר: ההקשר כולל מערכת שעות, רמזור לכל תלמיד והדוח התקופתי, והיומן נשאר לפניהם', async () => {
+  const page = await open();
+  const c = await page.evaluate(async () => {
+    await FS.doc(IB() + 'assist/' + S.me.id + '/meta/agenda').set({ m: { m1: { title: 'פגישת בדיקה', date: iso(new Date()), time: '23:59', dur: 30, ts: 1 } } });
+    CHAT.ag = null; await agLoad(); return chatContext();
+  });
+  assert.match(c, /## מערכת השעות \(שבועית\)/);
+  assert.match(c, /### יום ראשון \(מלמדים: /);
+  assert.match(c, /- שיעור 1 \(\d\d:\d\d–\d\d:\d\d\): /);
+  assert.match(c, /רמזור התנהגות: /);
+  assert.match(c, /## הדוח התקופתי מלשונית "דוחות וניתוחים"/);
+  assert.doesNotMatch(c, /הנחיה למודל/);
+  assert.ok(c.indexOf('## היומן שלי') > -1 && c.indexOf('## היומן שלי') < c.indexOf('## מערכת השעות'), 'היומן לפני החלקים הגדולים');
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});

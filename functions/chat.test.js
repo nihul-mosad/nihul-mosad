@@ -31,7 +31,7 @@ const err=async(p,code,n)=>{try{await p;ok(false,n+' (לא נזרקה שגיאה
   ({deps}=mk());
   await err(chat({uid:'U1',data:Object.assign({},Q,{inst:'../x'})},deps),'invalid-argument','נתיב מוסד זדוני');
   await err(chat({uid:'U1',data:Object.assign({},Q,{messages:[{role:'user',content:'א'},{role:'assistant',content:'ב'}]})},deps),'invalid-argument','שיחה שלא מסתיימת בשאלה');
-  await err(chat({uid:'U1',data:Object.assign({},Q,{context:'x'.repeat(60001)})},deps),'invalid-argument','נתונים גדולים מדי');
+  await err(chat({uid:'U1',data:Object.assign({},Q,{context:'x'.repeat(120001)})},deps),'invalid-argument','נתונים גדולים מדי');
   ({db,deps}=mk());db['insts/afula-banim/assist/U1/meta/chatUsage']={days:{'2026-12-15':150}};
   await err(chat({uid:'U1',data:Q},deps),'resource-exhausted','מכסה יומית');
   ({deps}=mk({fetch:async()=>({ok:false,status:401,json:async()=>({error:{type:'authentication_error'}})})}));
