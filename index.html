@@ -2126,6 +2126,10 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 .lt-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .lt-sum>div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lt-sum i{width:14px;height:14px;border-radius:50%;background:var(--lt);flex:none}
 .lt-sum b{font-size:22px}.lt-sum span{font-size:13px;color:var(--muted)}
+.lt-bn{background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid #E0A030;border-radius:12px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,27,52,.06)}
+.lt-bn-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lt-bn-w{background:#FBEBD9;color:#8A4B0B;border-radius:20px;padding:1px 10px;font-weight:700;font-size:13px}.lt-bn-g{background:#E4F0E9;color:#1E6B3C;border-radius:20px;padding:1px 10px;font-weight:700;font-size:13px}
+.lt-bn-s{margin-top:10px}.lt-bn-s h4{margin:0 0 6px;font-size:14px}.lt-bn-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--surface2)}
+.lt-bn-chips{display:flex;flex-wrap:wrap;gap:6px}.lt-fu{margin:4px 0 8px}
 .tt-sw{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-4px 0 12px}.tt-sw p{margin:6px 0 0}
 .tt-qt{width:auto;max-width:170px;padding:4px 8px;font-size:13px}
 .ct-week{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px}
@@ -2968,7 +2972,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=94;
+const APP_VER=95;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8732,7 +8736,7 @@ function ltFollowUp(sid,C,events,today){
   const personal=events.filter(e=>e.sid===sid&&e.kind==='neg');
   return ['language','violence'].map(kind=>{
     const history=personal.filter(e=>C.kinds[e.type]===kind).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||'')||(b.ts||0)-(a.ts||0));
-    const last=history[0],required=C[kind+'Days'];
+    const last=history[0],own=last&&last.fuDays!=null&&last.fuDays!==''?Number(last.fuDays):null,required=own!=null&&own>=0?own:C[kind+'Days'];
     const handled=kind!=='violence'||history.every(e=>e.handled&&(!e.hts||iso(e.hts)<=today));
     const since=last&&handled&&kind==='violence'?history.reduce((d,e)=>{
       const completed=e.hts?iso(e.hts):e.date;
@@ -8743,11 +8747,13 @@ function ltFollowUp(sid,C,events,today){
       (lidx()[sid]||[]).forEach(e=>{
         if(e.d>since&&e.d<=today&&(e.v==='present'||e.v==='late'))present.add(e.d);
       });
+      /* v95: גם נוכחות יומית נספרת (לא רק נוכחות בשיעורים) */
+      Object.keys(S.att||{}).forEach(d=>{const v=(S.att[d]||{})[sid];if(d>since&&d<=today&&(v==='present'||v==='late'))present.add(d);});
       Object.keys(S.att||{}).forEach(d=>{
         if(d>since&&d<=today&&['present','late'].includes(dayStatus(sid,d)))present.add(d);
       });
     }
-    return {kind,last,history,count:history.length,required,days:present.size,handled,
+    return {kind,last,history,count:history.length,required,own,days:present.size,handled,
       active:!!last&&(!handled||present.size<required),level:C[kind+'Color']};
   });
 }
@@ -8760,7 +8766,7 @@ function autoLight(sid,P,asOf){
   const ordered=events.filter(e=>e.date>=from).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||(a.ts||0)-(b.ts||0));
   const evs=ordered.slice().reverse();
   const follow=start?ltFollowUp(sid,P.climate,events,today):[];
-  let neg=0,pos=0,redLine=null;
+  let neg=0,pos=0,redLine=null,freeNeg=0,freePos=0;
   const groups=new Map();
   ordered.forEach(e=>{
     const points=ltPts(e,P),positive=e.kind==='pos';
@@ -8771,16 +8777,57 @@ function autoLight(sid,P,asOf){
       if(P.red[e.type])redLine=e;
     }
     const group=start&&P.climate.groups[e.type];
-    if(!group)return;
+    if(!group){if(positive)freePos+=points;else freeNeg+=points;return;}
     const item=groups.get(group)||{neg:0,pos:0};
     if(!positive)item.neg+=points;
     if(positive&&item.neg>Math.floor(item.pos/P.posPer))item.pos=Math.min(item.neg*P.posPer,item.pos+points);
     groups.set(group,item);
   });
-  const eligible=start?Array.from(groups.values()).reduce((total,g)=>total+Math.min(g.neg,Math.floor(g.pos/P.posPer)),0):Math.floor(pos/Math.max(1,P.posPer));
+  /* v95: אחרי ההשקה — קבוצות הקיזוז נשארות, וכל שבח שאינו בקבוצה מקזז אירועים לשיפור שאינם בקבוצה */
+  const eligible=start?Array.from(groups.values()).reduce((total,g)=>total+Math.min(g.neg,Math.floor(g.pos/P.posPer)),0)+Math.min(freeNeg,Math.floor(freePos/Math.max(1,P.posPer))):Math.floor(pos/Math.max(1,P.posPer));
   const offset=Math.min(eligible,P.posCap),score=Math.max(0,neg-offset);
   const i=redLine?3:Math.max(ltLevel(score,P),...follow.filter(f=>f.active).map(f=>f.level));
   return {i,lv:P.levels[i],score,neg,pos,offset,redLine,evs,follow,from,start};
+}
+/* באנר רמזור (v95): אירועי שפה לא נקייה / אלימות שממתינים לטיפול, ותלמידים שחזרו לירוק בשבוע האחרון. לכיתות שבהרשאה. */
+let LT_BN=null;
+function ltBannerData(){
+  const P=ltPolicy();if(!P.on||!ltTabOk())return null;
+  const cls=ltClasses(),today=iso(new Date()),start=ltLaunch(P.climate,today)||daysAgo(30),K2=P.climate.kinds;
+  const wait=(S.events||[]).filter(e=>e.kind==='neg'&&K2[e.type]&&!e.handled&&e.date>=start&&cls.indexOf(e.cls)>-1&&canHandle(e)&&canSeeStudent(e.sid))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const key=[today,(S.events||[]).length,(S.evArch||[]).length,Object.keys(S.att||{}).length,Object.keys(S.latt||{}).length,
+    (S.events||[]).reduce((n,e)=>n+(e.handled?1:0)+(e.fuDays!=null?1+Number(e.fuDays):0),0),cls.join(),JSON.stringify(S.config.lightPolicy||{}).length].join('|');
+  if(!LT_BN||LT_BN.key!==key){
+    const back=[];
+    S.students.filter(s=>cls.indexOf(s.cls)>-1&&canSeeStudent(s.id)).forEach(s=>{
+      if(autoLight(s.id,P).i!==0)return;
+      let lastBad=0;for(let j=1;j<=7;j++)if(autoLight(s.id,P,addDaysIso(today,-j)).i>0){lastBad=j;break;}
+      if(!lastBad)return;
+      back.push({s,d:addDaysIso(today,-(lastBad-1))});
+    });
+    LT_BN={key,back};
+  }
+  return {wait,back:LT_BN.back.filter(x=>studentById(x.s.id))};
+}
+function ltBanner(){
+  if(S.tab==='light'&&S.ltPres)return '';
+  const D=ltBannerData();if(!D||(!D.wait.length&&!D.back.length))return '';
+  const sig=D.wait.map(e=>e.id).concat(D.back.map(x=>x.s.id+x.d)).join(',');
+  let seen='';try{seen=localStorage.getItem('tt-lt-bn')||'';}catch(e){}
+  if(seen===sig&&S.tab!=='light')return '';
+  const kn=e=>ltPolicy().climate.kinds[e.type]==='violence'?'אלימות פיזית':'שפה לא נקייה';
+  const open=S.ltBnOpen!==false,max=open?50:4;
+  return '<section class="lt-bn noprint" role="status" aria-label="התראות רמזור"><div class="lt-bn-h"><b>🚦 רמזור</b>'+
+      (D.wait.length?'<span class="lt-bn-w">'+D.wait.length+' ממתינים לטיפול</span>':'')+(D.back.length?'<span class="lt-bn-g">'+D.back.length+' חזרו לירוק</span>':'')+
+      '<span style="flex:1"></span><button class="btn sm" data-v="ghost" data-act="lt-bn-x" data-sig="'+esc(sig)+'">הסתרה</button></div>'+
+    (D.wait.length?'<div class="lt-bn-s"><h4>ממתינים לטיפול — שפה לא נקייה / אלימות</h4>'+D.wait.slice(0,max).map(e=>{const s=studentById(e.sid)||{name:e.sname||''};
+      return '<div class="lt-bn-r"><span><b>'+esc(s.name)+'</b> · '+esc(e.cls||'')+' · '+esc(kn(e))+' · '+esc(shortDate(e.date))+'</span><span class="row" style="gap:4px">'+
+        '<button class="btn sm" data-v="primary" data-act="ev-handle" data-id="'+esc(e.id)+'">סימון "טופל"</button><button class="btn sm" data-act="lt-stu" data-id="'+esc(e.sid)+'">לרמזור של התלמיד</button></span></div>';}).join('')+
+      (D.wait.length>max?'<button class="btn sm" data-v="ghost" data-act="lt-bn-t">הצגת כולם ('+D.wait.length+')</button>':'')+'</div>':'')+
+    (D.back.length?'<div class="lt-bn-s"><h4>חזרו לירוק בשבוע האחרון 🟢</h4><div class="lt-bn-chips">'+D.back.map(x=>
+      '<button class="chip" data-act="lt-stu" data-id="'+esc(x.s.id)+'">'+esc(x.s.name)+' · '+esc(x.s.cls)+' · מ־'+esc(shortDate(x.d))+'</button>').join('')+'</div></div>':'')+
+  '</section>';
 }
 function ltClimateBlock(sid,L,P){
   if(!L.start)return '';
@@ -8796,9 +8843,22 @@ function ltClimateBlock(sid,L,P){
       return '<p><b>'+esc(f.kind==='violence'?'אלימות פיזית':'שפה לא נקייה')+'</b> · '+Math.min(f.days,f.required)+' מתוך '+f.required+
         ' ימי נוכחות'+(!f.handled?' · יש להשלים את הטיפול באירועים הפתוחים':'')+'<br>'+esc(goal)+
         (f.last.repairCheck?' · בדיקה עם המחנך ב־'+shortDate(f.last.repairCheck):'')+'</p>'+
+        (canHandle(f.last)?'<form class="row noprint lt-fu" data-lt-fu="'+esc(f.last.id)+'"><label>משך המעקב לתלמיד <select class="inp" name="days">'+
+          Array.from({length:21},(_,n)=>'<option value="'+n+'"'+(n===f.required?' selected':'')+'>'+(n?n+' ימי נוכחות':'סיום המעקב עכשיו')+'</option>').join('')+'</select></label>'+
+          '<button class="btn sm" type="submit">עדכון</button>'+(f.own!=null?'<button class="btn sm" data-v="ghost" type="button" data-act="lt-fu-def" data-id="'+esc(f.last.id)+'">חזרה לברירת המחדל ('+P.climate[f.kind+'Days']+')</button>':'<span class="note">ברירת מחדל: '+P.climate[f.kind+'Days']+'</span>')+'</form>':'')+
         (canHandle(f.last)?'<form class="row noprint" data-lt-repair="'+esc(f.last.id)+'"><label>יעד אישי <input class="inp" name="goal" required maxlength="160" value="'+esc(goal)+'"></label>'+
           '<label>מועד בדיקה <input class="inp" type="date" name="check" required value="'+esc(f.last.repairCheck||'')+'"></label><button class="btn sm" type="submit">שמירת דרך לתיקון</button></form>':'');
     }).join(''):'')+'</div>';
+}
+document.addEventListener('submit',async e=>{
+  const fu=e.target.closest('[data-lt-fu]');if(!fu)return;e.preventDefault();
+  const ev=S.events.find(x=>x.id===fu.dataset.ltFu);if(!ev||!canHandle(ev)||!canSeeStudent(ev.sid))return;
+  await ltSetFu(ev,Number(fu.elements.days.value));
+});
+async function ltSetFu(ev,days){
+  const prev=ev.fuDays;if(days==null)delete ev.fuDays;else{ev.fuDays=days;ev.fuBy=S.me.teacher||S.me.user;ev.fuTs=Date.now();}
+  if(await save(K.events,S.events)){logAct('משך מעקב ברמזור',(studentById(ev.sid)||{}).name||'');toast(days===0?'המעקב הסתיים':'משך המעקב עודכן');render();return;}
+  if(prev==null)delete ev.fuDays;else ev.fuDays=prev;render();
 }
 document.addEventListener('submit',async e=>{
   const form=e.target.closest('[data-lt-repair]');
@@ -8833,7 +8893,7 @@ function ltCardBlock(sid,last){
       '<p class="note" style="margin:6px 0">נספרים אירועים מ־'+shortDate(from)+' עד היום ('+P.days+' ימים קלנדריים לכל היותר). צבע לפי ניקוד: '+P.levels.map((l,k)=>esc(l.n)+' מ־'+l.from).join(' · ')+'.</p>'+
       (L.evs.length?L.evs.map(e=>{const p=ltPts(e,P),pos=e.kind==='pos';
       return '<div class="lt-ev"><span>'+esc((e.typeName||'אירוע')+evLvTxt(e))+(L.start&&!pos&&P.climate.kinds[e.type]?' <b>במעקב נפרד</b>':P.red[e.type]&&!pos?' <b class="lt-red">קו אדום</b>':'')+(dup[e.id]?' <span class="tag" data-s="late" title="אותו סוג, יום ושיעור — מדווחים שונים">ייתכן כפול</span>':'')+'</span><span class="note">'+shortDate(e.date)+'</span><b style="color:'+(pos?'var(--tag-g-ink,#13843A)':'var(--tag-r-ink,#C2272C)')+'" dir="ltr">'+(L.start&&!pos&&P.climate.kinds[e.type]?'—':(pos?'+':'−')+p)+'</b></div>';}).join('')+
-      '<p class="note" style="margin:6px 0 0">לשיפור '+L.neg+' נק׳ − קיזוז שבח '+L.offset+' (כל '+P.posPer+' נק׳ שבח = נקודה, עד '+P.posCap+'; היו '+L.pos+' נק׳ שבח'+(L.start?' · מקזזים רק באותה קבוצת קיזוז':'')+') = '+L.score+(L.redLine?'. יש אירוע "קו אדום" בתקופה — הצבע הרביעי בלי קשר לניקוד.':'')+'</p>'+
+      '<p class="note" style="margin:6px 0 0">לשיפור '+L.neg+' נק׳ − קיזוז שבח '+L.offset+' (כל '+P.posPer+' נק׳ שבח = נקודה, עד '+P.posCap+'; היו '+L.pos+' נק׳ שבח'+(L.start?' · שבח בקבוצת קיזוז מקזז רק את אותה קבוצה; שאר השבחים מקזזים את שאר האירועים':'')+') = '+L.score+(L.redLine?'. יש אירוע "קו אדום" בתקופה — הצבע הרביעי בלי קשר לניקוד.':'')+'</p>'+
       (Object.keys(dup).length?'<p class="note" style="margin:4px 0 0">"ייתכן כפול" — ייתכן שאותו מקרה דווח על ידי שני מורים. החישוב לא שונה; אם זה כפול, מחקו אחד מהם במסך האירועים.</p>':'')
       :'<p class="note">אין אירועים בתקופה הזו.</p>')+'</details>'+
     '<div class="lt-wins"><span class="note">הצלחות אחרונות (דיווחי שבח)</span>'+(wins.length?wins.map(e=>'<span class="lt-win">'+esc(e.typeName||'שבח')+(e.note?' — '+esc(e.note.slice(0,60)):'')+' <span class="note">'+shortDate(e.date)+'</span></span>').join(''):'<span class="note">עדיין לא דווחו הצלחות.</span>')+'</div>'+ltShareBlock(sid);
@@ -8864,7 +8924,7 @@ function ltSettingsCard(){
       '<label class="row">צבע מינימלי במעקב '+colors('lt-'+k+'-color',C[k+'Color'])+'</label>'+
       field('lt-goal-'+i,'הצעת יעד לתלמיד',C.goals[i])+'</div>').join('')+
     C.steps.map((step,i)=>field('lt-step-'+i,'תגובה באירוע פיזי '+(i===3?'רביעי ואילך':i+1),step)).join('')+'</div>'+
-    '<h4 class="lt-h">4. נקודות, קיזוז ומעקב לכל סוג אירוע</h4><p class="note" style="margin:0 0 8px">נקודות ריקות משתמשות בברירת המחדל. מתאריך ההשקה, קיזוז ניתן רק בתוך קבוצה בעלת שם זהה לאחר הדיווח לשיפור. סוגי מעקב מיוחדים מחושבים לפי ימי נוכחות.</p>'+
+    '<h4 class="lt-h">4. נקודות, קיזוז ומעקב לכל סוג אירוע</h4><p class="note" style="margin:0 0 8px">נקודות ריקות משתמשות בברירת המחדל. מתאריך ההשקה, סוג שיש לו קבוצת קיזוז מתקזז רק בתוך הקבוצה (לאחר הדיווח לשיפור); שבחים שאינם בקבוצה מקזזים את שאר האירועים לשיפור. סוגי מעקב מיוחדים מחושבים לפי ימי נוכחות (בשיעורים או ביומית), והמחנך יכול לקבוע לכל תלמיד משך מעקב אחר.</p>'+
     '<div class="scroll"><table class="lt-tb"><thead><tr><th>סוג</th><th>לשבח / לשיפור</th><th>נקודות</th><th>קו אדום</th><th>קבוצת קיזוז</th><th>מעקב</th></tr></thead><tbody>'+
       evTypes().map(t=>'<tr><td>'+esc(t.name)+'</td><td><span class="tag" data-s="'+(t.kind==='pos'?'present':'absent')+'">'+(t.kind==='pos'?'לשבח':'לשיפור')+'</span></td>'+
         '<td>'+(evLeveled(t)?[1,2,3].map(n=>'<label class="lt-lvl">רמה '+n+' <input class="inp lt-n" type="number" min="0" max="20" data-ltl="'+t.id+'" data-n="'+n+'" value="'+(((P.wl[t.id]||[])[n-1])!=null?P.wl[t.id][n-1]:'')+'" placeholder="'+n+'"></label>').join(''):
@@ -10202,7 +10262,7 @@ function render(){
   if(S.legacy&&isAdmin())warn+='<div class="warn">צריך לעדכן את חוקי האבטחה ב-Firebase כדי להפעיל את ההפרדה המלאה בין המורים. עד אז המערכת עובדת במצב הקודם.</div>';
   if(window.claude&&!DB)warn+='<div class="warn">אין חיבור למאגר הנתונים המשותף, ולכן שינויים יישמרו רק במכשיר הזה. נסו לרענן את הדף.</div>';
   if(S.me.mustChange)warn+='<div class="warn">הסיסמה שלך היא עדיין ברירת המחדל. '+(isAdmin()?'החליפו אותה בהגדרות ← משתמשים.':'בקשו מהמנהל להחליף אותה.')+'</div>';
-  document.getElementById('main').innerHTML=warn+v();
+  document.getElementById('main').innerHTML=warn+ltBanner()+v();
   paintMobile();syncHistory();decorateDates();dmPaint();chatPaint();
   if(S.tab==='daylog'&&isAdmin())dlRefreshRead();
   if(S.inst&&isAdmin())syncMembers();
@@ -10486,6 +10546,9 @@ document.getElementById('main').addEventListener('click',async function(e){
     await save(K.events,S.events);toast('סומן שהשיעור לא התקיים');return render();}
   if(a==='pv-del'){const p=(S.pv||[]).find(x=>x.id===id);if(!p)return;S.pv=S.pv.filter(x=>x.id!==id);await save(K.events,S.events);render();
     undoToast('הדיווח נמחק',async()=>{S.pv=S.pv.concat([p]);await save(K.events,S.events);render();});return;}
+  if(a==='lt-fu-def'){const ev=S.events.find(x=>x.id===id);if(ev&&canHandle(ev))await ltSetFu(ev,null);return;}
+  if(a==='lt-bn-x'){try{localStorage.setItem('tt-lt-bn',el.dataset.sig||'');}catch(e){}return render();}
+  if(a==='lt-bn-t'){S.ltBnOpen=!S.ltBnOpen;return render();}
   if(a==='lt-stu'){S.ltStu=id;S.tab='light';S.ltMsg=null;window.scrollTo(0,0);return render();}
   if(a==='lt-back'){S.ltStu=null;S.ltPres=false;return render();}
   if(a==='lt-pres'){S.ltPres=!S.ltPres;return render();}
