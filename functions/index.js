@@ -4,6 +4,7 @@ const { defineSecret, defineString } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const { analyze } = require('./core');
 const { summarize } = require('./summary');
+const { REGION } = require('./region');
 
 admin.initializeApp();
 const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
@@ -12,7 +13,7 @@ const ASSIST_UIDS = defineString('ASSIST_UIDS', { default: 'OPqeXR8eV9fR5Js5TmaE
 const AI_MODEL = defineString('AI_MODEL', { default: 'claude-sonnet-5-5' });
 
 exports.assistAnalyze = onCall({
-  region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 300,
+  region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 300,
   memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
@@ -34,7 +35,7 @@ exports.assistAnalyze = onCall({
 
 // סיכום תלמיד להורים: אותו מפתח, אותה רשימת משתמשים מורשים ואותו מודל; מכסה נפרדת.
 exports.studentSummary = onCall({
-  region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
+  region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
   memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
@@ -57,7 +58,7 @@ exports.studentSummary = onCall({
 // עוזר צ'אט למנהל: אותו מפתח, אותה רשימת משתמשים מורשים ואותו מודל; מכסה נפרדת. ראו chat.js
 const { chat } = require('./chat');
 exports.assistChat = onCall({
-  region: 'europe-west1', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
+  region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 120,
   memory: '256MiB', cpu: 1, maxInstances: 2, concurrency: 4
 }, async (request) => {
   const db = admin.firestore();
@@ -82,7 +83,7 @@ exports.assistChat = onCall({
 const { clock } = require('./clock');
 const crypto = require('crypto');
 exports.clockPunch = onCall({
-  region: 'europe-west1', timeoutSeconds: 20, memory: '256MiB', cpu: 1, maxInstances: 3, concurrency: 20
+  region: REGION, timeoutSeconds: 20, memory: '256MiB', cpu: 1, maxInstances: 3, concurrency: 20
 }, async (request) => {
   const db = admin.firestore();
   try {

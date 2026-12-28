@@ -86,7 +86,7 @@ label.rem input{width:20px;height:20px}
    הוא שולח לשרת (clockPunch) רק קוד מוסד, קוד נוכחות ופעולה, ומקבל בחזרה את שם העובד וההחתמות שלו מהיום. */
 const FB_CONFIG={apiKey:"AIzaSyC1T3SBl84VJ9iMhXTgxpO2N0Vcw5VJpdk",authDomain:"nihul-mosad.firebaseapp.com",projectId:"nihul-mosad",
   storageBucket:"nihul-mosad.firebasestorage.app",messagingSenderId:"930039998457",appId:"1:930039998457:web:8d22bbc56c2feec9b2ff28"};
-const FN_REGION='europe-west1';
+const FN_REGION=FB_CONFIG.projectId==='nihul-mosad'?'europe-west1':'me-west1';
 const REASONS=['מחלה','חופשה','מילואים','אירוע משפחתי','השתלמות','אחר'];
 const qs=new URLSearchParams(location.search);
 const INST=String(qs.get('i')||qs.get('inst')||'').trim().toLowerCase();
