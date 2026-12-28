@@ -2129,6 +2129,10 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 .lt-bn{background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid #E0A030;border-radius:12px;padding:10px 14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,27,52,.06)}
 .lt-bn-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lt-bn-w{background:#FBEBD9;color:#8A4B0B;border-radius:20px;padding:1px 10px;font-weight:700;font-size:13px}.lt-bn-g{background:#E4F0E9;color:#1E6B3C;border-radius:20px;padding:1px 10px;font-weight:700;font-size:13px}
 .lt-bn-s{margin-top:10px}.lt-bn-s h4{margin:0 0 6px;font-size:14px}.lt-bn-r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--surface2)}
+.lt-bn-k{border-top:1px solid var(--surface2);padding:8px 0}.lt-bn-kh{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}.lt-bn-kh>div:first-child{flex:1 1 260px;min-width:0}
+.lt-bn-why{font-size:13.5px;color:var(--muted);margin-top:2px}.lt-bn-evs{background:var(--surface2);border-radius:10px;padding:8px 12px;margin-top:8px}
+.lt-bn-e{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.lt-bn-e input{width:20px;height:20px;flex:none;margin:1px 0 0}.lt-bn-e.done{cursor:default;color:var(--muted)}
+.lt-bn-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.lt-bn-f .inp{flex:1 1 180px;min-width:0}
 .lt-bn-chips{display:flex;flex-wrap:wrap;gap:6px}.lt-fu{margin:4px 0 8px}
 .tt-sw{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-4px 0 12px}.tt-sw p{margin:6px 0 0}
 .tt-qt{width:auto;max-width:170px;padding:4px 8px;font-size:13px}
@@ -2972,7 +2976,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=96;
+const APP_VER=97;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8811,21 +8815,68 @@ function ltBannerData(){
   }
   return {wait,back:LT_BN.back.filter(x=>studentById(x.s.id))};
 }
+/* v97: למה התלמיד עדיין בצבע הזה — כל הסיבות שקובעות את הצבע עכשיו */
+function ltWhy(L,P){
+  if(!L.i)return [];
+  const why=[];
+  if(L.redLine)why.push('אירוע "קו אדום" ('+(L.redLine.typeName||'אירוע')+', '+shortDate(L.redLine.date)+')');
+  L.follow.filter(f=>f.active).forEach(f=>{
+    const n=f.history.filter(e=>!e.handled).length,vio=f.kind==='violence';
+    why.push(!f.handled&&n?(n===1?'אירוע אלימות אחד עדיין לא סומן "טופל"':n+' אירועי אלימות עדיין לא סומנו "טופל"')+(f.required?', ואחרי הטיפול נדרשים '+f.required+' ימי נוכחות':''):
+      'במעקב '+(vio?'אלימות':'שפה לא נקייה')+': '+Math.min(f.days,f.required)+' מתוך '+f.required+' ימי נוכחות');
+  });
+  if(ltLevel(L.score,P)>0)why.push('נצברו '+L.score+' נקודות ב־'+P.days+' הימים האחרונים');
+  return why;
+}
+/* v97: שורה אחת לכל תלמיד במקום שורה לכל אירוע. הצבע החמור ראשון */
+function ltBannerKids(wait,P){
+  const by=new Map();
+  wait.forEach(e=>{if(!by.has(e.sid))by.set(e.sid,{sid:e.sid,evs:[]});by.get(e.sid).evs.push(e);});
+  return Array.from(by.values()).map(k=>Object.assign(k,{L:autoLight(k.sid,P)})).sort((a,b)=>b.L.i-a.L.i||b.evs[0].date.localeCompare(a.evs[0].date));
+}
+function ltBannerKid(k,P){
+  const s=studentById(k.sid)||{name:k.evs[0].sname||'',cls:k.evs[0].cls},why=ltWhy(k.L,P),on=S.ltBnKid===k.sid,n=k.evs.length;
+  const kn=e=>P.climate.kinds[e.type]==='violence'?'אלימות פיזית':'שפה לא נקייה';
+  const line=e=>'<span><b>'+esc(kn(e))+esc(evLvTxt(e))+'</b> · '+esc(shortDate(e.date))+(e.time?' · '+esc(e.time):'')+(e.by?' · דיווח: '+esc(e.by):'')+(e.note?'<br>'+esc(e.note):'');
+  let h='<div class="lt-bn-k" data-kid="'+esc(k.sid)+'"><div class="lt-bn-kh"><div><button class="link" data-act="lt-stu" data-id="'+esc(k.sid)+'"><b>'+esc(s.name)+'</b></button> <span class="note">'+esc(s.cls||'')+'</span> '+ltBadge(k.L)+
+      '<div class="lt-bn-why">'+(why.length?'<b>למה עדיין '+esc(k.L.lv.n)+':</b> '+esc(why.join(' · ')):'הצבע כבר '+esc(k.L.lv.n)+'. נשאר רק לסמן מה טופל.')+'</div></div>'+
+    '<button class="btn sm" data-act="lt-bn-k" data-id="'+esc(k.sid)+'" aria-expanded="'+on+'">'+(on?'סגירה':(n===1?'אירוע אחד לטיפול':n+' אירועים לטיפול'))+(on?' ▴':' ▾')+'</button></div>';
+  if(on){
+    const sel=S.ltBnSel||[],cnt=k.evs.filter(e=>sel.indexOf(e.id)>-1).length,start=ltLaunch(P.climate,iso(new Date()))||daysAgo(30);
+    const done=(S.events||[]).filter(e=>e.sid===k.sid&&e.kind==='neg'&&P.climate.kinds[e.type]&&e.handled&&e.date>=start).sort((a,b)=>b.date.localeCompare(a.date));
+    h+='<div class="lt-bn-evs"><div class="note">סמנו את האירועים שטופלו:</div>'+
+      k.evs.map(e=>'<label class="lt-bn-e"><input type="checkbox" data-act="lt-bn-c" data-id="'+esc(e.id)+'"'+(sel.indexOf(e.id)>-1?' checked':'')+'>'+line(e)+'</span></label>').join('')+
+      done.map(e=>'<div class="lt-bn-e done"><span aria-hidden="true">✓</span>'+line(e)+'<br>טופל'+(e.hby?' ע״י '+esc(e.hby):'')+(e.hnote?': '+esc(e.hnote):'')+'</span></div>').join('')+
+      '<div class="lt-bn-f"><input class="inp" id="lt-bn-note" maxlength="300" aria-label="מה נעשה" placeholder="מה נעשה? (לא חובה)" value="'+esc(S.ltBnNote||'')+'">'+
+        (n>1?'<button class="btn sm" data-v="ghost" data-act="lt-bn-all" data-id="'+esc(k.sid)+'">בחירת הכול</button>':'')+
+        '<button class="btn sm" data-v="primary" data-act="lt-bn-done" data-id="'+esc(k.sid)+'"'+(cnt?'':' disabled')+'>סימון כ"טופל" ('+cnt+')</button></div></div>';
+  }
+  return h+'</div>';
+}
+document.addEventListener('input',e=>{if(e.target.id==='lt-bn-note')S.ltBnNote=e.target.value;});
+async function ltBannerDone(sid){
+  const sel=S.ltBnSel||[],evs=(S.events||[]).filter(e=>e.sid===sid&&sel.indexOf(e.id)>-1&&!e.handled&&canHandle(e));if(!evs.length)return;
+  const ids=evs.map(e=>e.id),note=(S.ltBnNote||'').trim();
+  const clear=()=>S.events.forEach(e=>{if(ids.indexOf(e.id)>-1){delete e.handled;delete e.hnote;delete e.hby;delete e.hts;}});
+  evs.forEach(e=>{e.handled=true;e.hnote=note;e.hby=S.me.teacher||S.me.user;e.hts=Date.now();});
+  if(!await save(K.events,S.events)){clear();return render();}
+  S.ltBnSel=[];S.ltBnNote='';
+  const P=ltPolicy(),L=autoLight(sid,P),why=ltWhy(L,P);
+  logAct('אירוע טופל',((studentById(sid)||{}).name||'')+(ids.length>1?' ('+ids.length+' אירועים)':''));render();
+  undoToast((ids.length===1?'האירוע סומן כטופל':ids.length+' אירועים סומנו כטופלו')+' · הצבע: '+L.lv.n+(why.length?' — '+why.join(' · '):''),async()=>{clear();await save(K.events,S.events);render();});
+}
 function ltBanner(){
   if(S.tab==='light'&&S.ltPres)return '';
   const D=ltBannerData();if(!D||(!D.wait.length&&!D.back.length))return '';
   const sig=D.wait.map(e=>e.id).concat(D.back.map(x=>x.s.id+x.d)).join(',');
   let seen='';try{seen=localStorage.getItem('tt-lt-bn')||'';}catch(e){}
   if(seen===sig&&S.tab!=='light')return '';
-  const kn=e=>ltPolicy().climate.kinds[e.type]==='violence'?'אלימות פיזית':'שפה לא נקייה';
-  const open=S.ltBnOpen!==false,max=open?50:4;
-  return '<section class="lt-bn noprint" role="status" aria-label="התראות רמזור"><div class="lt-bn-h"><b>🚦 רמזור</b>'+
-      (D.wait.length?'<span class="lt-bn-w">'+D.wait.length+' ממתינים לטיפול</span>':'')+(D.back.length?'<span class="lt-bn-g">'+D.back.length+' חזרו לירוק</span>':'')+
+  const P=ltPolicy(),kids=ltBannerKids(D.wait,P),open=S.ltBnOpen!==false,max=open?50:4;
+  return '<section class="lt-bn noprint" role="region" aria-label="התראות רמזור"><div class="lt-bn-h"><b>🚦 רמזור</b>'+
+      (kids.length?'<span class="lt-bn-w">'+(kids.length===1?'תלמיד אחד ממתין':kids.length+' תלמידים ממתינים')+' לטיפול</span>':'')+(D.back.length?'<span class="lt-bn-g">'+D.back.length+' חזרו לירוק</span>':'')+
       '<span style="flex:1"></span><button class="btn sm" data-v="ghost" data-act="lt-bn-x" data-sig="'+esc(sig)+'">הסתרה</button></div>'+
-    (D.wait.length?'<div class="lt-bn-s"><h4>ממתינים לטיפול — שפה לא נקייה / אלימות</h4>'+D.wait.slice(0,max).map(e=>{const s=studentById(e.sid)||{name:e.sname||''};
-      return '<div class="lt-bn-r"><span><b>'+esc(s.name)+'</b> · '+esc(e.cls||'')+' · '+esc(kn(e))+' · '+esc(shortDate(e.date))+'</span><span class="row" style="gap:4px">'+
-        '<button class="btn sm" data-v="primary" data-act="ev-handle" data-id="'+esc(e.id)+'">סימון "טופל"</button><button class="btn sm" data-act="lt-stu" data-id="'+esc(e.sid)+'">לרמזור של התלמיד</button></span></div>';}).join('')+
-      (D.wait.length>max?'<button class="btn sm" data-v="ghost" data-act="lt-bn-t">הצגת כולם ('+D.wait.length+')</button>':'')+'</div>':'')+
+    (kids.length?'<div class="lt-bn-s"><h4>ממתינים לטיפול — שפה לא נקייה / אלימות</h4>'+kids.slice(0,max).map(k=>ltBannerKid(k,P)).join('')+
+      (kids.length>max?'<button class="btn sm" data-v="ghost" data-act="lt-bn-t">הצגת כולם ('+kids.length+')</button>':'')+'</div>':'')+
     (D.back.length?'<div class="lt-bn-s"><h4>חזרו לירוק בשבוע האחרון 🟢</h4><div class="lt-bn-chips">'+D.back.map(x=>
       '<button class="chip" data-act="lt-stu" data-id="'+esc(x.s.id)+'">'+esc(x.s.name)+' · '+esc(x.s.cls)+' · מ־'+esc(shortDate(x.d))+'</button>').join('')+'</div></div>':'')+
   '</section>';
@@ -8861,9 +8912,8 @@ document.addEventListener('submit',async e=>{
 async function ltSetFu(ev,days){
   const prev=ev.fuDays;if(days==null)delete ev.fuDays;else{ev.fuDays=days;ev.fuBy=S.me.teacher||S.me.user;ev.fuTs=Date.now();}
   if(await save(K.events,S.events)){logAct('משך מעקב ברמזור',(studentById(ev.sid)||{}).name||'');
-    const P=ltPolicy(),L=autoLight(ev.sid,P);let why='';
-    if(L.i>0){why=L.redLine?'יש אירוע "קו אדום" ב־'+P.days+' הימים האחרונים':L.follow.some(f=>f.active)?'יש מעקב נוסף פתוח ('+L.follow.filter(f=>f.active).map(f=>f.kind==='violence'?'אלימות':'שפה').join(', ')+')':'יש לו '+L.score+' נקודות ב־'+P.days+' הימים האחרונים';}
-    toast((days===0?'המעקב הסתיים':'משך המעקב עודכן')+(why?' · הצבע נשאר '+L.lv.n+' כי '+why:''));render();return;}
+    const P=ltPolicy(),L=autoLight(ev.sid,P),why=ltWhy(L,P).join(' · ');
+    toast((days===0?'המעקב הסתיים':'משך המעקב עודכן')+(why?' · הצבע נשאר '+L.lv.n+' כי: '+why:''));render();return;}
   if(prev==null)delete ev.fuDays;else ev.fuDays=prev;render();
 }
 document.addEventListener('submit',async e=>{
@@ -10554,6 +10604,11 @@ document.getElementById('main').addEventListener('click',async function(e){
     undoToast('הדיווח נמחק',async()=>{S.pv=S.pv.concat([p]);await save(K.events,S.events);render();});return;}
   if(a==='lt-fu-def'){const ev=S.events.find(x=>x.id===id);if(ev&&canHandle(ev))await ltSetFu(ev,null);return;}
   if(a==='lt-bn-x'){try{localStorage.setItem('tt-lt-bn',el.dataset.sig||'');}catch(e){}return render();}
+  if(a==='lt-bn-k'){S.ltBnKid=S.ltBnKid===id?null:id;S.ltBnSel=[];S.ltBnNote='';return render();}
+  if(a==='lt-bn-c'){const l=(S.ltBnSel||[]).filter(x=>x!==id);if(el.checked)l.push(id);S.ltBnSel=l;
+    const b=el.closest('.lt-bn-k').querySelector('[data-act="lt-bn-done"]');b.disabled=!l.length;b.textContent='סימון כ"טופל" ('+l.length+')';return;}
+  if(a==='lt-bn-all'){const D=ltBannerData();S.ltBnSel=D?D.wait.filter(e=>e.sid===id).map(e=>e.id):[];return render();}
+  if(a==='lt-bn-done'){el.disabled=true;return ltBannerDone(id);}
   if(a==='lt-bn-t'){S.ltBnOpen=!S.ltBnOpen;return render();}
   if(a==='lt-stu'){S.ltStu=id;S.tab='light';S.ltMsg=null;window.scrollTo(0,0);return render();}
   if(a==='lt-back'){S.ltStu=null;S.ltPres=false;return render();}

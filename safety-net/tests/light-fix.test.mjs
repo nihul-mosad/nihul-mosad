@@ -66,7 +66,7 @@ test('באנר: ממתינים לטיפול וחזרו לירוק; "טופל" מ
   const ids = await page.evaluate(setup);
   await page.evaluate(() => {
     const st = S.students.filter(x => x.cls === S.config.classes[0]);
-    __add(st[0], 'e6', 2);                                        // אלימות — ממתין לטיפול
+    __add(st[0], 'e6', 2); __add(st[0], 'e6', 4);                                        // אלימות — ממתין לטיפול
     __add(st[1], 'e4', 9); for (const k of [8, 7, 6, 5, 4]) __present(st[1], k); // שפה: סיים מעקב לפני 3 ימים
     const other = { id: 'zz-other', name: 'תלמיד אחר', cls: S.config.classes[1] };
     __add(other, 'e6', 1);                                         // כיתה אחרת — לא אצל המחנך
@@ -74,14 +74,36 @@ test('באנר: ממתינים לטיפול וחזרו לירוק; "טופל" מ
   });
   await page.waitForSelector('.lt-bn');
   const t = await page.textContent('.lt-bn');
-  assert.match(t, /2 ממתינים לטיפול/, 'אלימות + שפה מהכיתה שלו בלבד (לא מהכיתה האחרת)'); assert.match(t, /אלימות פיזית/);
+  assert.match(t, /2 תלמידים ממתינים לטיפול/, 'שורה לכל תלמיד, מהכיתה שלו בלבד');
+  assert.equal(await page.locator('.lt-bn-k').count(), 2, 'שני אירועים של אותו תלמיד = שורה אחת');
+  const kid = '.lt-bn-k[data-kid="' + ids[0] + '"] ';
+  assert.match(await page.textContent(kid + '.lt-bn-why'), /למה עדיין כתום.*2 אירועי אלימות עדיין לא סומנו/);
   assert.match(t, /חזרו לירוק בשבוע האחרון/);
   const back = await page.evaluate(() => ltBannerData().back.map(x => x.s.id));
   assert.deepEqual(back, [ids[1]]);
-  await page.click('.lt-bn [data-act="ev-handle"]');
-  await page.waitForFunction(() => /1 ממתינים לטיפול/.test(document.querySelector('.lt-bn').textContent));
-  await page.click('.lt-bn [data-act="ev-handle"]');
-  await page.waitForFunction(() => !/ממתינים לטיפול/.test((document.querySelector('.lt-bn') || {}).textContent || ''));
+  // פותחים את האירועים ובוחרים רק אחד
+  await page.click(kid + '[data-act="lt-bn-k"]');
+  assert.equal(await page.locator(kid + 'input[type="checkbox"]').count(), 2);
+  assert.ok(await page.isDisabled(kid + '[data-act="lt-bn-done"]'));
+  await page.locator(kid + 'input[type="checkbox"]').first().check();
+  await page.fill('#lt-bn-note', 'שיחה עם ההורים');
+  await page.evaluate(() => render());                              // רענון באמצע לא מוחק את הבחירה
+  assert.ok(await page.locator(kid + 'input[type="checkbox"]').first().isChecked());
+  assert.equal(await page.inputValue('#lt-bn-note'), 'שיחה עם ההורים');
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.click(kid + '[data-act="lt-bn-done"]');
+  await page.waitForFunction(k => /אירוע אלימות אחד עדיין לא סומן/.test(document.querySelector(k).textContent), kid + '.lt-bn-why');
+  const saved = await page.evaluate(id => S.events.filter(e => e.sid === id).map(e => [!!e.handled, e.hnote || '']), ids[0]);
+  assert.deepEqual(saved.sort(), [[false, ''], [true, 'שיחה עם ההורים']]);
+  // השני — התלמיד יורד מהבאנר; ביטול מחזיר אותו
+  await page.locator(kid + 'input[type="checkbox"]').check();
+  await page.click(kid + '[data-act="lt-bn-done"]');
+  await page.waitForFunction(k => !document.querySelector(k), kid + '.lt-bn-why');
+  await page.locator('#toast button').click();
+  await page.waitForSelector(kid + '.lt-bn-why');
+  // שמירה שנכשלה לא מסמנת טופל
+  const bad = await page.evaluate(async id => { const o = save; save = async () => false; S.ltBnSel = S.events.filter(e => e.sid === id && !e.handled).map(e => e.id); await ltBannerDone(id); save = o; return S.events.filter(e => e.sid === id && !e.handled).length; }, ids[0]);
+  assert.equal(bad, 1);
   await page.click('[data-act="lt-bn-x"]');
   assert.equal(await page.$('.lt-bn'), null, 'הוסתר');
   assert.deepEqual(page.errors, []);
