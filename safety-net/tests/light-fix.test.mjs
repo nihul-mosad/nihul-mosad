@@ -104,3 +104,22 @@ test('כרטיס התלמיד: המחנך קובע משך מעקב (כולל ס�
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('סיום המעקב עכשיו מסיים גם מעקב אלימות שלא סומן טופל; הנקודות עדיין קובעות; אפשר לבטל', async () => {
+  const page = await newPage(browser, { width: 1366, height: 900 });
+  await login(page, server.url, 'teacherA');
+  await page.evaluate(setup);
+  const id = await page.evaluate(async () => { const s = S.students.filter(x => x.cls === S.config.classes[0])[0]; __add(s, 'e6', 2); await save(K.events, S.events); S.cardId = s.id; S.tab = 'card'; render(); return s.id; });
+  assert.equal(await page.evaluate(id => autoLight(id).i, id), 2, 'כתום');
+  await page.selectOption('[data-lt-fu] select', '0');
+  await page.click('[data-lt-fu] button[type="submit"]');
+  await page.waitForFunction(id => autoLight(id).i === 0, id);
+  assert.match(await page.textContent('.lt-climate'), /הסתיים בהחלטת המחנך/);
+  await page.click('.lt-climate [data-act="lt-fu-def"]');
+  await page.waitForFunction(id => autoLight(id).i === 2, id);
+  // נקודות: מעקב שהסתיים לא מוחק נקודות רגילות
+  const r = await page.evaluate(id => { const s = studentById(id); for (const k of [3, 2, 1]) __add(s, 'e5', k); const e = S.events.find(x => x.type === 'e6'); e.fuDays = 0; const L = autoLight(id); return [L.i, L.score]; }, id);
+  assert.ok(r[0] >= 1 && r[1] >= 4, 'הצבע נקבע לפי הנקודות');
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
