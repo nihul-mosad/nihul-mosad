@@ -159,3 +159,37 @@ test('גרסאות: מורה לא רואה את הבורר ואת הטיוטות
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
+
+test('גרסאות: כפתור "שינוי שמות המקצועות לפי דרישות הליבה" — רק בטיוטה, רק המקצוע משתנה, תפילה וקודש נוסף נשארים, אפשר לבטל', async () => {
+  const page = await newPage(browser);
+  await login(page, server.url, 'admin');
+  const before = await ttDoc(page);
+  await openSched(page);
+  assert.equal(await page.$('.ttv-bar [data-act="ttv-core-names"]'), null, 'הכפתור מופיע במערכת הפעילה');
+  await page.click('[data-act="ttv-dup"]'); await waitOpen(page, true);
+  const S0 = ['חומש','גמרא','משנה','הלכה','נביא','פרשת שבוע','שפה','סיפו','חשבון','הנדסה','מדעים','אומנות','ספורט','סדר ניגונים','כישורי חיים','אנגלית','תפילה','חסידות','שיחת הרבי','סיפור חסידי','נרות להאיר',"צבאות ד'",'זהב'];
+  await page.evaluate(S0 => { const base = TTL()[0]; ttSetL(S0.map((s, i) => Object.assign({}, base, { id: 'r' + i, subject: s, day: i % 5, period: 1 + (i % 6), teacher: 'מורה ' + i }))); return ttSaveL(); }, S0);
+  await page.click('.ttv-bar [data-act="ttv-core-names"]');
+  await settle(page); await page.waitForFunction(() => SAVE_PENDING === 0);
+  const got = await page.evaluate(() => Object.fromEntries(TTL().map(l => [l.id, l.subject])));
+  const want = { 'חומש': 'תנ"ך ותושב"ע', 'גמרא': 'תנ"ך ותושב"ע', 'משנה': 'תנ"ך ותושב"ע', 'הלכה': 'תנ"ך ותושב"ע', 'נביא': 'תנ"ך ותושב"ע', 'פרשת שבוע': 'תנ"ך ותושב"ע',
+    'שפה': 'עברית', 'סיפו': 'עברית', 'חשבון': 'מתמטיקה', 'הנדסה': 'מתמטיקה', 'מדעים': 'טבע ומדעים', 'אומנות': 'אמנות וחינוך גופני', 'ספורט': 'אמנות וחינוך גופני',
+    'סדר ניגונים': 'אמנות וחינוך גופני', 'כישורי חיים': 'לימודי החברה', 'אנגלית': 'אנגלית', 'תפילה': 'תפילה', 'חסידות': 'חסידות', 'שיחת הרבי': 'שיחת הרבי',
+    'סיפור חסידי': 'סיפור חסידי', 'נרות להאיר': 'נרות להאיר', "צבאות ד'": "צבאות ד'", 'זהב': 'זהב' };
+  S0.forEach((s, i) => assert.equal(got['r' + i], want[s], s));
+  const one = await page.evaluate(() => TTL().find(l => l.id === 'r8'));
+  assert.equal(one.teacher, 'מורה 8'); assert.equal(one.day, 3); assert.equal(one.period, 3);
+  const vid = await page.evaluate(() => TTV.cur);
+  assert.equal((await serverDoc(page, 'insts/demo/store/ttv_' + vid)).lessons.find(l => l.id === 'r8').subject, 'מתמטיקה');
+  assert.equal(await ttDoc(page), before, 'המערכת הפעילה השתנתה');
+  // ביטול
+  await page.click('#toast .undo');
+  await settle(page); await page.waitForFunction(() => SAVE_PENDING === 0);
+  assert.equal(await page.evaluate(() => TTL().find(l => l.id === 'r8').subject), 'חשבון');
+  // בארכיון — חסום
+  await page.evaluate(() => { TTV.doc.status = 'archive'; render(); });
+  await page.evaluate(() => ttvAction('ttv-core-names'));
+  assert.equal(await page.evaluate(() => TTL().find(l => l.id === 'r8').subject), 'חשבון');
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
