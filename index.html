@@ -7161,7 +7161,7 @@ async function acCancelPack(pid){
 /* ---------- ניתוח אוטומטי דרך השרת (Claude API) ----------
    החבילה נבנית כאן בדיוק כמו בהעתקה-הדבקה (עם הסתרת שמות ופרטים), נשלחת לפונקציה assistAnalyze בשרת,
    שמחזיקה את מפתח ה-API (המפתח לעולם לא מגיע לדפדפן), והתוצאה עוברת את אותה בדיקה ואותה תיבת אישורים. */
-const AC_FN_REGION='europe-west1';
+const AC_FN_REGION=FB_CONFIG.projectId==='nihul-mosad'?'europe-west1':'me-west1';
 function loadFnSDK(){
   return new Promise(function(res,rej){
     if(firebase.functions)return res();

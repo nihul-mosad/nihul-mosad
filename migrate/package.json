@@ -1,0 +1,11 @@
+{
+  "name": "nihul-mosad-migrate",
+  "private": true,
+  "type": "module",
+  "description": "כלי מעבר חד-פעמי: העתקת הנתונים לפרויקט חדש בתל אביב והשוואה",
+  "scripts": {
+    "test:config": "node --test tests/config.test.mjs",
+    "test": "firebase emulators:exec --project demo-src --only firestore \"node --test tests/copy.test.mjs\""
+  },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}
