@@ -2972,7 +2972,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=95;
+const APP_VER=96;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -8754,7 +8754,8 @@ function ltFollowUp(sid,C,events,today){
       });
     }
     return {kind,last,history,count:history.length,required,own,days:present.size,handled,
-      active:!!last&&(!handled||present.size<required),level:C[kind+'Color']};
+      /* v96: "סיום המעקב עכשיו" (0) של המחנך מסיים את המעקב גם אם אירועי אלימות עוד לא סומנו טופל (הם נשארים בבאנר) */
+      active:!!last&&own!==0&&(!handled||present.size<required),level:C[kind+'Color']};
   });
 }
 function autoLight(sid,P,asOf){
@@ -8848,7 +8849,9 @@ function ltClimateBlock(sid,L,P){
           '<button class="btn sm" type="submit">עדכון</button>'+(f.own!=null?'<button class="btn sm" data-v="ghost" type="button" data-act="lt-fu-def" data-id="'+esc(f.last.id)+'">חזרה לברירת המחדל ('+P.climate[f.kind+'Days']+')</button>':'<span class="note">ברירת מחדל: '+P.climate[f.kind+'Days']+'</span>')+'</form>':'')+
         (canHandle(f.last)?'<form class="row noprint" data-lt-repair="'+esc(f.last.id)+'"><label>יעד אישי <input class="inp" name="goal" required maxlength="160" value="'+esc(goal)+'"></label>'+
           '<label>מועד בדיקה <input class="inp" type="date" name="check" required value="'+esc(f.last.repairCheck||'')+'"></label><button class="btn sm" type="submit">שמירת דרך לתיקון</button></form>':'');
-    }).join(''):'')+'</div>';
+    }).join(''):'')+
+    L.follow.filter(f=>f.last&&f.own===0).map(f=>'<p class="note">המעקב על '+(f.kind==='violence'?'אלימות פיזית':'שפה לא נקייה')+' הסתיים בהחלטת המחנך'+(f.last.fuBy?' ('+esc(f.last.fuBy)+')':'')+'. '+
+      (canHandle(f.last)?'<button class="btn sm" data-v="ghost" data-act="lt-fu-def" data-id="'+esc(f.last.id)+'">ביטול — חזרה למעקב</button>':'')+'</p>').join('')+'</div>';
 }
 document.addEventListener('submit',async e=>{
   const fu=e.target.closest('[data-lt-fu]');if(!fu)return;e.preventDefault();
@@ -8857,7 +8860,10 @@ document.addEventListener('submit',async e=>{
 });
 async function ltSetFu(ev,days){
   const prev=ev.fuDays;if(days==null)delete ev.fuDays;else{ev.fuDays=days;ev.fuBy=S.me.teacher||S.me.user;ev.fuTs=Date.now();}
-  if(await save(K.events,S.events)){logAct('משך מעקב ברמזור',(studentById(ev.sid)||{}).name||'');toast(days===0?'המעקב הסתיים':'משך המעקב עודכן');render();return;}
+  if(await save(K.events,S.events)){logAct('משך מעקב ברמזור',(studentById(ev.sid)||{}).name||'');
+    const P=ltPolicy(),L=autoLight(ev.sid,P);let why='';
+    if(L.i>0){why=L.redLine?'יש אירוע "קו אדום" ב־'+P.days+' הימים האחרונים':L.follow.some(f=>f.active)?'יש מעקב נוסף פתוח ('+L.follow.filter(f=>f.active).map(f=>f.kind==='violence'?'אלימות':'שפה').join(', ')+')':'יש לו '+L.score+' נקודות ב־'+P.days+' הימים האחרונים';}
+    toast((days===0?'המעקב הסתיים':'משך המעקב עודכן')+(why?' · הצבע נשאר '+L.lv.n+' כי '+why:''));render();return;}
   if(prev==null)delete ev.fuDays;else ev.fuDays=prev;render();
 }
 document.addEventListener('submit',async e=>{
