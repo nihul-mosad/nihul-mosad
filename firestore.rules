@@ -133,6 +133,72 @@ service cloud.firestore {
         allow read, delete: if full(inst);
         allow create, update: if false;
       }
+      // אסיפת הורים (nihul-mosad.github.io/asefa): ההורים בוחרים שעה בלי כניסה, דרך קישור עם מזהה אקראי.
+      // בלי כניסה ורק כשההרשמה פתוחה: קוראים את האסיפה (כיתות ושמות) ואילו שעות תפוסות, בלי מי תפס.
+      // מזהה השיבוץ (bk) אקראי, לא מופיע בשום מסמך ציבורי, ורק מי שמחזיק בו יכול לשנות או לבטל את השיבוץ.
+      // כל שינוי הוא כתיבה אחת של כל המסמכים יחד, ולכן אי אפשר לתפוס שעה פעמיים או שתי שעות לאותו תלמיד.
+      match /meets/{m} {
+        function mp() { return /databases/$(database)/documents/insts/$(inst)/meets/$(m); }
+        function meet() { return get(mp()).data; }
+        function ownP(q) { return /databases/$(database)/documents/insts/$(inst)/meets/$(m)/own/$(q); }
+        function slotP(q) { return /databases/$(database)/documents/insts/$(inst)/meets/$(m)/slots/$(q); }
+        function kidP(k) { return /databases/$(database)/documents/insts/$(inst)/meets/$(m)/kids/$(k); }
+        function bkP(b) { return /databases/$(database)/documents/insts/$(inst)/meets/$(m)/bk/$(b); }
+        // השעה קיימת, שייכת ללוח של הכיתה, והשיבוץ הזה הוא שמחזיק בה
+        function holds(b, d) {
+          return d.t in meet().times
+            && d.q == meet().cls[d.c].g + '_' + string(d.t)
+            && getAfter(ownP(d.q)).data.b == b;
+        }
+
+        allow get: if full(inst) || resource.data.open == true;
+        allow list, write: if full(inst);
+
+        match /priv/{d} { allow read, write: if full(inst); }
+        match /slots/{q} {
+          allow read: if full(inst) || meet().open == true;
+          allow create: if full(inst)
+            || (meet().open == true && request.resource.data.keys().hasOnly(['x']) && request.resource.data.x == 1
+                && !exists(ownP(q)) && existsAfter(ownP(q)));
+          allow delete: if full(inst) || (meet().open == true && !existsAfter(ownP(q)));
+          allow update: if full(inst);
+        }
+        match /own/{q} {
+          allow read, update: if full(inst);
+          allow create: if full(inst)
+            || (meet().open == true && request.resource.data.keys().hasOnly(['b'])
+                && existsAfter(slotP(q)) && getAfter(bkP(request.resource.data.b)).data.q == q);
+          allow delete: if full(inst)
+            || (meet().open == true && !existsAfter(slotP(q)) && getAfter(bkP(resource.data.b)).data.q != q);
+        }
+        match /kids/{k} {
+          allow read, update: if full(inst);
+          allow create: if full(inst)
+            || (meet().open == true && request.resource.data.keys().hasOnly(['b'])
+                && getAfter(bkP(request.resource.data.b)).data.k == k);
+          allow delete: if full(inst)
+            || (meet().open == true && getAfter(bkP(resource.data.b)).data.q == '');
+        }
+        match /bk/{b} {
+          allow get: if full(inst) || b.size() >= 20;
+          allow list, delete: if full(inst);
+          allow create: if full(inst)
+            || (meet().open == true && b.matches('[A-Za-z0-9]{20,40}')
+                && request.resource.data.keys().hasOnly(['c', 'k', 't', 'q', 'at'])
+                && request.resource.data.at == request.time
+                && request.resource.data.k in meet().cls[request.resource.data.c].k
+                && holds(b, request.resource.data)
+                && getAfter(kidP(request.resource.data.k)).data.b == b);
+          allow update: if full(inst)
+            || (meet().open == true && resource.data.q != ''
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'q', 'at'])
+                && request.resource.data.at == request.time
+                && request.resource.data.q != resource.data.q
+                && !existsAfter(ownP(resource.data.q))
+                && ((request.resource.data.q == '' && request.resource.data.t == 0 && !existsAfter(kidP(resource.data.k)))
+                    || holds(b, request.resource.data)));
+        }
+      }
       match /assist/{uid}/{document=**} {
         allow read, write: if signedIn() && request.auth.uid == uid && full(inst);
       }
