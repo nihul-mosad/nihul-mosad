@@ -53,8 +53,9 @@ test('הסרה מלאה של מורה: כניסה, כרטיס, קוד, שיעו�
   const cfg = docs[B + 'store/config'].v;
   assert.ok(!Object.values(cfg.homeroom || {}).includes(M), 'המחנך הוסר גם בשרת');
   assert.equal(cfg.duty.cells.d1[0].n, A, 'התורנות נשמרה בשרת');
+  // (החודש של ההחתמה: ב-1 בחודש ההחתמה של אתמול שייכת לחודש הקודם)
   // דוח הנוכחות: עדיין רואים אותו בחודש שעבד, ולא ברשימת הקודים
-  await page.evaluate(() => { S.sc = null; goTab('sclock'); });
+  await page.evaluate(() => { S.sc = null; scS().month = daysAgo(1).slice(0, 7); goTab('sclock'); });
   await page.waitForFunction(() => S.sc && S.sc.loaded);
   assert.ok(await page.evaluate(M => scStaff().some(s => s.name === M && s.former), M), 'מופיע בדוח כעובד לשעבר');
   await page.click('[data-act="sc-view"][data-v="codes"]');

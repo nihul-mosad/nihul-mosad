@@ -134,3 +134,18 @@ test('תעודות הצטיינות (cert): מחנך כותב וקורא רק ב
   await assertSucceeds(ad.doc(B + 'cert/2026-12-13_s9').set(rec(ckC)));
   await assertSucceeds(ad.doc(B + 'cert/2026-12-13_s9').delete());
 });
+
+// ---------- הערכה מאירה (eval) ----------
+test('הערכה מאירה: מחנך כותב רק לכיתה שלו ורק בתקופה פתוחה; לא מוחק ולא משנה תקופות; מנהל הכול', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { const db = ctx.firestore();
+    await db.doc(B + 'eval/cfg').set({ cur: '2026A', per: { '2026A': { open: true }, '2025B': { open: false } } });
+    for (const p of ['2026A', '2025B']) for (const c of CLASSES.slice(0, 2)) await db.doc(B + 'eval/' + p + '_' + keyify(c)).set({ m: { s1: { st: 'draft' } } }); });
+  const t = as(USERS.teacherA.uid), m = as(USERS.teacherMath.uid), ad = as(USERS.admin.uid), own = keyify(CLASSES[0]), oth = keyify(CLASSES[1]);
+  await assertSucceeds(t.doc(B + 'eval/cfg').get()); await assertFails(t.doc(B + 'eval/cfg').update({ cur: '2025B' })); await assertFails(anon().doc(B + 'eval/cfg').get());
+  await assertSucceeds(t.doc(B + 'eval/2026A_' + own).get()); await assertSucceeds(t.doc(B + 'eval/2026A_' + own).set({ m: { s1: { b: { b1: 2 } } } }, { merge: true }));
+  await assertFails(t.doc(B + 'eval/2026A_' + oth).get()); await assertFails(t.doc(B + 'eval/2026A_' + oth).set({ m: {} }, { merge: true })); await assertFails(t.collection(B + 'eval').get());
+  await assertSucceeds(t.doc(B + 'eval/2025B_' + own).get()); await assertFails(t.doc(B + 'eval/2025B_' + own).set({ m: { s1: { st: 'done' } } }, { merge: true })); await assertFails(t.doc(B + 'eval/2027A_' + own).set({ m: {} }));
+  await assertFails(t.doc(B + 'eval/2026A_' + own).delete()); await assertFails(t.doc(B + 'eval/2026A_' + own).set({ x: 1 }, { merge: true }));
+  await assertFails(m.doc(B + 'eval/2026A_' + own).get()); await assertFails(anon().doc(B + 'eval/2026A_' + own).get()); await assertFails(t.doc('insts/other/eval/2026A_' + own).get());
+  await assertSucceeds(ad.doc(B + 'eval/2025B_' + own).set({ m: { s1: { st: 'done' } } }, { merge: true })); await assertSucceeds(ad.doc(B + 'eval/cfg').update({ cur: '2026A' }));
+});

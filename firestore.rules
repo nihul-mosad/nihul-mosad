@@ -119,6 +119,18 @@ service cloud.firestore {
               && request.resource.data.ck in mem(inst).get('classes', []));
         allow delete: if full(inst);
       }
+      // הערכה מאירה (v98): eval/cfg — תקופות וטפסים, כל הצוות קורא ורק מנהל כותב.
+      // eval/{תקופה}_{כיתה} — מחנך רק לכיתות שלו (members.classes), כותב רק כשהתקופה פתוחה, ולא מוחק מסמך.
+      match /eval/{docId} {
+        function evalOpen(p) { return get(/databases/$(database)/documents/insts/$(inst)/eval/cfg).data.per[p].open == true; }
+        allow read: if full(inst)
+          || (docId == 'cfg' && isMember(inst))
+          || (docId.matches('[0-9]{4}[AB]_[^_]+') && inCls(inst, docId.split('_')[1]));
+        allow create, update: if full(inst)
+          || (docId.matches('[0-9]{4}[AB]_[^_]+') && inCls(inst, docId.split('_')[1]) && evalOpen(docId.split('_')[0])
+              && request.resource.data.keys().hasOnly(['m']));
+        allow delete: if full(inst);
+      }
       // שעון נוכחות לצוות: דף הנוכחות כותב רק דרך השרת (clockPunch). בדפדפן — רק המנהל
       match /clockcodes/{code} {
         allow read, write: if full(inst);
