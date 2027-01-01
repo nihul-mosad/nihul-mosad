@@ -174,3 +174,27 @@ test('הרשאות: מורה שאינו מחנך לא רואה את הלשוני
   assert.equal(await p2.$('.nav [data-tab="cert"]'), null);
   await p2.context().close();
 });
+
+test('חזר לירוק באמצע השבוע: מסומן "חזר לירוק השבוע", אפשר לבחור ידנית, לא נכלל ב"סימון כל הזכאים"', async () => {
+  const page = await newPage(browser, { width: 1366, height: 900 });
+  await login(page, server.url, 'teacherA');
+  const { ids, ws } = await page.evaluate(seed);
+  // s1 היה צהוב בתחילת השבוע; מקזזים בסוף השבוע עם השתתפות פעילה
+  const st = await page.evaluate(([id, ws]) => {
+    const s = studentById(id), d = k => addDaysIso(ws, k);
+    S.events = S.events.filter(e => e.sid !== id);
+    for (const k of [0, 0, 0, 1]) S.events.push({ id: 'n' + Math.random(), sid: id, sname: s.name, cls: s.cls, date: d(k), time: '09:00', type: 'e1', typeName: 'הפרעה בשיעור', kind: 'neg', sev: 1 });
+    for (const k of [3, 3, 4, 4]) S.events.push({ id: 'q' + Math.random(), sid: id, sname: s.name, cls: s.cls, date: d(k), time: '11:00', type: 'p3', typeName: 'השתתפות פעילה', kind: 'pos', sev: 1 });
+    const E = ctElig(id, ws); return [E.st, Math.max(...E.lv), E.lv[E.lv.length - 1]];
+  }, [ids[1], ws]);
+  assert.equal(st[0], 'late'); assert.ok(st[1] > 0); assert.equal(st[2], 0);
+  await page.evaluate(ws => { S.tab = 'cert'; S.ct = { mode: 'pick', cls: S.config.classes[0], week: ws, sel: {}, q: {} }; render(); }, ws);
+  assert.match(await page.textContent('#main'), /חזר לירוק ביום/);
+  assert.equal(await page.$eval('[data-ctsel="' + ids[1] + '"]', el => el.disabled), false);
+  await page.click('[data-act="ct-all"]');
+  assert.equal(await page.evaluate(id => !!S.ct.sel[id], ids[1]), false);
+  await page.check('[data-ctsel="' + ids[1] + '"]');
+  assert.equal(await page.evaluate(id => !!S.ct.sel[id], ids[1]), true);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
