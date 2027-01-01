@@ -2172,6 +2172,67 @@ a.tel{color:inherit;text-decoration:none}a.tel:hover{color:var(--accent);text-de
 @media print{body.ct-printing>*:not(#ct-print-root){display:none!important}body.ct-printing #ct-print-root{display:block!important;background:#fff}
  #ct-print-root img{display:block;width:210mm;height:296mm;object-fit:contain;margin:0;break-after:page;page-break-after:always}
  #ct-print-root img:last-child{break-after:auto;page-break-after:auto}}
+/* ===== הערכה מאירה (v98): מסך המילוי ===== */
+.em-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.8fr);gap:12px;margin-bottom:14px}
+.em-kp>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.em-kp b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.em-kp span{color:var(--muted);font-size:14px}
+.em-kp [data-s=done] b{color:#1E7A45}.em-kp [data-s=draft] b{color:#B8660B}
+.em-bar{display:flex;height:10px;border-radius:9px;background:var(--line);overflow:hidden;min-width:70px}.em-bar i{display:block;height:100%}.em-bar [data-s=done]{background:#2F9E5B}.em-bar [data-s=draft]{background:#F0A23B}
+.em-pc .em-bar{margin-top:8px}.em-tb{width:100%;border-collapse:collapse}.em-tb th{text-align:start;font-size:13px;color:var(--muted);font-weight:600;padding:8px}.em-tb td{padding:8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.em-cp{display:flex;align-items:center;gap:8px}.em-cp .em-bar{flex:1}.em-fl{margin-bottom:10px}.em-fl .inp{width:auto}
+.em-tp{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:17px}.em-tp b{font-size:22px}.em-tp .em-bar{flex:1;min-width:160px}
+.em-sl{margin-bottom:10px;align-items:center}.em-gh{font-size:18px;margin:16px 0 8px}
+.em-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.em-c{--c:#98A2B3;display:flex;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px}
+.em-c[data-s=draft]{--c:#F0A23B}.em-c[data-s=done]{--c:#2F9E5B}.em-c:hover{border-color:var(--c)}
+.em-c input{width:18px;height:18px;margin:15px 12px 0 0;flex:none}.em-c button{flex:1;text-align:start;background:none;border:0;padding:12px;cursor:pointer;display:grid;gap:3px;color:inherit;min-width:0}
+.em-c b{font-size:16px}.em-c small{color:var(--muted);font-size:13px}
+.em-st{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}.em-st i{width:10px;height:10px;border-radius:50%;background:#98A2B3}
+.em-st[data-s=draft]{color:#9A5408}.em-st[data-s=draft] i{background:#F0A23B}.em-st[data-s=done]{color:#1E7A45}.em-st[data-s=done] i{background:#2F9E5B}
+.em-top{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px 0;margin-bottom:14px;overflow:hidden}
+.em-t1{align-items:center;gap:14px;padding-bottom:10px}.em-who{flex:1;min-width:170px}.em-who h2{font-size:22px}
+#em-save{font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}#em-save[data-s=ok]{color:#1E7A45}#em-save[data-s=err],#em-save[data-s=perm]{color:var(--absent);font-weight:700}
+.em-prog{height:5px;background:var(--line);margin:0 -14px}.em-prog i{display:block;height:100%;background:#05B5D6;transition:width .2s}
+.em-sh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.em-sh h3{margin:0;font-size:19px}.em-sh .inp{width:auto;display:inline-block}
+.em-r{display:grid;grid-template-columns:minmax(200px,1fr) auto;align-items:center;gap:6px 16px;padding:7px 10px;border-top:1px solid var(--line)}
+.em-r>span{font-weight:600;font-size:15.5px}.em-r>div{display:flex;gap:6px;flex-wrap:wrap}
+.em-r button{min-width:96px;min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 10px;cursor:pointer;font-weight:600;font-size:14.5px;color:var(--muted)}
+.em-r button:hover:not(:disabled){border-color:#4F2D86}.em-sec[data-k=b] button[aria-checked=true]{background:#006E8C;border-color:#006E8C;color:#fff}.em-sec[data-k=s] button[aria-checked=true]{background:#4F2D86;border-color:#4F2D86;color:#fff}
+.em-sec .em-r button[data-v2="9"]{min-width:86px;border-style:dashed;font-weight:400}.em-sec .em-r button[data-v2="9"][aria-checked=true]{background:#667085;border-color:#667085;border-style:solid}
+.em-r[data-miss]{background:#FFF3DF;box-shadow:inset -4px 0 0 #F0A23B;color:#3B2A0A}.field[data-miss] textarea{border-color:#F0A23B;box-shadow:0 0 0 2px #F0A23B55}
+.em-xs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.em-xs textarea{resize:vertical;line-height:1.5}
+.em-pv{overflow:hidden;position:relative;border:1px solid var(--line);border-radius:8px;direction:rtl}.em-pv .ems{transform-origin:top right;position:absolute;top:0;right:0}
+.em-end{display:flex;gap:10px;flex-wrap:wrap;padding:4px 0 20px}.em-np{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.em-pl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.em-pl .inp{width:auto;display:inline-block}
+.em-e2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.em-ei{display:flex;gap:5px;margin-bottom:6px}.em-ei .inp{flex:1;min-width:0}.em-eh{align-items:center}
+.em-ov{position:fixed;inset:0;z-index:1500;background:rgba(20,15,40,.5);display:flex;align-items:center;justify-content:center;padding:18px}.em-dl{background:var(--surface);border-radius:16px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}.em-dl h3{font-size:20px;margin:0 0 10px}.em-da{display:grid;gap:8px;margin-top:16px}
+@media(max-width:900px){.em-kp{grid-template-columns:1fr 1fr}.em-pc{grid-column:1/-1}.em-xs,.em-e2{grid-template-columns:minmax(0,1fr)}.em-r{grid-template-columns:minmax(0,1fr)}.em-r>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.em-r button{min-width:0!important;padding:4px 2px;font-size:13.5px;min-height:44px}.em-r button[data-v2="9"]{grid-column:1/-1;min-height:36px}.em-top{position:static}}
+/* ===== הערכה מאירה: הדף להורים, A4 לרוחב (סקיצה 3) ===== */
+.ems{--pu:#4F2D86;--tl:#006E8C;--tq:#05B5D6;--yl:#FBB900;--tx:10.5pt;--rw:9.5pt;position:relative;box-sizing:border-box;width:297mm;height:209.6mm;padding:7mm 6mm;background:#F4F2F9;color:#2A2140;display:flex;gap:4.5mm;overflow:hidden;direction:rtl;text-align:right;font-family:"Noto Sans Hebrew",Arial,sans-serif;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ems *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ems-o1,.ems-o2{position:absolute;border-radius:50%}.ems-o1{width:32mm;height:32mm;top:-9mm;right:-10mm;background:#7456A3}.ems-o2{width:17mm;height:17mm;top:-1.5mm;right:-2.5mm;background:var(--tq)}
+.ems aside{position:relative;flex:0 0 71mm;height:100%;background:var(--pu);border-radius:4mm;padding:4mm;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.ems-lg{background:#fff;border-radius:2.2mm;padding:2mm 2.5mm;flex:none}.ems-lg img{display:block;width:100%;height:auto;max-height:17mm;object-fit:contain}.ems-lg b{color:var(--pu)}
+.ems-bsd{font-size:7pt;margin:1mm 1mm 0;opacity:.9}.ems-h1{font-family:inherit;font-size:20pt;font-weight:800;line-height:1.1;margin:.6mm 1mm 1mm;color:#fff}.ems-h2{font-family:inherit;font-size:10pt;font-weight:600;line-height:1.35;margin:0 1mm;color:#D9F4FA}
+.ems-ck{align-self:flex-start;background:var(--yl);color:#33185F;border-radius:1.6mm;padding:.7mm 4mm;font-size:11pt;font-weight:700;margin:1.6mm 1mm}
+.ems aside>p{font-size:7.8pt;line-height:1.45;margin:0 1mm 1.6mm;color:#EDE7F7}
+.ems dl{display:grid;grid-template-columns:auto 1fr;gap:.9mm 3mm;margin:0 1mm 2.4mm;font-size:9pt;align-items:baseline}.ems dt{font-weight:700}.ems dd{margin:0;border-bottom:.25mm solid #A995CB;font-weight:600;padding-bottom:.3mm}
+.ems-x{background:#fff;color:#2A2140;border-radius:2.2mm;padding:2mm 2.6mm;margin-bottom:2mm;flex:1 0 auto;min-height:17mm}.ems-x[data-y]{background:#FFF5DA}
+.ems-x>b{display:block;color:var(--pu);font-size:9.5pt;line-height:1.25}.ems-x>small{display:block;color:var(--pu);font-size:7.8pt}.ems-x>div{font-size:var(--tx);line-height:1.32;margin-top:.8mm;white-space:pre-wrap;overflow-wrap:anywhere}
+.ems footer{flex:none;font-size:8pt;margin:0 1mm;line-height:1.35}.ems footer b{display:block}
+.ems-m{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:3mm;overflow:hidden}
+.ems-tt{flex:none;background:#fff;border-right:2mm solid var(--yl);border-radius:0 0 0 0;padding:1.5mm 4mm;display:flex;justify-content:space-between;align-items:center}.ems-tt b{font-size:12.5pt;color:var(--pu)}.ems-tt span{font-size:7.8pt;color:#6D6585}
+.ems-t{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:2mm;overflow:hidden;--k:var(--tl);--z:#F1FAFB;--h:#E6F6F9;--on:#CFEFF5}.ems-s{--k:var(--pu);--z:#FAF8FD;--h:#F0EBF8;--on:#E2D8F3}
+.ems-bar{flex:none;background:var(--k);color:#fff;font-weight:700;font-size:11pt;padding:1mm 3.5mm;border-radius:2mm}
+.ems-r{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) repeat(4,24mm);align-items:stretch;border-top:.2mm solid #E4E1EE;font-size:var(--rw);line-height:1.15}.ems-r>*{display:flex;align-items:center}
+.ems-r:nth-child(even){background:var(--z)}.ems-r>span{padding:0 3.5mm;display:block;align-self:center}.ems-r>span b{color:var(--k);font-weight:700}
+.ems-r>i{justify-content:center;font-style:normal}.ems-h{background:var(--h)!important;border-top:0;font-size:8.2pt;font-weight:700;color:var(--k)}
+.ems-r u{width:3.1mm;height:3.1mm;border:.3mm solid var(--k);border-radius:.8mm;background:#fff;display:block;position:relative;opacity:.55}
+.ems-r i[data-on]{background:var(--on)}.ems-r i[data-on] u{width:3.9mm;height:3.9mm;background:var(--k);opacity:1}.ems-r i[data-on] u::after{content:"";position:absolute;right:1.05mm;top:.35mm;width:1.1mm;height:2mm;border:solid #fff;border-width:0 .5mm .5mm 0;transform:rotate(45deg)}
+#em-stage,#em-print-root{position:fixed;top:0;right:0;opacity:0;pointer-events:none;z-index:-1;height:1px;overflow:hidden}
+@page emland{size:A4 landscape;margin:0}
+@media print{body.em-printing>*:not(#em-print-root){display:none!important}body.em-printing{background:#fff!important;margin:0!important;padding:0!important}
+ body.em-printing #em-print-root{position:static;opacity:1;height:auto;overflow:visible;z-index:auto;page:emland}body.em-printing #em-print-root .ems{break-after:page;break-inside:avoid}body.em-printing #em-print-root .ems:last-child{break-after:auto}#em-stage{display:none!important}}
 .lt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .lt-tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;align-items:center;text-align:start;font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-inline-start:6px solid var(--lt);border-radius:12px;padding:10px 12px;cursor:pointer}
 .lt-tile:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}.lt-tile>i{grid-row:1/4;width:22px;height:22px;border-radius:50%;background:var(--lt)}
@@ -2333,6 +2394,7 @@ const ICO={
  check:'<path d="M20 6 9 17l-5-5"/>',
  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+ eval:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.6.6.8 1.2.8 2.4h6c0-1.2.2-1.8.8-2.4A6 6 0 0 0 12 3z"/>',
  checkc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
 };
 function icon(n,sz){return '<svg class="ic" width="'+(sz||16)+'" height="'+(sz||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[n]||'')+'</svg>';}
@@ -2841,10 +2903,11 @@ const S={tab:'dash',me:null,config:{name:'המוסד',classes:[],logo:'',users:[
   msgGroup:'all',msgText:'',msgTo:'both',importPreview:null,focus:null,
   repFrom:daysAgo(30),repTo:iso(new Date()),repCls:''};
 
-const ALL_TABS=[['dash','לוח בקרה'],['review','תמונת מצב'],['light','רמזור'],['cert','מצטייני השבוע'],['students','תלמידים'],['rem','מיפוי'],['mark','נוכחות'],['events','אירועים'],['grades','ציונים'],['schedule','מערכת שעות'],['priv','שעות פרטניות'],['duty','תורנויות'],['tasks','משימות'],['meetings','ישיבות צוות'],['daylog','יומן יומי'],['assist','עוזר אישי'],['reports','דוחות וניתוחים'],['classbi','תמונת מצב כיתות'],['staff','צוות'],['sclock','נוכחות צוות'],['settings','הגדרות']];
+const ALL_TABS=[['dash','לוח בקרה'],['review','תמונת מצב'],['light','רמזור'],['cert','מצטייני השבוע'],['eval','הערכה מאירה'],['students','תלמידים'],['rem','מיפוי'],['mark','נוכחות'],['events','אירועים'],['grades','ציונים'],['schedule','מערכת שעות'],['priv','שעות פרטניות'],['duty','תורנויות'],['tasks','משימות'],['meetings','ישיבות צוות'],['daylog','יומן יומי'],['assist','עוזר אישי'],['reports','דוחות וניתוחים'],['classbi','תמונת מצב כיתות'],['staff','צוות'],['sclock','נוכחות צוות'],['settings','הגדרות']];
 const isAdmin=()=>S.me&&S.me.role==='admin';
 /* תכונות חדשות: המנהל רואה תמיד; הצוות רואה רק אחרי שהמנהל פתח בהגדרות (ברירת מחדל: רק המנהל) */
-const FEATS=[['priv','יומן שעות פרטניות','הלשונית "שעות פרטניות", הכפתור "יומן פרטני: מה עשינו" בתוך השיעור, ו"מה עשו בשיעורים הפרטניים" בכרטיס התלמיד']];
+const FEATS=[['priv','יומן שעות פרטניות','הלשונית "שעות פרטניות", הכפתור "יומן פרטני: מה עשינו" בתוך השיעור, ו"מה עשו בשיעורים הפרטניים" בכרטיס התלמיד'],
+  ['eval','הערכה מאירה – אסיפות הורים','הלשונית "הערכה מאירה" למחנכים, וההערכות בכרטיס התלמיד']];
 const featAll=k=>((S.config&&S.config.feats)||{})[k]==='all';
 const feat=k=>isAdmin()||featAll(k);
 function homeroomOf(t){const h=S.config.homeroom||{};return S.config.classes.filter(c=>t&&h[c]===t);}
@@ -2867,7 +2930,8 @@ function tasksInView(){
 }
 function myLessonIds(){const o={};myLessonAll().forEach(l=>o[l.id]=1);return o;}
 function myLessonStudents(){const ok={};myLessonAll().forEach(l=>lessonStudents(l).list.forEach(s=>ok[s.id]=1));return S.students.filter(s=>ok[s.id]);}
-const tabsFor=()=>!S.inst?[['console','מסוף המערכת']]:S.owner?ALL_TABS.concat([['console','מסוף המערכת']]):isAdmin()?ALL_TABS:ALL_TABS.filter(t=>(myClasses().length?['dash','review','light','cert','students','rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']:['rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']).indexOf(t[0])>-1&&(t[0]!=='priv'||(feat('priv')&&pvTabOk()))&&(t[0]!=='rem'||isRemT()||myClasses().length)&&(t[0]!=='light'||ltTabOk())&&(t[0]!=='cert'||ltTabOk())).map(t=>t[0]==='schedule'?['schedule','המערכת שלי']:t);
+const tabsFor=()=>tabsFor0().filter(t=>t[0]!=='eval'||emOn());
+const tabsFor0=()=>!S.inst?[['console','מסוף המערכת']]:S.owner?ALL_TABS.concat([['console','מסוף המערכת']]):isAdmin()?ALL_TABS:ALL_TABS.filter(t=>(myClasses().length?['dash','review','light','cert','eval','students','rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']:['rem','mark','events','grades','schedule','duty','tasks','meetings','reports','priv']).indexOf(t[0])>-1&&(t[0]!=='priv'||(feat('priv')&&pvTabOk()))&&(t[0]!=='rem'||isRemT()||myClasses().length)&&(t[0]!=='light'||ltTabOk())&&(t[0]!=='cert'||ltTabOk())).map(t=>t[0]==='schedule'?['schedule','המערכת שלי']:t);
 const domains=()=>S.config.domains&&S.config.domains.length?S.config.domains:SEED_DOMAINS;
 
 /* ---- שליפות ---- */
@@ -2976,7 +3040,7 @@ function paintLogin(){
   document.getElementById('loginHint').textContent='';
 }
 /* מספר הגרסה (זהה למספר ב-sw.js) */
-const APP_VER=97;
+const APP_VER=98;
 document.querySelectorAll('.appver').forEach(e=>e.textContent='גרסה '+APP_VER);
 document.getElementById('loginBtn').addEventListener('click',doLogin);
 /* ניתוק אוטומטי אחרי 30 דקות בלי פעילות, רק במכשיר שלא סומן בו "להישאר מחובר" (למשל מחשב בחדר המורים) */
@@ -4250,7 +4314,7 @@ function viewCard(){
   if(!s)return '<div class="empty">התלמיד לא נמצא.</div>';
   if(!canSeeStudent(s.id))return '<div class="empty">כרטיס התלמיד זמין רק למחנך הכיתה ולמנהל.</div>';
   const P=ltPolicy(),L=autoLight(s.id,P);
-  return printHead()+viewCard360(s)+ltClimateBlock(s.id,L,P)+sumCardSection(s)+ctCardSection(s)+'<details class="s3-more"><summary>פירוט מלא: פרטי קשר, נוכחות לפי שיעור, קבוצות, ציונים, אירועים והיסטוריה</summary>'+viewCardClassic()+'</details>';
+  return printHead()+viewCard360(s)+ltClimateBlock(s.id,L,P)+sumCardSection(s)+emCardSection(s)+ctCardSection(s)+'<details class="s3-more"><summary>פירוט מלא: פרטי קשר, נוכחות לפי שיעור, קבוצות, ציונים, אירועים והיסטוריה</summary>'+viewCardClassic()+'</details>';
 }
 function viewCardClassic(){
   const s=studentById(S.cardId);
@@ -10142,7 +10206,7 @@ async function scAction(a,el){
 function featCard(){
   return '<div class="card" id="featCard"><h3>תכונות חדשות: מי רואה</h3>'+
     '<p class="note" style="margin-bottom:12px">תכונה חדשה מגיעה קודם רק אליך, כדי שתוכל לבדוק אותה. הצוות רואה אותה רק אחרי שתבחר "כל הצוות". אפשר להחזיר ל"רק אני" בכל רגע.</p>'+
-    FEATS.map(f=>{const all=featAll(f[0]);
+    FEATS.filter(f=>f[0]!=='eval'||emInst()).map(f=>{const all=featAll(f[0]);
       return '<div class="row" style="justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)">'+
         '<div style="flex:1;min-width:200px"><b>'+esc(f[1])+'</b> '+(all?'<em class="bd" style="font-style:normal;color:var(--present)">פתוח לכל הצוות</em>':'<em class="bd" style="font-style:normal">רק אני</em>')+'<div class="note">'+esc(f[2])+'</div></div>'+
         '<div class="row" style="gap:6px" role="group" aria-label="'+esc(f[1])+'">'+
@@ -10228,8 +10292,343 @@ function printHead(){
     '<div class="note">הופק ב'+gregLabel(iso(new Date()))+' · '+hebLabel(iso(new Date()))+'</div></div>';
 }
 
+/* ===== הערכה מאירה – אסיפות הורים (v98) =====
+   אחסון: eval/cfg — תקופות, וטופס (היגדים ומקצועות) לכל כיתה בכל תקופה. כותב מנהל בלבד.
+          eval/{תקופה}_{כיתה} — m.{תלמיד} = {b:{היגד:1–4}, s:{מקצוע:1–4, 9=טרם הוערך}, xl,xg,xc מלל, st:'draft'|'done', d תאריך, n,t שם ומחנך, u}
+   תקופה = שנה לועזית של תחילת השנה + מחצית, למשל 2026A. כל תקופה במסמכים משלה, ולכן תקופות קודמות לא נדרסות.
+   הרשאות נאכפות ב-firestore.rules: מחנך רק לכיתות שלו ורק כשהתקופה פתוחה; מנהל הכול.
+   רשימת התלמידים נלקחת מ-S.students ולא נשמרת שוב. */
+const EM_B=['בעקביות','לרוב','לעיתים','לחיזוק'],EM_S=['שליטה גבוהה','שליטה טובה','בתהליך','לחיזוק'],EM_NA=9;
+const EM_X=[['xl','נקודת האור','שבנכם מוסיף לכיתתנו'],['xg','יעד אישי לתקופה הקרובה',''],['xc','שיתוף פעולה — בית ותלמוד תורה','']];
+const EM_ST={none:'טרם התחיל',draft:'בתהליך',done:'הושלמה'};
+const EM_BEH=['תפילה — מתוך הסידור, ברצינות ובחיות','הנהגה חסידית — כיפה וציצית','שפה נקייה ומכבדת','דרך ארץ וקבלת עול — שמירה על הכללים','אהבת ישראל ויחס מכבד לחברים','השתלבות חברתית ופתרון מחלוקות','הגעה לתלמוד תורה בזמן','כניסה לשיעורים בזמן','הקשבה, ריכוז והשתתפות בשיעורים','הבאת ציוד ושמירה על סדר','הגעה בתלבושת בהתאם לתקנון','ביצוע מטלות ושיעורי בית','עצמאות והתמדה בביצוע משימות'];
+const EM_SUB={'א':['חומש — בראשית','הלכה','חסידות','מודעות פונולוגית','זיהוי אותיות','קריאת צירופים ותנועות','דיוק ושטף קריאה','כתיבה','הרגלי עבודה בחוברת','חשבון','גאומטריה','מדעים'],
+  'ב':['חומש — בראשית','משנה — ברכות','הלכה','חסידות','דיוק ושטף קריאה','הבנת הנקרא','כתב','כתיב','הבעה בכתב','חשבון','גאומטריה'],
+  'ג':['חומש — שמות','נביא — יהושע ושופטים','משנה — יומא וסוכה','הלכה','חסידות','קריאה','הבנת הנקרא','הבעה בעל פה','הבעה בכתב וכתיב','לשון','חשבון','גאומטריה'],
+  'ד':['חומש — במדבר','נביא','גמרא — אלו מציאות','משנה — ראש השנה ומגילה','הלכה','חסידות','קריאה והבנת הנקרא','הבעה בכתב','כתיב','הבעה בעל פה','לשון','חשבון','גאומטריה','אנגלית'],
+  'ה':['חומש — ויקרא','נביא — שמואל א׳','גמרא — הכונס','משנה — פסחים','הלכה','חסידות','קריאה והבנת הנקרא','הבעה בכתב','כתיב','הבעה בעל פה','לשון','חשבון','גאומטריה','אנגלית']};
+const emInst=()=>!!(FS&&S.inst&&(S.inst==='afula-banim'||window.__STAGING__));
+const emOn=()=>emInst()&&feat('eval')&&(isAdmin()||myClasses().length>0);
+const emE=()=>S.em=S.em||{cfg:null,docs:{},hist:{},pid:'',cls:'',sid:'',mode:'list',sel:{},flt:{cls:'',t:'',st:''},pend:{},save:'',err:''};
+function emDefForm(c){const k=clsBare(c).charAt(0),mk=(a,p)=>a.map((n,i)=>({i:p+(i+1),n:n}));return {b:mk(EM_BEH,'b'),s:mk(EM_SUB[k]||EM_SUB['ג'],'s')};}
+const emPer=p=>{const c=emE().cfg;return (c&&c.per&&c.per[p||emE().pid])||null;};
+const emPids=()=>Object.keys((emE().cfg||{}).per||{}).sort().reverse();
+function emForm(p,c){const P=emPer(p);return (P&&P.forms&&P.forms[ckOf(c)])||emDefForm(c);}
+const emHalf=p=>'מחצית '+(p.charAt(4)==='A'?'א׳':'ב׳')+' '+gem((+p.slice(0,4)+3761)%1000);
+const emKey=(p,c)=>p+'_'+ckOf(c);
+const emTeacher=c=>String((S.config.homeroom||{})[c]||'').trim();
+const emRec=(p,c,sid)=>(emE().docs[emKey(p,c)]||{})[sid]||{};
+const emClasses=()=>isAdmin()?S.config.classes.slice():myClasses().slice().sort((a,b)=>S.config.classes.indexOf(a)-S.config.classes.indexOf(b));
+const emCanEdit=(p,c)=>{const P=emPer(p);return !!P&&(isAdmin()||(P.open===true&&myClasses().indexOf(c)>-1));};
+/* בתקופה הפעילה — תלמידי הכיתה היום. בתקופה קודמת — מי שיש לו הערכה שמורה */
+function emStudents(p,c){
+  const now=S.students.filter(s=>s.cls===c),cfg=emE().cfg||{};
+  if(p===cfg.cur)return now.sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).map(s=>({id:s.id,name:s.name,cls:c}));
+  const m=emE().docs[emKey(p,c)]||{};return Object.keys(m).map(id=>({id:id,name:(studentById(id)||{}).name||m[id].n||'תלמיד',cls:c})).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
+}
+function emMiss(p,c,sid){const f=emForm(p,c),r=emRec(p,c,sid),b=r.b||{},s=r.s||{};
+  return {b:f.b.filter(x=>!b[x.i]),s:f.s.filter(x=>!s[x.i]),x:EM_X.filter(x=>!String(r[x[0]]||'').trim()),tot:f.b.length+f.s.length+EM_X.length};}
+const emLeft=m=>m.b.length+m.s.length+m.x.length;
+function emStat(p,c,sid){const r=emRec(p,c,sid);if(r.st==='done')return 'done';const m=emMiss(p,c,sid);return emLeft(m)<m.tot?'draft':'none';}
+const emPerm=e=>/permission/.test((e&&e.code)||'');
+
+/* ---------- טעינה ושמירה ---------- */
+async function emLoad(force){
+  const E=emE();if(E.busy)return;if(!force&&E.at&&E.atP===E.pid&&Date.now()-E.at<60000)return;
+  E.busy=true;E.err='';
+  try{
+    const c=await fsGet('eval/cfg');E.cfg=c&&c.per?c:{cur:'',per:{}};
+    if(!E.pid||!E.cfg.per[E.pid])E.pid=E.cfg.cur||emPids()[0]||'';
+    if(E.pid)await emLoadPer(E.pid,emClasses());
+    E.at=Date.now();E.atP=E.pid;
+  }catch(e){E.err=emPerm(e)?'אין הרשאה לקרוא את ההערכות. צריך לפרסם את חוקי האבטחה המעודכנים ב-Firebase.':fbErr(e);}
+  E.busy=false;if(S.tab==='eval')render();
+}
+async function emLoadPer(p,cls){const E=emE();
+  await inChunks(cls,async function(c){const k=emKey(p,c),d=await fsGet('eval/'+k);const m=(d&&d.m)||{};
+    // שינוי שעוד לא נשמר לא נדרס בטעינה
+    Object.keys(E.pend).forEach(x=>{const q=E.pend[x];if(q.k===k)Object.values(q.ch).forEach(z=>emApply(m,q.sid,z[0],z[1]));});
+    E.docs[k]=m;},6);}
+function emApply(m,sid,path,v){const r=m[sid]=m[sid]||{};if(path.length===1){if(v===null)delete r[path[0]];else r[path[0]]=v;}
+  else{const o=r[path[0]]=r[path[0]]||{};if(v===null)delete o[path[1]];else o[path[1]]=v;}}
+function emPut(p,c,sid,path,v){
+  const E=emE(),k=emKey(p,c),id=k+'/'+sid;E.docs[k]=E.docs[k]||{};emApply(E.docs[k],sid,path,v);
+  const q=E.pend[id]=E.pend[id]||{k:k,c:c,sid:sid,ch:{}};q.ch[path.join('.')]=[path,v];
+  emSaveState('wait');clearTimeout(E.tm);E.tm=setTimeout(emFlush,700);
+}
+function emSaveState(st){const E=emE();E.save=st;if(st==='ok')E.savedAt=nowHM();const el=document.getElementById('em-save');if(el){el.dataset.s=st;el.innerHTML=emSaveTxt();}}
+function emSaveTxt(){const E=emE();return E.save==='wait'?'שומר…':E.save==='ok'?icon('checkc')+' נשמר ב־'+E.savedAt:E.save==='err'?'לא נשמר. מנסה שוב…':E.save==='perm'?'לא נשמר: אין הרשאה, או שהתקופה נסגרה':'שמירה אוטומטית';}
+/* נשלחים רק השדות שהשתנו, ולכן מנהל ומחנך יכולים לעבוד על אותה כיתה בלי לדרוס זה את זה */
+async function emFlush(){
+  const E=emE();clearTimeout(E.tm);if(E.flying)return E.flying;const ids=Object.keys(E.pend);if(!ids.length)return true;
+  const run=async()=>{let ok=true;
+    for(const id of ids){const q=E.pend[id];if(!q)continue;delete E.pend[id];
+      const FP=firebase.firestore.FieldPath,DEL=firebase.firestore.FieldValue.delete(),s=studentById(q.sid)||{},ref=FS.doc(IB()+'eval/'+q.k);
+      const ch=Object.values(q.ch).concat([[['u'],{by:S.me.teacher||S.me.user||'',uid:S.me.id,t:Date.now()}]]);
+      if(s.name)ch.push([['n'],s.name]);const t=emTeacher(q.c);if(t)ch.push([['t'],t]);
+      const args=[];ch.forEach(z=>{args.push(new FP('m',q.sid,...z[0]),z[1]===null?DEL:z[1]);});
+      try{
+        try{await ref.update(...args);}
+        catch(e){if(!e||e.code!=='not-found')throw e;const m={};ch.forEach(z=>{if(z[1]!==null)emApply(m,q.sid,z[0],z[1]);});await ref.set({m:m},{merge:true});}
+      }catch(e){ok=false;const nw=E.pend[id];E.pend[id]={k:q.k,c:q.c,sid:q.sid,ch:Object.assign({},q.ch,nw?nw.ch:{})};
+        emSaveState(emPerm(e)?'perm':'err');if(!emPerm(e)){clearTimeout(E.tm);E.tm=setTimeout(emFlush,6000);}break;}
+    }
+    return ok;};
+  E.flying=run();const ok=await E.flying;E.flying=null;
+  if(ok){if(Object.keys(E.pend).length)return emFlush();emSaveState('ok');}
+  return ok;
+}
+window.addEventListener('beforeunload',function(e){if(S.em&&Object.keys(S.em.pend).length){emFlush();e.preventDefault();e.returnValue='';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.em&&Object.keys(S.em.pend).length)emFlush();});
+async function emSaveCfg(cfg,msg){
+  try{await FS.doc(IB()+'eval/cfg').set(JSON.parse(JSON.stringify(cfg)));emE().cfg=cfg;if(msg)toast(msg);return true;}
+  catch(e){toast(emPerm(e)?'אין הרשאה לשמור. צריך לפרסם את חוקי האבטחה המעודכנים ב-Firebase.':fbErr(e));return false;}
+}
+
+/* ---------- הדף להורים ---------- */
+const emLead=n=>{const i=String(n).indexOf(' — ');return i<0?'<b>'+esc(n)+'</b>':'<b>'+esc(n.slice(0,i))+'</b>'+esc(n.slice(i));};
+function emSheet(p,c,sid){
+  const r=emRec(p,c,sid),f=emForm(p,c),P=emPer(p)||{},st=studentById(sid)||{},af=S.inst==='afula-banim'||window.__STAGING__;
+  const org=af?'תלמוד תורה חב״ד עפולה':S.config.name,logo=af?'cert/logo.png':S.config.logo,d=r.d||P.date||iso(new Date());
+  const tb=(cls,title,items,lv,v)=>'<div class="ems-t '+cls+'" style="flex-grow:'+(items.length+2.6)+'"><div class="ems-bar">'+title+'</div><div class="ems-r ems-h"><span>תחום ההערכה</span>'+lv.map(x=>'<i>'+x+'</i>').join('')+'</div>'+
+    items.map(x=>{const y=+(v||{})[x.i]||0;return '<div class="ems-r"><span>'+emLead(x.n)+'</span>'+lv.map((_,k)=>'<i'+(y===k+1?' data-on="1"':'')+'><u></u></i>').join('')+'</div>';}).join('')+'</div>';
+  return '<section class="ems" data-sid="'+esc(sid)+'"><i class="ems-o1"></i><i class="ems-o2"></i>'+
+    '<aside><div class="ems-lg">'+(logo?'<img src="'+esc(logo)+'" alt="">':'<b>'+esc(org)+'</b>')+'</div><div class="ems-bsd">בס״ד</div><div class="ems-h1">הערכה מאירה</div><div class="ems-h2">'+esc(P.title||'אסיפת הורים')+'<br>'+emHalf(p)+'</div><b class="ems-ck">'+esc(c)+'</b>'+
+      '<p>הורים יקרים, לפניכם תמונת מצב שנועדה להאיר את כוחותיו של בנכם ולכוון יחד את צעדי ההמשך.</p>'+
+      '<dl><dt>שם התלמיד</dt><dd>'+esc(st.name||r.n||'')+'</dd><dt>'+ctByRole(c)+'</dt><dd>'+esc(emTeacher(c)&&p===(emE().cfg||{}).cur?emTeacher(c):r.t||emTeacher(c))+'</dd><dt>תאריך</dt><dd>'+esc(hebShort(d))+' · '+esc(d.split('-').reverse().map(Number).join('.'))+'</dd></dl>'+
+      EM_X.map((x,i)=>'<div class="ems-x" data-x="'+x[0]+'"'+(i?'':' data-y="1"')+'><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'')+'<div>'+esc(String(r[x[0]]||'').trim())+'</div></div>').join('')+
+      '<footer><b>בברכת נחת יהודית חסידית,</b>צוות '+esc(org)+'</footer></aside>'+
+    '<div class="ems-m"><div class="ems-tt"><b>תמונת מצב אישית</b><span>תחום שטרם נלמד או הוערך נשאר ריק.</span></div>'+
+      tb('ems-b','הנהגה חסידית והרגלי למידה',f.b,EM_B,r.b)+tb('ems-s','הישגים לימודיים ומיומנויות',f.s,EM_S,r.s)+'</div></section>';
+}
+/* מתאים את גודל האותיות לדף אחד. 0 = נכנס יפה, 1 = נכנס באותיות קטנות, 2 = לא נכנס */
+function emFit(el){
+  const a=el.querySelector('aside'),m=el.querySelector('.ems-m'),T=[10.5,10,9.5,9,8.5,8,7.5,7];let k=0;
+  const over=b=>b.scrollHeight>b.clientHeight+1;
+  for(;k<T.length;k++){el.style.setProperty('--tx',T[k]+'pt');if(!over(a))break;}
+  let bad=k===T.length;
+  const R=[9.5,9,8.5,8,7.5,7];let j=0;for(;j<R.length;j++){el.style.setProperty('--rw',R[j]+'pt');if(!over(m)&&!Array.from(m.querySelectorAll('.ems-t')).some(over))break;}
+  if(j===R.length)bad=true;
+  el.dataset.fit=bad?2:k>5?1:0;return +el.dataset.fit;
+}
+function emStage(){let s=document.getElementById('em-stage');if(!s){s=document.createElement('div');s.id='em-stage';s.setAttribute('aria-hidden','true');document.body.appendChild(s);}return s;}
+function emMeasure(p,c,sid){const s=emStage();s.innerHTML=emSheet(p,c,sid);const f=emFit(s.firstChild);s.innerHTML='';return f;}
+function emAsk(list,label){/* list: [{p,c,id,name}] */
+  const g={done:[],draft:[],none:[]};list.forEach(x=>g[emStat(x.p,x.c,x.id)].push(x));
+  if(!list.length)return toast('אין תלמידים להדפסה');
+  if(list.length===1&&!g.none.length)return emPrint(list,label);
+  if(g.done.length===list.length)return emPrint(list,label);
+  emE().dlg={g:g,label:label,list:list};render();
+}
+function emDlg(){
+  const d=emE().dlg;if(!d)return '';const g=d.g,nm=a=>a.slice(0,12).map(x=>esc(x.name)).join(', ')+(a.length>12?' ועוד '+(a.length-12):'');
+  return '<div class="em-ov" role="dialog" aria-modal="true" aria-label="הדפסה"><div class="em-dl"><h3>יש הערכות שעוד לא הושלמו</h3>'+
+    (g.draft.length?'<p><b>בתהליך ('+g.draft.length+'):</b> '+nm(g.draft)+'</p>':'')+(g.none.length?'<p><b>טרם התחילו ('+g.none.length+'):</b> '+nm(g.none)+'</p>':'')+
+    '<div class="em-da">'+(g.done.length?'<button class="btn" data-v="primary" data-act="em-pgo" data-id="done">רק הערכות שהושלמו ('+g.done.length+')</button>':'')+
+    (g.draft.length?'<button class="btn" data-act="em-pgo" data-id="draft">גם הערכות בתהליך ('+(g.done.length+g.draft.length)+')</button>':'')+
+    '<button class="btn" data-v="ghost" data-act="em-px">ביטול</button></div></div></div>';
+}
+async function emPrint(list,label){
+  if(!list.length)return toast('אין הערכות להדפסה');
+  await emFlush();
+  const old=document.getElementById('em-print-root');if(old)old.remove();
+  const root=document.createElement('div');root.id='em-print-root';root.innerHTML=list.map(x=>emSheet(x.p,x.c,x.id)).join('');document.body.appendChild(root);
+  try{await Promise.all(Array.from(root.querySelectorAll('img')).map(im=>im.decode?im.decode().catch(()=>{}):0));if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+  const bad=[];Array.from(root.children).forEach((el,i)=>{if(emFit(el)===2)bad.push(list[i].name);});
+  if(bad.length&&!confirm('המלל ארוך מדי ולא ייכנס לדף אצל: '+bad.slice(0,8).join(', ')+'.\nכדאי לקצר לפני ההדפסה. להדפיס בכל זאת?')){root.remove();return;}
+  // שם הקובץ שהדפדפן מציע ב"שמירה כ-PDF"
+  const title=document.title;document.title=('הערכה מאירה - '+label+' - '+emHalf(list[0].p)).replace(/[״׳"'\\/:*?<>|]/g,'');
+  document.body.classList.add('em-printing');
+  const done=()=>{document.body.classList.remove('em-printing');document.title=title;root.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print();}catch(e){}},80);
+  logAct('הערכה מאירה: הדפסה',label+' ('+list.length+')');
+}
+
+/* ---------- מסכים ---------- */
+const emDot=st=>'<span class="em-st" data-s="'+st+'"><i></i>'+EM_ST[st]+'</span>';
+const emBar=(d,p,t)=>'<div class="em-bar" role="img" aria-label="'+d+' מתוך '+t+' הושלמו"><i data-s="done" style="width:'+(t?d/t*100:0)+'%"></i><i data-s="draft" style="width:'+(t?p/t*100:0)+'%"></i></div>';
+function emCount(p,c){const o={done:0,draft:0,none:0,t:0};emStudents(p,c).forEach(s=>{o[emStat(p,c,s.id)]++;o.t++;});return o;}
+function viewEval(){
+  if(!emOn())return '<div class="empty">המסך הזה עדיין לא פתוח לצוות.</div>';
+  const E=emE();if(!E.at&&!E.busy&&!E.err)setTimeout(emLoad,0);
+  if(E.err)return '<div class="head"><h2>הערכה מאירה</h2></div><div class="warn">'+esc(E.err)+'</div><button class="btn" data-act="em-reload">ניסיון חוזר</button>';
+  if(!E.cfg)return '<div class="head"><h2>הערכה מאירה</h2></div><div class="empty">טוען…</div>';
+  if(E.sid&&E.pid)return emFormView()+emDlg();
+  const adm=isAdmin(),tabs=adm?'<div class="seg" role="tablist">'+[['list','מעקב והערכות'],['per','תקופות'],['form','היגדים ומקצועות']].map(x=>'<button role="tab" data-act="em-mode" data-id="'+x[0]+'" data-on="'+(E.mode===x[0]?1:0)+'" aria-selected="'+(E.mode===x[0])+'">'+x[1]+'</button>').join('')+'</div>':'';
+  const P=emPer(),sel=emPids().length>1?'<select class="inp" style="width:auto" data-em="pid" aria-label="תקופת הערכה">'+emPids().map(x=>'<option value="'+x+'"'+(x===E.pid?' selected':'')+'>'+emHalf(x)+(x===E.cfg.cur?' (פעילה)':'')+'</option>').join('')+'</select>':'';
+  const head='<div class="head"><div><h2>הערכה מאירה</h2><div class="sub">'+(P?esc(P.title||'אסיפת הורים')+' – '+emHalf(E.pid)+' · '+(P.open?'פתוחה למילוי':'סגורה למילוי'):'אסיפות הורים')+'</div></div><div class="row">'+sel+tabs+'</div></div>';
+  if(adm&&E.mode==='per')return head+emPerView();
+  if(!P)return head+(adm?emPerView():'<div class="empty">עוד לא נפתחה תקופת הערכה. המנהל פותח אותה.</div>');
+  if(adm&&E.mode==='form')return head+emFormEdit();
+  return head+emListView()+emDlg();
+}
+function emShown(){
+  const E=emE(),f=E.flt,cls=emClasses().filter(c=>(!f.cls||c===f.cls)&&(!f.t||emTeacher(c)===f.t));
+  return cls.map(c=>({c:c,l:emStudents(E.pid,c).map(s=>Object.assign(s,{p:E.pid,c:c,st:emStat(E.pid,c,s.id)})).filter(s=>!f.st||s.st===f.st)}));
+}
+function emListView(){
+  const E=emE(),adm=isAdmin(),cls=emClasses(),cnt=cls.map(c=>Object.assign({c:c},emCount(E.pid,c))),sum=k=>cnt.reduce((a,x)=>a+x[k],0),T=sum('t'),pct=(a,b)=>b?Math.round(a/b*100):0;
+  const ts=Array.from(new Set(cls.map(emTeacher).filter(Boolean))),f=E.flt,sel=Object.keys(E.sel).filter(k=>E.sel[k]),opt=(v,n,c)=>'<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(n)+'</option>';
+  let h='';
+  if(adm||cls.length>1){
+    h+='<div class="em-kp">'+[['תלמידים',T,''],['הושלמו',sum('done'),'done'],['בתהליך',sum('draft'),'draft'],['טרם התחילו',sum('none'),'none']].map(x=>'<div data-s="'+x[2]+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'<div class="em-pc"><b>'+pct(sum('done'),T)+'%</b>'+emBar(sum('done'),sum('draft'),T)+'</div></div>'+
+      '<div class="card"><div class="scroll"><table class="em-tb"><thead><tr><th>כיתה</th><th>מחנך</th><th>תלמידים</th><th>הושלמו</th><th>בתהליך</th><th>טרם התחילו</th><th>השלמה</th><th></th></tr></thead><tbody>'+
+      cnt.map(x=>'<tr><td><button class="lnk" data-act="em-cls" data-id="'+esc(x.c)+'"><b>'+esc(x.c)+'</b></button></td><td>'+esc(emTeacher(x.c)||'—')+'</td><td>'+x.t+'</td><td>'+x.done+'</td><td>'+x.draft+'</td><td>'+x.none+'</td><td><div class="em-cp">'+emBar(x.done,x.draft,x.t)+'<b>'+pct(x.done,x.t)+'%</b></div></td><td><button class="btn sm" data-act="em-pcls" data-id="'+esc(x.c)+'">הדפסה / PDF</button></td></tr>').join('')+'</tbody></table></div>'+
+      (adm?'<div class="row" style="margin-top:12px"><button class="btn" data-act="em-pall">הדפסת כל המוסד / PDF מרוכז</button><span class="note">מסודר לפי כיתה, עמוד לכל תלמיד. לקובץ PDF בוחרים בחלון ההדפסה "שמירה כ-PDF".</span></div>':'')+'</div>'+
+      '<div class="row em-fl"><select class="inp" data-em="f-cls" aria-label="כיתה">'+opt('','כל הכיתות',f.cls)+cls.map(c=>opt(c,c,f.cls)).join('')+'</select>'+(adm?'<select class="inp" data-em="f-t" aria-label="מחנך">'+opt('','כל המחנכים',f.t)+ts.map(t=>opt(t,t,f.t)).join('')+'</select>':'')+
+      '<select class="inp" data-em="f-st" aria-label="סטטוס">'+opt('','כל הסטטוסים',f.st)+Object.keys(EM_ST).map(k=>opt(k,EM_ST[k],f.st)).join('')+'</select></div>';
+  }else if(cnt[0]){const x=cnt[0];
+    h+='<div class="card em-tp"><div><b>'+x.done+' מתוך '+x.t+'</b> הערכות הושלמו'+(x.draft?' <span class="note">· '+x.draft+' בתהליך</span>':'')+'</div>'+emBar(x.done,x.draft,x.t)+'<button class="btn" data-act="em-pcls" data-id="'+esc(x.c)+'">הדפסת כל הכיתה / PDF</button></div>';}
+  h+='<div class="row em-sl"><button class="btn sm" data-v="ghost" data-act="em-sall">'+(sel.length?'ניקוי הבחירה':'בחירת כולם')+'</button>'+(sel.length?'<button class="btn sm" data-v="primary" data-act="em-psel">הדפסת הנבחרים ('+sel.length+')</button>':'<span class="note">מסמנים תלמידים כדי להדפיס רק אותם</span>')+'</div>';
+  const shown=emShown();
+  h+=shown.map(g=>!g.l.length?'':(cls.length>1?'<h3 class="em-gh">'+esc(g.c)+'</h3>':'')+'<div class="em-g">'+g.l.map(s=>{const m=emMiss(E.pid,g.c,s.id),did=m.tot-emLeft(m);
+    return '<div class="em-c" data-s="'+s.st+'"><input type="checkbox" data-em="sel" data-id="'+esc(s.id)+'" aria-label="בחירת '+esc(s.name)+' להדפסה"'+(E.sel[s.id]?' checked':'')+'><button data-act="em-open" data-id="'+esc(s.id)+'" data-c="'+esc(g.c)+'"><b>'+esc(s.name)+'</b>'+emDot(s.st)+'<small>'+did+' מתוך '+m.tot+' שדות</small></button></div>';}).join('')+'</div>').join('')||'';
+  if(!shown.some(g=>g.l.length))h+='<div class="empty">אין תלמידים שמתאימים לסינון.</div>';
+  return h;
+}
+function emOrder(){const o=[];emShown().forEach(g=>g.l.forEach(s=>o.push(s)));return o;}
+function emFormView(){
+  const E=emE(),c=E.cls,sid=E.sid,f=emForm(E.pid,c),r=emRec(E.pid,c,sid),can=emCanEdit(E.pid,c),s=studentById(sid)||{name:r.n||''},P=emPer();
+  const l=E.list||[],i=l.findIndex(x=>x.id===sid),pv=l[i-1],nx=l[i+1],dis=can?'':' disabled',st=emStat(E.pid,c,sid),m=emMiss(E.pid,c,sid);
+  const nav=(x,t,a)=>'<button class="btn" data-act="em-nav" data-id="'+(x?esc(x.id):'')+'"'+(x?' title="'+esc(x.name)+'"':' disabled')+'>'+t+'</button>';
+  const sec=(k,title,items,lv,na)=>{const v=r[k]||{};
+    return '<section class="card em-sec" data-k="'+k+'"><div class="em-sh"><h3>'+title+'</h3>'+(can?'<label class="note">סימון כל השורות הריקות: <select class="inp" data-em="fill" data-k="'+k+'"><option value="">בחירה…</option>'+lv.map((x,j)=>'<option value="'+(j+1)+'">'+x+'</option>').join('')+(na?'<option value="9">טרם הוערך</option>':'')+'</select></label>':'')+'</div>'+
+      items.map(x=>'<div class="em-r" data-i="'+esc(x.i)+'"'+(E.chk&&!v[x.i]?' data-miss="1"':'')+'><span id="em-l-'+esc(x.i)+'">'+esc(x.n)+'</span><div role="radiogroup" aria-labelledby="em-l-'+esc(x.i)+'">'+lv.map((n,j)=>emOpt(k,x.i,j+1,n,v[x.i],dis)).join('')+(na?emOpt(k,x.i,EM_NA,'טרם הוערך',v[x.i],dis):'')+'</div></div>').join('')+'</section>';};
+  return '<div class="em-top"><div class="row em-t1"><button class="btn" data-v="ghost" data-act="em-back">→ לרשימה</button><div class="em-who"><h2>'+esc(s.name)+'</h2><div class="sub">'+esc(c)+(emTeacher(c)?' · '+ctByRole(c)+': '+esc(emTeacher(c)):'')+' · '+emHalf(E.pid)+'</div></div><span id="em-stt">'+emDot(st)+'</span><span id="em-save" role="status" data-s="'+E.save+'">'+emSaveTxt()+'</span>'+
+      '<div class="row">'+nav(pv,'→ התלמיד הקודם')+(i>-1?'<span class="note">'+(i+1)+' מתוך '+l.length+'</span>':'')+nav(nx,'התלמיד הבא ←')+'</div></div><div class="em-prog"><i id="em-pr" style="width:'+Math.round((m.tot-emLeft(m))/m.tot*100)+'%"></i></div></div>'+
+    (can?'':'<div class="warn">'+(P&&!P.open&&!isAdmin()?'תקופת ההערכה סגורה למילוי. אפשר לצפות ולהדפיס.':'אפשר לצפות בלבד.')+'</div>')+
+    '<div id="em-miss">'+emMissBox()+'</div>'+
+    sec('b','הנהגה חסידית והרגלי למידה',f.b,EM_B,false)+sec('s','הישגים לימודיים ומיומנויות',f.s,EM_S,true)+
+    '<section class="card em-sec"><div class="em-sh"><h3>משוב אישי</h3><label class="note">תאריך ההערכה <input type="date" class="inp" data-em="d" value="'+esc(r.d||P.date||iso(new Date()))+'"'+dis+'></label></div><div class="em-xs">'+
+      EM_X.map(x=>'<label class="field"'+(E.chk&&!String(r[x[0]]||'').trim()?' data-miss="1"':'')+'><span>'+x[1]+(x[2]?' <small>– '+x[2]+'</small>':'')+'</span><textarea rows="5" maxlength="1500" data-em="x" data-k="'+x[0]+'"'+dis+'>'+esc(r[x[0]]||'')+'</textarea></label>').join('')+'</div><div id="em-fit"></div></section>'+
+    '<section class="card"><div class="em-sh"><h3>כך ייראה הדף להורים</h3><button class="btn" data-act="em-p1">הדפסה / PDF</button></div><div class="em-pv" id="em-pv"></div></section>'+
+    '<div class="em-end">'+(can?(st==='done'?'<button class="btn" data-act="em-redo">החזרה לטיוטה</button>':'<button class="btn" data-v="primary" data-act="em-done">סיום הערכה</button><button class="btn" data-act="em-draft">שמירה כטיוטה וחזרה לרשימה</button>'):'')+(nx?'<button class="btn" data-act="em-nav" data-id="'+esc(nx.id)+'">התלמיד הבא: '+esc(nx.name)+' ←</button>':'')+'</div>';
+}
+const emOpt=(k,i,v,n,cur,dis)=>'<button type="button" role="radio" data-act="em-mk" data-k="'+k+'" data-i="'+esc(i)+'" data-v2="'+v+'" aria-checked="'+(+cur===v)+'"'+dis+'>'+n+'</button>';
+function emMissBox(){
+  const E=emE();if(!E.chk)return '';const m=emMiss(E.pid,E.cls,E.sid);if(!emLeft(m))return '';
+  return '<div class="warn em-mb"><b>חסרים '+emLeft(m)+' שדות.</b> '+m.b.concat(m.s).map(x=>esc(x.n)).concat(m.x.map(x=>x[1])).slice(0,8).join(' · ')+(emLeft(m)>8?' ועוד':'')+'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="em-gomiss">מעבר לשדה החסר הראשון</button><button class="btn sm" data-act="em-force">לסיים בכל זאת</button></div></div>';
+}
+/* עדכון נקודתי במסך, בלי לבנות אותו מחדש באמצע ההקלדה */
+function emTouch(){
+  const E=emE();if(!E.sid)return;const m=emMiss(E.pid,E.cls,E.sid),q=x=>document.getElementById(x);
+  if(q('em-pr'))q('em-pr').style.width=Math.round((m.tot-emLeft(m))/m.tot*100)+'%';
+  if(q('em-stt'))q('em-stt').innerHTML=emDot(emStat(E.pid,E.cls,E.sid));
+  if(E.chk){if(q('em-miss'))q('em-miss').innerHTML=emMissBox();const mi=m.b.concat(m.s).map(x=>x.i);document.querySelectorAll('.em-r').forEach(el=>{if(mi.indexOf(el.dataset.i)>-1)el.dataset.miss=1;else delete el.dataset.miss;});}
+  clearTimeout(E.pt);E.pt=setTimeout(emPreview,250);
+}
+function emPreview(){
+  const E=emE(),box=document.getElementById('em-pv');if(!box||!E.sid)return;
+  box.innerHTML=emSheet(E.pid,E.cls,E.sid);const sh=box.firstChild,fit=emFit(sh),k=Math.min(1,box.clientWidth/sh.offsetWidth);
+  sh.style.transform='scale('+k+')';box.style.height=Math.ceil(sh.offsetHeight*k)+'px';
+  const w=document.getElementById('em-fit');if(w)w.innerHTML=fit===2?'<div class="warn" data-lv="2"><b>המלל ארוך מדי ולא ייכנס לדף.</b> צריך לקצר לפני ההדפסה.</div>':fit===1?'<div class="warn">המלל ארוך, ולכן יודפס באותיות קטנות. כדאי לקצר מעט.</div>':'';
+}
+function emAfter(){if(S.tab==='eval'&&S.em&&S.em.sid)emPreview();}
+function emPerView(){
+  const E=emE(),y=+String(sumSchoolYear()).slice(0,4),ids=emPids(),mo=new Date().getMonth(),h=mo>=8||mo===0?'A':'B',N=E.np=E.np||{y:String(y),h:h,date:'',title:'אסיפת הורים'};
+  return '<div class="card"><h3>'+(ids.length?'פתיחת תקופת הערכה חדשה':'פתיחת תקופת ההערכה הראשונה')+'</h3><div class="em-np"><label class="field"><span>שנת לימודים</span><select class="inp" data-em="np-y">'+[y-1,y,y+1].map(v=>'<option value="'+v+'"'+(String(v)===N.y?' selected':'')+'>'+gem((v+3761)%1000)+'</option>').join('')+'</select></label>'+
+    '<label class="field"><span>מחצית</span><select class="inp" data-em="np-h"><option value="A"'+(N.h==='A'?' selected':'')+'>מחצית א׳</option><option value="B"'+(N.h==='B'?' selected':'')+'>מחצית ב׳</option></select></label>'+
+    '<label class="field"><span>תאריך שיופיע בדף</span><input type="date" class="inp" data-em="np-date" value="'+esc(N.date)+'"></label><label class="field"><span>כותרת</span><input class="inp" maxlength="40" data-em="np-title" value="'+esc(N.title)+'"></label></div>'+
+    '<button class="btn" data-v="primary" data-act="em-pnew">פתיחת התקופה</button><p class="note" style="margin-top:8px">'+(ids.length?'ההיגדים והמקצועות יועתקו מהתקופה האחרונה. ':'ההיגדים והמקצועות לפי הכיתות כבר מוכנים ואפשר לערוך אותם. ')+'הערכות מתקופות קודמות נשמרות ולא משתנות.</p></div>'+
+    (ids.length?'<div class="card"><h3>תקופות</h3>'+ids.map(p=>{const P=E.cfg.per[p];return '<div class="em-pl"><div><b>'+emHalf(p)+'</b> '+(p===E.cfg.cur?'<span class="tag">פעילה</span>':'')+'<div class="note">'+esc(P.title||'')+(P.date?' · '+esc(hebShort(P.date))+' ('+P.date.split('-').reverse().map(Number).join('.')+')':'')+' · '+(P.open?'פתוחה למילוי':'סגורה למילוי')+'</div></div><div class="row"><label class="note">תאריך <input type="date" class="inp" data-em="p-date" data-id="'+p+'" value="'+esc(P.date||'')+'"></label>'+
+      '<button class="btn sm" data-act="em-popen" data-id="'+p+'">'+(P.open?'סגירה למילוי':'פתיחה למילוי')+'</button>'+(p===E.cfg.cur?'':'<button class="btn sm" data-act="em-pcur" data-id="'+p+'">הפיכה לפעילה</button>')+'</div></div>';}).join('')+'</div>':'');
+}
+function emEd(){const E=emE(),c=E.edc&&S.config.classes.indexOf(E.edc)>-1?E.edc:S.config.classes[0];if(!E.ed||E.ed.c!==c||E.ed.p!==E.pid){E.edc=c;const f=clone(emForm(E.pid,c));E.ed={c:c,p:E.pid,b:f.b,s:f.s,dirty:false};}return E.ed;}
+function emFormEdit(){
+  const d=emEd(),col=(k,t)=>'<div class="card"><h3>'+t+' <span class="note">('+d[k].length+')</span></h3>'+d[k].map((x,i)=>'<div class="em-ei"><input class="inp" maxlength="70" data-em="ei" data-k="'+k+'" data-n="'+i+'" value="'+esc(x.n)+'" aria-label="שורה '+(i+1)+'"><button class="btn sm" data-act="em-eu" data-k="'+k+'" data-n="'+i+'" aria-label="הזזה למעלה"'+(i?'':' disabled')+'>↑</button><button class="btn sm" data-act="em-ed" data-k="'+k+'" data-n="'+i+'" aria-label="הזזה למטה"'+(i<d[k].length-1?'':' disabled')+'>↓</button><button class="btn sm" data-act="em-ex" data-k="'+k+'" data-n="'+i+'" aria-label="מחיקה">✕</button></div>').join('')+
+    '<button class="btn sm" data-act="em-ea" data-k="'+k+'" style="margin-top:8px">הוספת שורה</button></div>';
+  return '<div class="card row em-eh"><label class="note">כיתה <select class="inp" style="width:auto" data-em="edc">'+S.config.classes.map(c=>'<option'+(c===d.c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label><button class="btn" data-v="primary" data-act="em-es"'+(d.dirty?'':' disabled')+'>שמירה</button><button class="btn" data-act="em-eb">העתקת ההיגדים לכל הכיתות</button><button class="btn" data-v="ghost" data-act="em-er">חזרה לברירת המחדל</button><span class="note">השינוי חל על '+emHalf(E_pid())+' בלבד. " — " בשורה מפריד בין שם התחום לפירוט.</span></div>'+
+    '<div class="em-e2">'+col('b','הנהגה חסידית והרגלי למידה')+col('s','הישגים לימודיים ומיומנויות')+'</div>';
+}
+const E_pid=()=>emE().pid;
+async function emSaveForm(msg,allB){
+  const E=emE(),d=emEd(),cl=a=>a.map(x=>({i:x.i,n:String(x.n).replace(/\s+/g,' ').trim()})).filter(x=>x.n);d.b=cl(d.b);d.s=cl(d.s);
+  if(!d.b.length||!d.s.length)return toast('צריך לפחות שורה אחת בכל טבלה');
+  const cfg=clone(E.cfg),F=cfg.per[d.p].forms=cfg.per[d.p].forms||{};F[ckOf(d.c)]={b:d.b,s:d.s};
+  if(allB)S.config.classes.forEach(c=>{const f=clone(F[ckOf(c)]||emForm(d.p,c));f.b=clone(d.b);F[ckOf(c)]=f;});
+  if(await emSaveCfg(cfg,msg))d.dirty=false;render();
+}
+/* כרטיס התלמיד: ההערכות מכל התקופות */
+function emCardSection(s){
+  if(!emOn()||emClasses().indexOf(s.cls)<0)return '';const E=emE(),H=E.hist[s.id];
+  if(!H){E.hist[s.id]='load';setTimeout(()=>emHist(s),0);return '';}
+  if(H==='load'||!H.length)return '';
+  return '<div class="card"><h3>הערכה מאירה – אסיפות הורים</h3>'+H.map(x=>{const st=emStat(x.p,x.c,s.id);return '<div class="em-pl"><div><b>'+emHalf(x.p)+'</b> <span class="note">'+esc(x.c)+'</span> '+emDot(st)+'</div><div class="row"><button class="btn sm" data-act="em-hopen" data-id="'+esc(s.id)+'" data-p="'+x.p+'" data-c="'+esc(x.c)+'">פתיחה</button><button class="btn sm" data-act="em-hprint" data-id="'+esc(s.id)+'" data-p="'+x.p+'" data-c="'+esc(x.c)+'">הדפסה / PDF</button></div></div>';}).join('')+'</div>';
+}
+async function emHist(s){
+  const E=emE(),out=[];
+  try{if(!E.cfg){const c=await fsGet('eval/cfg');E.cfg=c&&c.per?c:{cur:'',per:{}};if(!E.pid)E.pid=E.cfg.cur;}
+    for(const p of emPids()){await emLoadPer(p,emClasses().filter(c=>isAdmin()||c===s.cls));emClasses().forEach(c=>{if((E.docs[emKey(p,c)]||{})[s.id])out.push({p:p,c:c});});}
+  }catch(e){out.length=0;}
+  E.hist[s.id]=out;if(out.length&&S.tab==='card'&&S.cardId===s.id)render();
+}
+
+/* ---------- פעולות ---------- */
+async function emGo(sid,c){const E=emE();emFlush();E.chk=false;E.sid=sid;if(c)E.cls=c;render();window.scrollTo(0,0);}
+async function emAct(a,el){
+  if(!emOn())return;const E=emE(),id=el.dataset.id,all=c=>emStudents(E.pid,c).map(s=>({p:E.pid,c:c,id:s.id,name:s.name}));
+  if(a==='em-reload'){E.err='';E.at=0;return emLoad(true);}
+  if(a==='em-open'){E.list=emOrder();return emGo(id,el.dataset.c);}
+  if(a==='em-back'){emFlush();E.sid='';E.chk=false;return render();}
+  if(a==='em-nav'){const x=(E.list||[]).find(y=>y.id===id);return x&&emGo(x.id,x.c);}
+  if(a==='em-mk'){
+    if(!emCanEdit(E.pid,E.cls))return;const k=el.dataset.k,i=el.dataset.i,v=+el.dataset.v2,cur=+((emRec(E.pid,E.cls,E.sid)[k]||{})[i]||0),nv=cur===v?null:v;
+    emPut(E.pid,E.cls,E.sid,[k,i],nv);el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.v2===nv)));return emTouch();}
+  if(a==='em-done'||a==='em-force'){
+    if(a==='em-done'&&emLeft(emMiss(E.pid,E.cls,E.sid))){E.chk=true;render();const b=document.getElementById('em-miss');if(b)b.scrollIntoView({block:'center'});return;}
+    emPut(E.pid,E.cls,E.sid,['st'],'done');if(!emRec(E.pid,E.cls,E.sid).d)emPut(E.pid,E.cls,E.sid,['d'],(emPer()||{}).date||iso(new Date()));
+    E.chk=false;const ok=await emFlush();render();if(ok){toast('ההערכה הושלמה ונשמרה');logAct('הערכה מאירה: הערכה הושלמה',(studentById(E.sid)||{}).name||'');}return;}
+  if(a==='em-redo'){emPut(E.pid,E.cls,E.sid,['st'],'draft');await emFlush();return render();}
+  if(a==='em-draft'){const ok=await emFlush();if(!ok)return toast('עוד לא נשמר. בדקו את החיבור לאינטרנט ונסו שוב.');E.sid='';E.chk=false;toast('הטיוטה נשמרה');return render();}
+  if(a==='em-gomiss'){const m=document.querySelector('.em-sec [data-miss]');if(m){m.scrollIntoView({block:'center'});const f=m.querySelector('button,textarea');if(f)f.focus({preventScroll:true});}return;}
+  if(a==='em-p1')return emPrint([{p:E.pid,c:E.cls,id:E.sid,name:(studentById(E.sid)||{}).name||''}],(studentById(E.sid)||{}).name||'תלמיד');
+  if(a==='em-pcls')return emAsk(all(id),id);
+  if(a==='em-pall')return emAsk([].concat(...emClasses().map(all)),'כל המוסד');
+  if(a==='em-psel')return emAsk([].concat(...emClasses().map(all)).filter(x=>E.sel[x.id]),'תלמידים נבחרים');
+  if(a==='em-pgo'){const d=E.dlg;E.dlg=null;render();return emPrint(d.list.filter(x=>{const s=emStat(x.p,x.c,x.id);return s==='done'||(id==='draft'&&s==='draft');}),d.label);}
+  if(a==='em-px'){E.dlg=null;return render();}
+  if(a==='em-sall'){if(Object.keys(E.sel).some(k=>E.sel[k]))E.sel={};else emOrder().forEach(s=>{E.sel[s.id]=true;});return render();}
+  if(a==='em-hprint'){return emPrint([{p:el.dataset.p,c:el.dataset.c,id:id,name:(studentById(id)||{}).name||''}],(studentById(id)||{}).name||'');}
+  if(a==='em-hopen'){E.pid=el.dataset.p;E.list=[];E.cls=el.dataset.c;E.sid=id;E.chk=false;E.at=E.at||Date.now();E.atP=E.pid;await emLoadPer(E.pid,emClasses());S.tab='eval';render();return window.scrollTo(0,0);}
+  if(a==='em-cls'){E.flt.cls=E.flt.cls===id?'':id;return render();}
+  if(!isAdmin())return;
+  if(a==='em-mode'){if(E.ed&&E.ed.dirty&&!confirm('יש שינויים בטופס שלא נשמרו. לצאת בכל זאת?'))return;E.ed=null;E.mode=id;return render();}
+  if(a==='em-pnew'){
+    const N=E.np,p=N.y+N.h;if(E.cfg.per[p])return toast(emHalf(p)+' כבר קיימת');
+    const cfg=clone(E.cfg),prev=emPids()[0],forms={};S.config.classes.forEach(c=>{forms[ckOf(c)]=clone(prev?emForm(prev,c):emDefForm(c));});
+    cfg.per[p]={title:String(N.title).trim()||'אסיפת הורים',date:N.date,open:true,forms:forms};cfg.cur=p;
+    if(await emSaveCfg(cfg,emHalf(p)+' נפתחה למילוי')){logAct('הערכה מאירה: תקופה חדשה',emHalf(p));E.np=null;E.pid=p;E.mode='list';await emLoad(true);}return render();}
+  if(a==='em-popen'||a==='em-pcur'){const cfg=clone(E.cfg),P=cfg.per[id];if(a==='em-pcur')cfg.cur=id;else P.open=!P.open;
+    if(await emSaveCfg(cfg,a==='em-pcur'?emHalf(id)+' היא התקופה הפעילה':P.open?'התקופה פתוחה למילוי':'התקופה נסגרה למילוי')){logAct('הערכה מאירה: '+(a==='em-pcur'?'שינוי תקופה פעילה':P.open?'פתיחת תקופה':'סגירת תקופה'),emHalf(id));if(a==='em-pcur'){E.pid=id;await emLoad(true);}}return render();}
+  const d=emEd(),k=el.dataset.k,n=+el.dataset.n;
+  if(a==='em-eu'||a==='em-ed'){const j=a==='em-eu'?n-1:n+1,t=d[k][n];d[k][n]=d[k][j];d[k][j]=t;d.dirty=true;return render();}
+  if(a==='em-ex'){const it=d[k][n],used=Object.values(E.docs[emKey(d.p,d.c)]||{}).some(r=>(r[k]||{})[it.i]);if(used&&!confirm('כבר יש סימונים בשורה "'+it.n+'". אם תימחק, היא לא תופיע בטופס ובדף. למחוק?'))return;d[k].splice(n,1);d.dirty=true;return render();}
+  if(a==='em-ea'){d[k].push({i:k+Date.now().toString(36),n:''});d.dirty=true;render();const q=document.querySelectorAll('[data-em="ei"][data-k="'+k+'"]');if(q.length)q[q.length-1].focus();return;}
+  if(a==='em-es')return emSaveForm('הטופס של '+d.c+' נשמר');
+  if(a==='em-eb')return confirm('להעתיק את ההיגדים של '+d.c+' לכל הכיתות? ההיגדים הקיימים בכיתות האחרות יוחלפו.')&&emSaveForm('ההיגדים הועתקו לכל הכיתות',true);
+  if(a==='em-er'){const f=emDefForm(d.c);d.b=f.b;d.s=f.s;d.dirty=true;return render();}
+}
+document.addEventListener('input',function(e){
+  const t=e.target,k=t.dataset&&t.dataset.em;if(!k||!S.em)return;const E=emE();
+  if(k==='x'){emPut(E.pid,E.cls,E.sid,[t.dataset.k],t.value.trim()?t.value:null);if(E.chk&&t.value.trim())delete t.closest('.field').dataset.miss;return emTouch();}
+  if(k==='ei'){const d=emEd();d[t.dataset.k][+t.dataset.n].n=t.value;d.dirty=true;const b=document.querySelector('[data-act="em-es"]');if(b)b.disabled=false;return;}
+  if(k==='np-title')E.np.title=t.value;
+});
+document.addEventListener('change',async function(e){
+  const t=e.target,k=t.dataset&&t.dataset.em;if(!k||!S.em)return;const E=emE(),v=t.value;
+  if(k==='pid'){await emFlush();E.pid=v;E.sel={};E.ed=null;E.at=0;return emLoad(true);}
+  if(k==='sel'){if(t.checked)E.sel[t.dataset.id]=true;else delete E.sel[t.dataset.id];return render();}
+  if(k.indexOf('f-')===0){E.flt[k.slice(2)]=v;return render();}
+  if(k==='d'){if(v)emPut(E.pid,E.cls,E.sid,['d'],v);return emTouch();}
+  if(k==='fill'&&v){const q=t.dataset.k,m=emMiss(E.pid,E.cls,E.sid)[q];m.forEach(x=>emPut(E.pid,E.cls,E.sid,[q,x.i],+v));const y=window.scrollY;render();window.scrollTo(0,y);return toast(m.length?m.length+' שורות סומנו. אפשר לשנות כל שורה':'אין שורות ריקות');}
+  if(k==='np-y')E.np.y=v;if(k==='np-h')E.np.h=v;if(k==='np-date')E.np.date=v;
+  if(k==='p-date'){const c=clone(E.cfg);c.per[t.dataset.id].date=v;await emSaveCfg(c,'התאריך עודכן');return render();}
+  if(k==='edc'){if(E.ed&&E.ed.dirty&&!confirm('יש שינויים שלא נשמרו. לעבור כיתה בלי לשמור?')){t.value=E.ed.c;return;}E.edc=v;E.ed=null;return render();}
+});
+window.addEventListener('resize',()=>{clearTimeout(window.__emrs);window.__emrs=setTimeout(emAfter,200);});
+
 /* ===== שלב 2א: תפריט בקבוצות + חיפוש כללי (Ctrl+K) + שורות תלמיד לחיצות ===== */
-const NAV_GROUPS=[['יום־יום',['dash','mark','events','tasks','duty','daylog']],['תלמידים',['students','review','light','cert','rem','grades']],['צוות',['staff','meetings','schedule','priv']],['ניהול',['sclock','reports','classbi','analytics','assist','settings','console']]];
+const NAV_GROUPS=[['יום־יום',['dash','mark','events','tasks','duty','daylog']],['תלמידים',['students','review','light','cert','eval','rem','grades']],['צוות',['staff','meetings','schedule','priv']],['ניהול',['sclock','reports','classbi','analytics','assist','settings','console']]];
 function navHTML(){
   const tabs=tabsFor(),seen={},out=[],btn=t=>'<a href="#'+t[0]+'" data-tab="'+t[0]+'" data-on="'+(S.tab===t[0]||(t[0]==='reports'&&(S.tab==='analytics'||S.tab==='periodic'))?1:0)+'">'+t[1]+'</a>';
   if(tabs.length<=7)return tabs.map(btn).join('');
@@ -10310,7 +10709,7 @@ function render(){
   document.getElementById('who').innerHTML='<b>'+esc(S.me.user)+'</b>'+(isAdmin()?'מנהל':(myClasses().length?'מחנך '+esc(myClasses().join(', ')):'מורה'))+
     themeSwitch()+'<div style="margin-top:8px;display:grid;gap:6px">'+(S.inst?'<button class="btn sm" data-act="go-account" style="width:100%">החלפת סיסמה</button>':'')+'<button class="btn sm" data-act="logout" style="width:100%">יציאה</button></div>';
   const map={dash:viewDash,review:viewReview,students:viewStudents,mark:viewMark,tasks:viewTasks,
-    reports:viewReports,staff:viewStaff,schedule:viewSchedule,settings:viewSettings,console:viewConsole,events:viewEvents,meetings:viewMeetings,duty:viewDuty,rem:viewRem,bdays:viewBirthdays,analytics:viewAnalytics,periodic:viewPeriodic,priv:viewPriv,sclock:viewSClock,classbi:viewClassBI,light:viewLight,cert:viewCert,grades:viewGrades,rcard:viewReportCard,daylog:viewDaylog,assist:viewAssist,account:viewAccount,import:viewImport,card:viewCard};
+    reports:viewReports,staff:viewStaff,schedule:viewSchedule,settings:viewSettings,console:viewConsole,events:viewEvents,meetings:viewMeetings,duty:viewDuty,rem:viewRem,bdays:viewBirthdays,analytics:viewAnalytics,periodic:viewPeriodic,priv:viewPriv,sclock:viewSClock,classbi:viewClassBI,light:viewLight,cert:viewCert,eval:viewEval,grades:viewGrades,rcard:viewReportCard,daylog:viewDaylog,assist:viewAssist,account:viewAccount,import:viewImport,card:viewCard};
   if(S.inst&&!isAdmin()&&['card','account','bdays','rcard'].indexOf(S.tab)<0&&!tabsFor().some(t=>t[0]===S.tab))S.tab=tabsFor()[0][0];
   if(S.tab==='tasks')dmMarkRead();
   const v=map[S.tab]||viewDash;
@@ -10319,7 +10718,7 @@ function render(){
   if(window.claude&&!DB)warn+='<div class="warn">אין חיבור למאגר הנתונים המשותף, ולכן שינויים יישמרו רק במכשיר הזה. נסו לרענן את הדף.</div>';
   if(S.me.mustChange)warn+='<div class="warn">הסיסמה שלך היא עדיין ברירת המחדל. '+(isAdmin()?'החליפו אותה בהגדרות ← משתמשים.':'בקשו מהמנהל להחליף אותה.')+'</div>';
   document.getElementById('main').innerHTML=warn+ltBanner()+v();
-  paintMobile();syncHistory();decorateDates();dmPaint();chatPaint();
+  paintMobile();syncHistory();decorateDates();dmPaint();chatPaint();emAfter();
   if(S.tab==='daylog'&&isAdmin())dlRefreshRead();
   if(S.inst&&isAdmin())syncMembers();
   if(S.focus){const el=document.getElementById(S.focus);if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n);}catch(e){}}S.focus=null;}
@@ -10327,6 +10726,7 @@ function render(){
 
 function goTab(t){
   if(S.tab==='daylog'&&t!=='daylog'){dlCapture();saveDaylog();}
+  if(S.em){if(Object.keys(S.em.pend).length)emFlush();if(t==='eval'){S.em.sid='';S.em.chk=false;emLoad();}S.em.hist={};}
   S.tab=t;S.editStudent=null;S.editStaff=null;S.editUser=null;S.importPreview=null;S.ttSlot=null;S.ttEdit=null;S.ttImport=null;
   if(S.tab!=='review'){S.revIdx=null;}
   if(S.tab==='mark'){S.draft=Object.assign({},S.att[S.markDate]||{});S.dirty=!!UNSAVED[K.att];S.markLesson=null;S.ldirty=false;}
@@ -10383,6 +10783,7 @@ document.getElementById('main').addEventListener('click',async function(e){
   const a=el.dataset.act,id=el.dataset.id;
   if(a.indexOf('ts-')===0){if(isAdmin())return tsAct(a,el);return;}
   if(a.indexOf('ct-')===0)return ctAct(a,el);
+  if(a.indexOf('em-')===0)return emAct(a,el);
   if(a.indexOf('ttv-')===0)return ttvAction(a,el);
   if(a.indexOf('tt-')===0||a.indexOf('per-')===0)return ttAction(a,el);
   if(a.indexOf('lm-')===0||a==='mark-view')return markAction(a,el);
